@@ -7,6 +7,10 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.54.47 — 2026-11-27
+- **No YouTube on Christmas Movies, or any film channel.** YouTube is for TV episodes and specials: a YouTube show is never put on a film channel now, so Christmas Movies is its archive.org films only. That includes YouTube copies that used to come in because their name matched a show on the channel. The film channels' On Demand lists are built again once to drop them.
+- **The 18 Christmas specials that were listed on Christmas Movies are on the TV Christmas channels instead** (tools/shows.json): The Snowman, Father Christmas, A Charlie Brown Christmas, the Grinch, Rudolph, Frosty, Robbie the Reindeer, Raymond Briggs and Santa's Last Christmas on Children's Christmas; A Ghost Story for Christmas, Carry On Christmas, Christmas Night with the Stars, The Queen's Christmas Message, Kenny Everett, Noel's Christmas Presents, Bing Crosby, Julie Andrews and The Flint Street Nativity on Christmas TV. The channel lists are read from GitHub, so this part reaches the TV once it is pushed.
+
 ## Alpha 0.54.46 — 2026-11-27
 - **Playing again after Back works.** Back from a show you opened in Continue watching put it first in that row, and the open show page then belonged to whatever had moved into its old place: OK on Play did nothing (Count Duckula). The highlight now stays with the show when a row is put in a new order.
 - **Back from something picked in the guide goes back to the guide**, not to On Demand, when On Demand is the start screen (as the comment in the code always said). Back again goes on to On Demand, and OK on the same programme goes straight back to the picture.

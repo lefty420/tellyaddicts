@@ -1229,23 +1229,33 @@
     "name": "Christmas Movies",
     "films": true,
     "shows": [
-      "Christmas Movies",
-      "A Charlie Brown Christmas",
+      "Christmas Movies"
+    ]
+  },
+  "christmas": {
+    "name": "Christmas TV",
+    "shows": [
       "A Ghost Story for Christmas",
       "Bing Crosby's Merrie Olde Christmas",
       "Carry On Christmas",
       "Christmas Night with the Stars",
+      "Julie Andrews The Sound of Christmas",
+      "Noel's Christmas Presents",
+      "The Flint Street Nativity",
+      "The Kenny Everett Christmas Show",
+      "The Queen's Christmas Message"
+    ]
+  },
+  "kidsxmas": {
+    "name": "Children's Christmas",
+    "shows": [
+      "A Charlie Brown Christmas",
       "Father Christmas",
       "Frosty the Snowman",
       "How the Grinch Stole Christmas",
-      "Julie Andrews The Sound of Christmas",
-      "Noel's Christmas Presents",
       "Robbie the Reindeer",
       "Rudolph the Red-Nosed Reindeer",
       "Santa's Last Christmas",
-      "The Flint Street Nativity",
-      "The Kenny Everett Christmas Show",
-      "The Queen's Christmas Message",
       "The Snowman",
       "Raymond Briggs"
     ]

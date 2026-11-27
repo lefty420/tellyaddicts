@@ -7435,7 +7435,7 @@
     var k = LIBROUTE.norm(name), out = sh && sh.channel ? [sh.channel] : [];      // no channel from the scraper: only where shows.json lists it (it used to fall back to Game Shows)
     (listedOn[k] || []).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
     LIBROUTE.ytNetChannels(name).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
-    return out;
+    return out.filter(function (c) { return !OD_FILMS[c]; });      // YouTube gives TV episodes and specials, never a film channel's films
   }
   var ytRevMap = store.get('ytrev3') || {};
   function ytRevOf(id) { return ytOn && ytRevMap[id] ? ':y' + ytRevMap[id] : ''; }
@@ -7450,7 +7450,7 @@
     });
     var out = {}, changed = false;
     Object.keys(names).forEach(function (k) { out[k] = E.hash('n.' + names[k].sort().join('|')).toString(36); });
-    Object.keys(out).forEach(function (k) { if (ytRevMap[k] !== out[k]) { changed = true; delete odiJobs[k]; delete odiMem[k]; } });
+    Object.keys(out).concat(Object.keys(ytRevMap)).forEach(function (k) { if (ytRevMap[k] !== out[k]) { changed = true; delete odiJobs[k]; delete odiMem[k]; } });     // a channel that has lost all its YouTube shows changes too
     if (!changed) return;
     ytRevMap = out; store.set('ytrev3', out);
     dlog('YOUTUBE: the list changed (' + Object.keys(d).length + ' shows); On Demand lists for its channels are built again');
@@ -7506,6 +7506,7 @@
   }
   function ytProgs(data, chId, names) {
     var out = [];
+    if (chId && OD_FILMS[chId]) return out;      // YouTube gives TV episodes and specials, never a film channel's films (not even by a matching name)
     Object.keys(data || {}).forEach(function (name) {
       var sh = data[name];
       if (!sh || !sh.videos || (chId && ytChannelsOf(name, sh).indexOf(chId) < 0 && !(names && names[LIBROUTE.norm(name)]))) return;
@@ -7643,7 +7644,7 @@
   var odiJobs = {}, odiMem = {}, odRaw = {}, odRawOrder = [];
   function odRevOf(id) { return (libRevs && libRevs[id]) || (dataRevs && dataRevs[id]) || ''; }
   function odiSig() { return E.hash(['4', depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, artRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
-  function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) : ''; }
+  function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' : '') : ''; }      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
   function odiHas(id) { var key = odiKey(id), m = odiMem[id]; return !!((m && m.key === key) || (key && KV_NATIVE && kvNative()[key])); }
   /** The saved rows of a channel for this library revision, or null when they have not been built yet. */

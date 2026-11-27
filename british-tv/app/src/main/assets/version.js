@@ -1,17 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.54.46",
-  "version": "0.54.46",
-  "code": 5446,
+  "name": "Alpha 0.54.47",
+  "version": "0.54.47",
+  "code": 5447,
   "date": "2026-11-27",
   "notes": [
-    "**Playing again after Back works.** Back from a show you opened in Continue watching put it first in that row, and the open show page then belonged to whatever had moved into its old place: OK on Play did nothing (Count Duckula). The highlight now stays with the show when a row is put in a new order.",
-    "**Back from something picked in the guide goes back to the guide**, not to On Demand, when On Demand is the start screen (as the comment in the code always said). Back again goes on to On Demand, and OK on the same programme goes straight back to the picture.",
-    "**Starting a programme no longer freezes for half a second looking for its YouTube copy:** only that show's YouTube videos are looked at, not all 1,400 shows'.",
-    "**A play that finds no source goes back to the show page at once.** It used to build On Demand again from scratch (3.5 seconds on the SHIELD, The Krypton Factor). The same quick way is now used when a show's last episode ends and when you answer No to \"Still watching?\". JavaScript only."
+    "**No YouTube on Christmas Movies, or any film channel.** YouTube is for TV episodes and specials: a YouTube show is never put on a film channel now, so Christmas Movies is its archive.org films only. That includes YouTube copies that used to come in because their name matched a show on the channel. The film channels' On Demand lists are built again once to drop them.",
+    "**The 18 Christmas specials that were listed on Christmas Movies are on the TV Christmas channels instead** (tools/shows.json): The Snowman, Father Christmas, A Charlie Brown Christmas, the Grinch, Rudolph, Frosty, Robbie the Reindeer, Raymond Briggs and Santa's Last Christmas on Children's Christmas; A Ghost Story for Christmas, Carry On Christmas, Christmas Night with the Stars, The Queen's Christmas Message, Kenny Everett, Noel's Christmas Presents, Bing Crosby, Julie Andrews and The Flint Street Nativity on Christmas TV. The channel lists are read from GitHub, so this part reaches the TV once it is pushed."
   ],
   "history": [
+    {
+      "name": "Alpha 0.54.46",
+      "date": "2026-11-27",
+      "notes": [
+        "**Playing again after Back works.** Back from a show you opened in Continue watching put it first in that row, and the open show page then belonged to whatever had moved into its old place: OK on Play did nothing (Count Duckula). The highlight now stays with the show when a row is put in a new order.",
+        "**Back from something picked in the guide goes back to the guide**, not to On Demand, when On Demand is the start screen (as the comment in the code always said). Back again goes on to On Demand, and OK on the same programme goes straight back to the picture.",
+        "**Starting a programme no longer freezes for half a second looking for its YouTube copy:** only that show's YouTube videos are looked at, not all 1,400 shows'.",
+        "**A play that finds no source goes back to the show page at once.** It used to build On Demand again from scratch (3.5 seconds on the SHIELD, The Krypton Factor). The same quick way is now used when a show's last episode ends and when you answer No to \"Still watching?\". JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.54.45",
       "date": "2026-11-27",
@@ -74,13 +82,6 @@ window.RELEASE = {
       "date": "2026-11-27",
       "notes": [
         "**Back twice to quit is easier to do.** The two presses can now be up to 1.5 seconds apart (it was 0.8), and the gap is measured from when you pressed Back, not from when the busy screen got round to it, so a slow redraw after the first press no longer makes the second one miss. On the On Demand start screen, Back from a row now counts as the first press, so it takes two presses there, not three. Needs the new APK (the TV app now stamps each key press with its time)."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.38",
-      "date": "2026-11-27",
-      "notes": [
-        "**Season codes with a year in them (Top of the Pops S1976E01) are split properly in the guide**, so the show name is no longer shown with the code stuck on it. JavaScript only."
       ]
     }
   ]

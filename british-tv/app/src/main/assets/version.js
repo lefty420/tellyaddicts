@@ -1,15 +1,22 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.54.47",
-  "version": "0.54.47",
-  "code": 5447,
-  "date": "2026-11-27",
+  "name": "Alpha 0.54.48",
+  "version": "0.54.48",
+  "code": 5448,
+  "date": "2026-11-28",
   "notes": [
-    "**No YouTube on Christmas Movies, or any film channel.** YouTube is for TV episodes and specials: a YouTube show is never put on a film channel now, so Christmas Movies is its archive.org films only. That includes YouTube copies that used to come in because their name matched a show on the channel. The film channels' On Demand lists are built again once to drop them.",
-    "**The 18 Christmas specials that were listed on Christmas Movies are on the TV Christmas channels instead** (tools/shows.json): The Snowman, Father Christmas, A Charlie Brown Christmas, the Grinch, Rudolph, Frosty, Robbie the Reindeer, Raymond Briggs and Santa's Last Christmas on Children's Christmas; A Ghost Story for Christmas, Carry On Christmas, Christmas Night with the Stars, The Queen's Christmas Message, Kenny Everett, Noel's Christmas Presents, Bing Crosby, Julie Andrews and The Flint Street Nativity on Christmas TV. The channel lists are read from GitHub, so this part reaches the TV once it is pushed."
+    "**Artwork found by a scan stays after a restart.** On Demand's rows are saved with the picture each show had when they were built, and after a restart the cards used that picture, so a poster the scan found for a show with none (or with the scraper's stand-in) went back to the old one. A show this TV has found or picked its own artwork for now looks it up instead. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.54.47",
+      "date": "2026-11-27",
+      "notes": [
+        "**No YouTube on Christmas Movies, or any film channel.** YouTube is for TV episodes and specials: a YouTube show is never put on a film channel now, so Christmas Movies is its archive.org films only. That includes YouTube copies that used to come in because their name matched a show on the channel. The film channels' On Demand lists are built again once to drop them.",
+        "**The 18 Christmas specials that were listed on Christmas Movies are on the TV Christmas channels instead** (tools/shows.json): The Snowman, Father Christmas, A Charlie Brown Christmas, the Grinch, Rudolph, Frosty, Robbie the Reindeer, Raymond Briggs and Santa's Last Christmas on Children's Christmas; A Ghost Story for Christmas, Carry On Christmas, Christmas Night with the Stars, The Queen's Christmas Message, Kenny Everett, Noel's Christmas Presents, Bing Crosby, Julie Andrews and The Flint Street Nativity on Christmas TV. The channel lists are read from GitHub, so this part reaches the TV once it is pushed."
+      ]
+    },
     {
       "name": "Alpha 0.54.46",
       "date": "2026-11-27",
@@ -75,13 +82,6 @@ window.RELEASE = {
         "**A missing episode tries its YouTube copy sooner.** When no addon has an episode, the app now plays the YouTube copy it already knows about before starting a fresh archive.org search (which could take 25 seconds). An archive.org link found before still comes first.",
         "**The missing episodes report counts what you actually have.** Since On Demand moved to its saved index, the report saw no episodes at all and listed every one as missing. It now counts the archive.org files and the YouTube copies, but not the guide's stand-in episodes. `tools/missing_report.py` counts the YouTube copies too.",
         "**No show is left without a poster.** When TMDb, TVmaze and TheTVDB have no poster, the scraper now sends the show's archive.org picture or a frame from one of its YouTube videos (marked as a stand-in), and the TV's own artwork scans keep looking for a real poster for those shows. This arrives with the next artwork send from the scraper."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.39",
-      "date": "2026-11-27",
-      "notes": [
-        "**Back twice to quit is easier to do.** The two presses can now be up to 1.5 seconds apart (it was 0.8), and the gap is measured from when you pressed Back, not from when the busy screen got round to it, so a slow redraw after the first press no longer makes the second one miss. On the On Demand start screen, Back from a row now counts as the first press, so it takes two presses there, not three. Needs the new APK (the TV app now stamps each key press with its time)."
       ]
     }
   ]

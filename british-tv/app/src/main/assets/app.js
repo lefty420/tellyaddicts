@@ -104,6 +104,13 @@
       dlog('SAVED PICKS: ' + pg.length + ' in the page storage, ' + fl.length + ' in files' + (fl.length ? ' (' + fl.slice(0, 6).join(', ') + (fl.length > 6 ? ', \u2026' : '') + ')' : ''));
     } catch (e) { /* storage blocked */ }
   }, 9000);
+  // Shows this TV has its own artwork for (a scan, an Info lookup or a pick): their On Demand cards look it up rather than use the
+  // picture saved with the rows, which is what the rows were built with and so came back after a restart (odiStub)
+  var ART_KEY = /^(?:ls:)?(?:info3|art2|artfix):([^:]+)/, artLocal = null;
+  function artLocalHas(nk) {
+    if (!artLocal) { artLocal = {}; if (KV_NATIVE) Object.keys(kvNative()).forEach(function (k) { var m = ART_KEY.exec(k); if (m) artLocal[m[1]] = 1; }); }
+    return !!artLocal[nk];
+  }
   var getStat = {};      // saved things read this run, by kind: how many, how big, time reading them from storage and time parsing them
   var store = {
     get: function (k) {
@@ -117,6 +124,7 @@
     },
     set: function (k, x) {
       var text = JSON.stringify(x);
+      if (artLocal) { var am = ART_KEY.exec(k); if (am) artLocal[am[1]] = 1; }
       try { kv.setItem(k, text); return true; } catch (e) { /* storage full or blocked */ }
       // Only the page's own storage can fill up. A channel's list matters more than the artwork and episode guides
       // beside it, and those are fetched again when wanted: when a list will not fit, the oldest of them make room.
@@ -7753,7 +7761,7 @@
     var g = { name: r.n, chan: ch, film: !!r.f, eps: [], sea: [], flat: [], stub: true, ix: r.ix || null, k: r.k || '', virt: !!r.v, yt: !!r.yt,
               shorts: !!r.sh, nEps: r.ne || 0, nSea: r.ns || 0, cert: r.c || '', yr: r.y || 0, il: r.l || '' };
     if (r.f) g.eps = [{ p: { filmKey: r.k, title: r.n, show: '', cert: r.c || '', aired: r.y ? String(r.y) : '' }, s: 0, e: 0 }];
-    else if (!r.sh && (r.p || r.b)) { g._k = { poster: https(r.p || ''), back: https(r.b || '') }; g._kg = odKGen; }
+    else if (!r.sh && (r.p || r.b) && !artLocalHas(normShow(r.n))) { g._k = { poster: https(r.p || ''), back: https(r.b || '') }; g._kg = odKGen; }      // the picture saved with the rows, unless this TV has found or picked its own since
     return g;
   }
   /** Put a show's episodes, seasons and copies together, for this one show: what opening its page needs. */

@@ -1,17 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.54.50",
-  "version": "0.54.50",
-  "code": 5450,
+  "name": "Alpha 0.54.51",
+  "version": "0.54.51",
+  "code": 5451,
   "date": "2026-11-28",
   "notes": [
-    "**No blank cards in On Demand.** A show no artwork service has a poster for (Mickey Mouse, Pluto, Goofy, Donald Duck, MTV Christmas, VHS Christmas and about 160 others) now shows a picture from one of its own uploads: the archive.org upload's picture, or else a YouTube video's thumbnail, the same order the copies play in. A real poster found later (the artwork scan, a pick, or the scraper) still takes its place. The Disney shorts get a frame from one of the cartoons instead of the plain title card.",
-    "**Top of the Pops by year and date.** Its copies were numbered three different ways (S23E04, S1965E04, a date in the file name), so On Demand showed a \"Season 23\" beside \"1986\" and the same edition more than once. Every copy is now filed by its broadcast date: a season per year, the editions in date order, each one named by its date (\"25 September 1986\"), with every copy of an edition (archive.org, YouTube, an addon) together.",
-    "**Top of the Pops has its own episode guide**, built from the TOTP Archive (totparchive.co.uk) by tools/totp_guide.py: every edition from 1964, with its presenters and each act, song and chart position. The TV reads it from tools/totp-guide.json on GitHub, so it arrives once that is pushed.",
-    "On Demand's lists are built again once to pick this up. JavaScript only."
+    "**An episode plays from the copies On Demand already has when no addon does.** On Demand puts every copy of an episode together (an addon's, archive.org's, YouTube's), but when the addon had nothing the app searched again by season and episode number. Copies numbered differently were never found: Top of the Pops on YouTube and archive.org is often numbered by year (S1976E30) where the guide and the addons use S13E30. The stored copies now play first, archive.org before YouTube.",
+    "**The YouTube copy is also found by its broadcast date** when its numbers differ, for the guide's programmes too. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.54.50",
+      "date": "2026-11-28",
+      "notes": [
+        "**No blank cards in On Demand.** A show no artwork service has a poster for (Mickey Mouse, Pluto, Goofy, Donald Duck, MTV Christmas, VHS Christmas and about 160 others) now shows a picture from one of its own uploads: the archive.org upload's picture, or else a YouTube video's thumbnail, the same order the copies play in. A real poster found later (the artwork scan, a pick, or the scraper) still takes its place. The Disney shorts get a frame from one of the cartoons instead of the plain title card.",
+        "**Top of the Pops by year and date.** Its copies were numbered three different ways (S23E04, S1965E04, a date in the file name), so On Demand showed a \"Season 23\" beside \"1986\" and the same edition more than once. Every copy is now filed by its broadcast date: a season per year, the editions in date order, each one named by its date (\"25 September 1986\"), with every copy of an edition (archive.org, YouTube, an addon) together.",
+        "**Top of the Pops has its own episode guide**, built from the TOTP Archive (totparchive.co.uk) by tools/totp_guide.py: every edition from 1964, with its presenters and each act, song and chart position. The TV reads it from tools/totp-guide.json on GitHub, so it arrives once that is pushed.",
+        "On Demand's lists are built again once to pick this up. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.54.49",
       "date": "2026-11-28",
@@ -74,15 +82,6 @@ window.RELEASE = {
         "**Start-up waits less:** the episode lists and channel schedules it reads before the guide opens are read in the background too.",
         "**Channels built after a library update no longer freeze the start-up.** Each channel is now worked out a row at a time, not in one go (that took up to 5 seconds per channel).",
         "Needs the new APK (the TV app now serves the saved files to the page)."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.42",
-      "date": "2026-11-27",
-      "notes": [
-        "**A show with no poster is looked up as soon as you stop on it.** In On Demand (the rows, a show's page and Browse), resting on a show that has no poster, or only the scraper's stand-in picture, asks the artwork services there and then: the one chosen under Options > Artwork first, then the others that can be asked (TheTVDB and TMDB need their keys). The poster appears as soon as one is found.",
-        "**What each look found is written to the debug log** as a POSTER line (found on which service, or which services had nothing). Shows that no service has a poster for are listed together at the end of the debug log, ready to send to the scraper.",
-        "**Options > Scan my artwork now looks up shows that only have a stand-in poster.** It used to skip any show with a picture and a backdrop, stand-in or not. JavaScript only."
       ]
     }
   ]

@@ -5532,14 +5532,14 @@
   var joinOn = store.get('join1') === 'on';
   var vSkips = 0;
   /** The stored YouTube copy of one episode (show, season, episode), the likeliest good one first; null when there is none. */
-  function ytFind(ref) {
+  function ytFind(ref, aired) {      // aired: the episode's date, which matches a copy whose own season and episode numbers differ
     return ytLoad().then(function (data) {
       var want = LIBROUTE.norm(ref.show || ''), best = null, bs = -1e9, one = {};
       Object.keys(data || {}).forEach(function (n) { if (LIBROUTE.norm(n) === want) one[n] = data[n]; });     // only this show: all 1,400 held the screen for half a second
       ytProgs(one, null).forEach(function (p) {
         if (LIBROUTE.norm(p.show || '') !== want) return;
-        var r = window.LINKS && LINKS.parseEp(p.title);
-        if (!r || r.s !== ref.s || r.e !== ref.e) return;
+        var r = window.LINKS && LINKS.parseEp(p.title), day = String(aired || '').slice(0, 10);
+        if (!(r && r.s === ref.s && r.e === ref.e) && !(day.length === 10 && (String(p.aired || '').slice(0, 10) === day || LIBROUTE.fileDate(p.ytTitle) === day))) return;
         var sc = copyScore(p, 0);
         if (sc > bs) { bs = sc; best = p; }
       });
@@ -5565,7 +5565,17 @@
       if (vSkips >= 3) { for (var t = 0; t < n && ch.sched.order[j].virtual; t++) j = (j + 1) % n; vSkips = 0; }
       playSlot(ch, j, 0, announce, false);
     };
-    // no addon had it: archive.org may (the same lookup Play Next uses, for this exact episode)
+    // no addon had it: a copy On Demand already put with this episode (archive.org first, then YouTube) plays before any search, as
+    // its own code can differ from the guide's (Top of the Pops S1976E30 on YouTube is S13E30 in the guide and to the addons)
+    var stored = (prog.alts || []).filter(function (a) { return a && !a.virtual && a.url; })[0];
+    if (stored) {
+      dlog('MAGIC EPG: a stored copy for ' + prog.title + ' | ' + String(stored.url).slice(0, 80));
+      amSkip = true;
+      try { playSlot(ch, index, 0, announce, false, Object.assign({}, stored, { title: prog.title, show: prog.show, group: prog.group, alts: prog.alts.filter(function (a) { return a !== stored; }) })); }
+      finally { amSkip = false; }
+      return;
+    }
+    // archive.org may (the same lookup Play Next uses, for this exact episode)
     var ref = window.LINKS && LINKS.parseEp(prog.title);
     if (!ref) { skip(); return; }
     // Order: addon, then an archive.org link found before, then the stored YouTube copy (known already, no waiting),
@@ -5574,7 +5584,7 @@
     var tryYt = function (orElse) {
       ytTried = true;
       amNote('Trying the YouTube copy\u2026');
-      ytFind(ref).then(function (yp) {
+      ytFind(ref, prog.aired).then(function (yp) {
         if (cur !== me) return;
         if (!yp) { orElse(); return; }
         amNoteOff('Found it on YouTube, starting\u2026'); vSkips = 0;

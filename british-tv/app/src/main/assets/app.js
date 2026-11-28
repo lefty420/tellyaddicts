@@ -255,7 +255,7 @@
     if (status >= 200 && status < 300) p.res(body);
     else {
       // files that are optional until the scraper publishes them (art.json, routes.json) are not faults
-      if (!/\/data\/(art|routes|removed-shows|addon-rules)\.json$|\/data\/eps\//.test(p.url || '') && ++httpFails <= 40) dlog('REQUEST FAILED ' + (status || 'no answer') + '  ' + p.url);
+      if (!/\/data\/(art|routes|removed-shows|addon-rules|filmdb-extra)\.json$|\/data\/eps\//.test(p.url || '') && ++httpFails <= 40) dlog('REQUEST FAILED ' + (status || 'no answer') + '  ' + p.url);
       p.rej(new Error('HTTP ' + status));
     }
   };
@@ -2247,7 +2247,31 @@
         if (l && l.length) { filmdb = l; try { store.set('filmdb1', { t: Date.now(), rev: filmdbRev, d: l }); } catch (e) { /* fetched again next start */ } }
         else filmdb = kept || null;
       }, function () { filmdb = kept || null; dlog('MAGIC EPG: no filmdb.json published yet'); if (!kept) { try { store.set('filmdb1', { t: Date.now(), rev: filmdbRev, d: null, none: 1 }); } catch (e) { /* asked again next start */ } } });
-    }));
+    }).then(filmdbExtra));
+  }
+  // Films added by hand (data/filmdb-extra.json), merged into the film database. The scraper never writes that file, so what is in it
+  // survives its sends. An entry with "also" adds its channels to a film the database has; any other is a whole film record.
+  var filmxSig = (store.get('filmdbx1') || {}).h || '';
+  function filmdbExtra() {
+    var c = store.get('filmdbx1') || {};
+    var got = c.d && Date.now() - c.t < 6 * 3600000 ? Promise.resolve(c.d) : getJSON(DATA_BASE + 'filmdb-extra.json').then(function (j) {
+      var l = (j && j.films) || [], h = E.hash(JSON.stringify(l)).toString(36);
+      try { store.set('filmdbx1', { t: Date.now(), d: l, h: h }); } catch (e) { /* fetched again next start */ }
+      if (h !== filmxSig) { filmxSig = h; odRowsMemo = null; }       // the film channels' On Demand rows are built again with them
+      return l;
+    }, function () { return c.d || []; });
+    return got.then(function (l) {
+      if (!l || !l.length) return;
+      var all = filmdb ? filmdb.slice() : [], at = {};
+      all.forEach(function (f, i) { if (f && f.tm) at[f.tm] = i; });
+      l.forEach(function (x) {
+        if (!x || !x.tm) return;
+        var i = at[x.tm];
+        if (i !== undefined) { var f = all[i] = Object.assign({}, all[i]); f.ch = (f.ch || []).concat((x.ch || []).filter(function (ch) { return (f.ch || []).indexOf(ch) < 0; })); }
+        else if (!x.also && x.t && x.y) { at[x.tm] = all.length; all.push(x); }
+      });
+      filmdb = all;
+    });
   }
   // The Magic movie channels take the genres of the adult shelf (the same lists as tools/magic_channels.py)
   var MC_FILM_GENRES = { mc_action: ['Action', 'Adventure', 'War', 'Western'], mc_horror: ['Horror'], mc_scifi_movies: ['Science Fiction', 'Fantasy'],
@@ -7767,7 +7791,7 @@
   // (odiArtFix). It used to be, so every Send to TV app that touched art.json had every TV rebuild every channel (a minute and more).
   function odiSig() { return E.hash(['7',      // 7: artwork no longer in the key (0.55.5); 6: a fallback picture for shows with no poster (0.54.50)
  depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
-  function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' : '') : ''; }      // f: film channels built without YouTube (0.54.47)
+  function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' + filmxSig : '') : ''; }      // filmxSig: the hand-added films (filmdb-extra.json), for the film channels only      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
   function odiHas(id) { var key = odiKey(id), m = odiMem[id]; return !!((m && m.key === key) || (key && KV_NATIVE && kvNative()[key])); }
   /** The saved rows of a channel for this library revision, or null when they have not been built yet. */

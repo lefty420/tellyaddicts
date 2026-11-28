@@ -1,14 +1,22 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.55.6",
-  "version": "0.55.6",
-  "code": 5506,
+  "name": "Alpha 0.55.7",
+  "version": "0.55.7",
+  "code": 5507,
   "date": "2026-11-28",
   "notes": [
-    "**More rows on the Films tab.** 1970s, 1980s and 1990s films, each in year order, then Action and adventure, Comedy, Drama, Horror, Thrillers and Sci-fi and fantasy (from the film channels), and War, Westerns, Romance, Crime and mystery, Animated, Family and Music films (from each film's details: these fill in a moment after the tab first opens, and are remembered). They're on the Films tab only, so Home stays as it was, and they hold every film (a row elsewhere stops at 150). The older Sci-fi and fantasy and Thrillers and horror rows, which repeated the new ones, are now on Home and Shows only. JavaScript only."
+    "**24 more Christmas films**, from the Christmas list on mdblist (hdlists/christmas-movies): every film before 2000 that Christmas Movies didn't have, among them It's a Wonderful Life, Miracle on 34th Street, White Christmas, Holiday Inn, Meet Me in St. Louis, The Bishop's Wife, Scrooge (1951), Christmas in Connecticut, The Apartment, The Shop Around the Corner, Little Women (1994), and the Grinch, Charlie Brown, Rudolph, Frosty and Little Drummer Boy specials, each with its certificate, genres, running time, summary, poster, logo and cast from TMDb. Gremlins, Edward Scissorhands and Black Christmas (already in the Video Shop) are on Christmas Movies too. They have no file of their own, so they play through your addons (Magic EPG), like the other films without one.",
+    "**Films can be added by hand** in `data/filmdb-extra.json`, which the app merges into the film database. The scraper never writes it, so nothing in it is lost when the scraper sends. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.55.6",
+      "date": "2026-11-28",
+      "notes": [
+        "**More rows on the Films tab.** 1970s, 1980s and 1990s films, each in year order, then Action and adventure, Comedy, Drama, Horror, Thrillers and Sci-fi and fantasy (from the film channels), and War, Westerns, Romance, Crime and mystery, Animated, Family and Music films (from each film's details: these fill in a moment after the tab first opens, and are remembered). They're on the Films tab only, so Home stays as it was, and they hold every film (a row elsewhere stops at 150). The older Sci-fi and fantasy and Thrillers and horror rows, which repeated the new ones, are now on Home and Shows only. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.55.5",
       "date": "2026-11-28",
@@ -68,16 +76,6 @@ window.RELEASE = {
       "notes": [
         "**An episode plays from the copies On Demand already has when no addon does.** On Demand puts every copy of an episode together (an addon's, archive.org's, YouTube's), but when the addon had nothing the app searched again by season and episode number. Copies numbered differently were never found: Top of the Pops on YouTube and archive.org is often numbered by year (S1976E30) where the guide and the addons use S13E30. The stored copies now play first, archive.org before YouTube.",
         "**The YouTube copy is also found by its broadcast date** when its numbers differ, for the guide's programmes too. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.50",
-      "date": "2026-11-28",
-      "notes": [
-        "**No blank cards in On Demand.** A show no artwork service has a poster for (Mickey Mouse, Pluto, Goofy, Donald Duck, MTV Christmas, VHS Christmas and about 160 others) now shows a picture from one of its own uploads: the archive.org upload's picture, or else a YouTube video's thumbnail, the same order the copies play in. A real poster found later (the artwork scan, a pick, or the scraper) still takes its place. The Disney shorts get a frame from one of the cartoons instead of the plain title card.",
-        "**Top of the Pops by year and date.** Its copies were numbered three different ways (S23E04, S1965E04, a date in the file name), so On Demand showed a \"Season 23\" beside \"1986\" and the same edition more than once. Every copy is now filed by its broadcast date: a season per year, the editions in date order, each one named by its date (\"25 September 1986\"), with every copy of an edition (archive.org, YouTube, an addon) together.",
-        "**Top of the Pops has its own episode guide**, built from the TOTP Archive (totparchive.co.uk) by tools/totp_guide.py: every edition from 1964, with its presenters and each act, song and chart position. The TV reads it from tools/totp-guide.json on GitHub, so it arrives once that is pushed.",
-        "On Demand's lists are built again once to pick this up. JavaScript only."
       ]
     }
   ]

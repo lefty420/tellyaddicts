@@ -1,18 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.55.9",
-  "version": "0.55.9",
-  "code": 5509,
+  "name": "Alpha 0.55.10",
+  "version": "0.55.10",
+  "code": 5510,
   "date": "2026-11-28",
   "notes": [
-    "**The hand-added films arrive on their own.** A TV only fetched data/filmdb-extra.json while it was building a film channel, so one whose film channels were already saved (the Streamer) never fetched it and kept showing 87 Christmas films. It's now checked a little after every start (at most every six hours), and when it has changed, the film channels are built again with the new films.",
-    "**The Films row holds every film**, A to Z, from all the film channels (Kids Films and Christmas Movies too). It stopped at 150.",
-    "**Film series stay together, in order**, in every film row and on the Channels page: A Nightmare on Elm Street, then Freddy's Revenge, then Dream Warriors and so on, where the first of them falls in the row. A film's series comes from TMDb (read once in the background and remembered); one TMDb doesn't put in a series is grouped by its title (Police Academy 2, Halloween III).",
-    "**Films show their background at the top, never their poster.** Every film now has its TMDb backdrop (1,130 of 1,136, in data/filmdb-extra.json), and the big picture uses it; with none, the colour stands in. Picking the Films tab's big pictures no longer reads every film's details, which held the screen for three seconds when the tab opened. The film list (with the hand-added films and backdrops) loads a few seconds after start, so a TV with saved film channels gets them too.",
-    "**Films show their clear logo** (the title as a picture) at the top when highlighted, not just when their page is open: 1,093 films have one in the film list, and for the rest the app fetches one from TMDb the first time the film is highlighted (with the TV's TMDb key) and remembers it. JavaScript only."
+    "**Logos are sized by their shape.** A logo was drawn at a fixed height, so a stacked one (A Bug's Life) came out small next to a long one (A Bridge Too Far). Each now gets about the same area, the way the streaming apps size them: a long title runs wide and low, a stacked one stands taller, within the room the top of the page has. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.55.9",
+      "date": "2026-11-28",
+      "notes": [
+        "**The hand-added films arrive on their own.** A TV only fetched data/filmdb-extra.json while it was building a film channel, so one whose film channels were already saved (the Streamer) never fetched it and kept showing 87 Christmas films. It's now checked a little after every start (at most every six hours), and when it has changed, the film channels are built again with the new films.",
+        "**The Films row holds every film**, A to Z, from all the film channels (Kids Films and Christmas Movies too). It stopped at 150.",
+        "**Film series stay together, in order**, in every film row and on the Channels page: A Nightmare on Elm Street, then Freddy's Revenge, then Dream Warriors and so on, where the first of them falls in the row. A film's series comes from TMDb (read once in the background and remembered); one TMDb doesn't put in a series is grouped by its title (Police Academy 2, Halloween III).",
+        "**Films show their background at the top, never their poster.** Every film now has its TMDb backdrop (1,130 of 1,136, in data/filmdb-extra.json), and the big picture uses it; with none, the colour stands in. Picking the Films tab's big pictures no longer reads every film's details, which held the screen for three seconds when the tab opened. The film list (with the hand-added films and backdrops) loads a few seconds after start, so a TV with saved film channels gets them too.",
+        "**Films show their clear logo** (the title as a picture) at the top when highlighted, not just when their page is open: 1,093 films have one in the film list, and for the rest the app fetches one from TMDb the first time the film is highlighted (with the TV's TMDb key) and remembers it. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.55.8",
       "date": "2026-11-28",
@@ -66,17 +73,6 @@ window.RELEASE = {
         "**A clearer On Demand.** The top menu has a dark fade behind it and brighter tabs, so it reads over a light picture. The snow is faint behind the words on the left and full over the picture. The highlighted poster shows its name along the bottom. The decade badge moves to the bottom-left corner, off the posters' own titles. A title with no backdrop (every film has only a poster) shows its poster, whole, on the right of the big picture instead of a plain colour, so the Films tab gets a big picture too. Film rows count films, not shows.",
         "**Channels' filters look like buttons**, with a ▾ on the ones that change when pressed.",
         "**Favourites** names its list for what is in it (Shows, Films, or Shows and films), says Channels instead of Browse, and uses the same poster size as the rest of On Demand. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.1",
-      "date": "2026-11-28",
-      "notes": [
-        "**Find sources lists your library's copies too.** Alongside what the addons find (debrid first), the list now shows the episode's own archive.org and YouTube copies from the library, marked *Library*, archive.org before YouTube. They're there at once, before the addons answer, and stay when an addon finds nothing. Picking one plays it the way On Demand does, with the other copies behind it if it fails. An addon result that is the same file as a library copy is listed once.",
-        "**On Demand's Find sources and Auto play with debrid ask for the episode picked.** They always asked the addons for episode 1 of season 1, whichever episode was highlighted.",
-        "**Every source says where it's from**, in the left-hand column: *Debrid*, *Telly Addicts* (the built-in addon), *Library*, or *Addon* for another addon that isn't a debrid service. The picture quality moves to the right, beside the size.",
-        "**The Telly Addicts addon's sources say where they're from**: \"archive.org · file name\" or \"YouTube · video title\", short enough that the addon's name stays on the row (the upload's long title pushed it off).",
-        "**No audiobooks from YouTube.** The scraper's YouTube junk words now include audiobooks, audio dramas and readings (\"read by\", \"narrated by\"); the Telly Addicts addon gets them through its rules, and looks again at what it found under the old rules. JavaScript only."
       ]
     }
   ]

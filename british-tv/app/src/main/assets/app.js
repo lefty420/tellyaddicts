@@ -8553,17 +8553,31 @@
   }
   /** The show's clear logo (a transparent title picture the scraper found, art.json "l") in place of the plain title.
    *  The text stays until the picture has loaded, and comes back if it fails. */
+  /** Size a logo by its shape, the way the streaming apps do: about the same area for every logo, so a long thin title runs wide and
+   *  low and a stacked one stands taller, within the room the big picture (or the smaller one over the rows) has for it. A fixed
+   *  height left stacked and square logos looking small. */
+  function odLogoSize(img) {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h || img.id !== 'odlogo') return;
+    var top = $('od').classList.contains('odtop'), W = window.innerWidth, H = window.innerHeight, r = w / h;
+    var maxW = (top ? 0.34 : 0.3) * W, maxH = (top ? 0.17 : 0.115) * H, area = (top ? 0.3 * 0.11 : 0.24 * 0.08) * W * H;
+    var hh = Math.sqrt(area / r), ww = hh * r;
+    if (ww > maxW) { ww = maxW; hh = ww / r; }
+    if (hh > maxH) { hh = maxH; ww = hh * r; }
+    img.style.width = Math.round(ww) + 'px'; img.style.height = Math.round(hh) + 'px';
+  }
   function odLogo(img, h1, g) {
     var fp = g && g.film && ((g.flat && g.flat[0] && g.flat[0].p) || (g.eps && g.eps[0] && g.eps[0].p)) || null;     // a card not yet opened has only eps[0]
     var flogo = fp ? filmLogoOf(g.k || fp.filmKey, function () { if (odLastG === (g && g.name)) odLogo(img, h1, g); }) : '';
     var f = fp && !flogo ? filmFor(fp) : null;
     var url = flogo ? https(flogo) : f && f.logo ? https(f.logo) : (g && !g.film && g.art && g.art.l ? https(g.art.l) : (g && !g.film && g.il ? https(g.il) : ''));
     if (!url) { if (img.dataset.src) { img.dataset.src = ''; img.className = 'hidden'; img.removeAttribute('src'); } h1.style.display = ''; return; }
-    if (img.dataset.src === url) return;
+    if (img.dataset.src === url) { odLogoSize(img); return; }
     img.dataset.src = url; img.className = 'hidden'; h1.style.display = '';
     img.onload = function () {
       if (img.dataset.src !== url) return;
       if (img.naturalWidth && img.naturalHeight && img.naturalWidth < img.naturalHeight * 1.3) { img.className = 'hidden'; h1.style.display = ''; return; }      // a poster filed as a logo: the title instead
+      odLogoSize(img);
       img.className = ''; h1.style.display = 'none';
     };
     img.onerror = function () { img.className = 'hidden'; h1.style.display = ''; };

@@ -949,6 +949,7 @@
   #odm, #odsm { font-size: calc(2.1 * var(--u)); color: #c3cadb; margin-bottom: calc(.6 * var(--u)); }
   #odh1, #odst { font-size: calc(5.2 * var(--u)); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 800; line-height: 1.05; margin: 0; }
   #odp, #odsp { font-size: calc(2.2 * var(--u)); line-height: 1.35; color: #c3cadb; margin-top: calc(.8 * var(--u)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html:not(.phone) #od #odlogo, html:not(.phone) #od.odtop #odlogo { max-height: none; max-width: none; }      /* sized by its shape in odLogoSize */
   #odlogo, #odlogo2 { display: block; max-height: calc(8 * var(--u)); max-width: calc(40 * var(--uw)); object-fit: contain; object-position: left center; }
   #odlogo.hidden, #odlogo2.hidden { display: none; }
 
@@ -1273,8 +1274,6 @@
   html.phone .odx { display: none; }
   /* On Demand polish: the hint line sits on its own band, the title logo is sized like the title, the On now line is bigger */
   #odfoot { display: none !important; }   /* no key-hint line on On Demand */
-  html:not(.phone) #od.odtop #odlogo { height: calc(12 * var(--u)); max-height: none; }
-  html:not(.phone) #od:not(.odtop) #odlogo { height: calc(6.5 * var(--u)); max-height: none; }       /* a small logo picture is scaled up to the title's height instead of sitting as a speck */
   .odon b { bottom: calc(4.6 * var(--u)); }
   .odon small { bottom: calc(1.8 * var(--u)); font-size: calc(2.2 * var(--u)); color: #d3d8e4; }
   </style>

@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.55.10 — 2026-11-28
+- **Logos are sized by their shape.** A logo was drawn at a fixed height, so a stacked one (A Bug's Life) came out small next to a long one (A Bridge Too Far). Each now gets about the same area, the way the streaming apps size them: a long title runs wide and low, a stacked one stands taller, within the room the top of the page has. JavaScript only.
+
 ## Alpha 0.55.9 — 2026-11-28
 - **The hand-added films arrive on their own.** A TV only fetched data/filmdb-extra.json while it was building a film channel, so one whose film channels were already saved (the Streamer) never fetched it and kept showing 87 Christmas films. It's now checked a little after every start (at most every six hours), and when it has changed, the film channels are built again with the new films.
 - **The Films row holds every film**, A to Z, from all the film channels (Kids Films and Christmas Movies too). It stopped at 150.

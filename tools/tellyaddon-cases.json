@@ -267,7 +267,7 @@
 "fx": false,
 "us": false,
 "av": false,
-"yt": true
+"yt": false
 },
 {
 "show": "Paddington",
@@ -312,7 +312,7 @@
 "fx": true,
 "us": false,
 "av": false,
-"yt": true
+"yt": false
 },
 {
 "show": "The Waltons",
@@ -357,7 +357,7 @@
 "fx": false,
 "us": true,
 "av": false,
-"yt": true
+"yt": false
 },
 {
 "show": "Top of the Pops",
@@ -462,7 +462,7 @@
 "fx": false,
 "us": true,
 "av": true,
-"yt": true
+"yt": false
 },
 {
 "show": "Blockbusters",
@@ -477,7 +477,7 @@
 "fx": false,
 "us": true,
 "av": true,
-"yt": true
+"yt": false
 },
 {
 "show": "Supermarket Sweep",
@@ -492,7 +492,7 @@
 "fx": false,
 "us": false,
 "av": true,
-"yt": true
+"yt": false
 },
 {
 "show": "Christmas Movies",
@@ -792,7 +792,7 @@
 "fx": true,
 "us": true,
 "av": false,
-"yt": true
+"yt": false
 },
 {
 "show": "Silly Symphonies",

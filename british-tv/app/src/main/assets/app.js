@@ -7763,8 +7763,10 @@
   // heavy steps (virtualFill, odGroup) run for one show when its page is opened (odHydrate), never for a whole channel.
   var odiJobs = {}, odiMem = {}, odRaw = {}, odRawOrder = [];
   function odRevOf(id) { return (libRevs && libRevs[id]) || (dataRevs && dataRevs[id]) || ''; }
-  function odiSig() { return E.hash(['6',      // 6: a fallback picture for shows with no poster (0.54.50); 5: SHOW_ALIAS and YouTube re-filing (0.54.49)
- depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, artRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
+  // The artwork revision is not part of the key: new artwork changes only a row's pictures, which are put right when the rows are read
+  // (odiArtFix). It used to be, so every Send to TV app that touched art.json had every TV rebuild every channel (a minute and more).
+  function odiSig() { return E.hash(['7',      // 7: artwork no longer in the key (0.55.5); 6: a fallback picture for shows with no poster (0.54.50)
+ depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
   function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' : '') : ''; }      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
   function odiHas(id) { var key = odiKey(id), m = odiMem[id]; return !!((m && m.key === key) || (key && KV_NATIVE && kvNative()[key])); }
@@ -7774,14 +7776,35 @@
     if (m && m.key === key) return Promise.resolve(m.rows);
     if (!key || !KV_NATIVE || !odiHas(id)) return Promise.resolve(null);
     jm('read saved index ' + id);
-    return storeRead(key).then(function (j) { if (j && j.rows && odiKey(id) === key) { odiMem[id] = { key: key, rows: j.rows }; return j.rows; } return null; });     // none or unreadable: built again
+    return storeRead(key).then(function (j) {
+      if (!(j && j.rows && odiKey(id) === key)) return null;           // none or unreadable: built again
+      if ((j.ar || '') === artRev) { odiMem[id] = { key: key, rows: j.rows }; return j.rows; }
+      return loadArt().then(function () {                             // the artwork has changed since: only the pictures are refreshed
+        if (odiKey(id) !== key) return null;
+        odiArtFix(j.rows);
+        odiKeep(id, j.rows);
+        dlog('ONDEMAND: pictures refreshed for ' + id + ' (new artwork)');
+        return j.rows;
+      }, function () { odiMem[id] = { key: key, rows: j.rows }; return j.rows; });
+    });
+  }
+  /** A row's poster, backdrop and logo from the current artwork, as odiBuild sets them. */
+  function odiArtFix(rows) {
+    rows.forEach(function (r) {
+      if (r.f || r.sh) return;
+      var a = odiArt(r.n);
+      if (!a) return;                                 // nothing for it now: keep what it had
+      delete r.p; delete r.b; delete r.l;
+      if (a.p) r.p = a.p; if (a.b) r.b = a.b; if (a.l) r.l = a.l;
+      if (r.p) delete r.t;
+    });
   }
   function odiKeep(id, rows) {
     var key = odiKey(id);
     odiMem[id] = { key: key, rows: rows };
     if (!key || !KV_NATIVE) return;
     try {
-      kv.setItem(key, JSON.stringify({ rows: rows }));
+      kv.setItem(key, JSON.stringify({ rows: rows, ar: artRev }));      // ar: the artwork its pictures came from
       Object.keys(kvNative()).forEach(function (kn) { if (kn !== key && kn.indexOf('odi1:' + id + ':') === 0) kv.removeItem(kn); });
     } catch (e) { /* too big to keep: built again when wanted */ }
   }

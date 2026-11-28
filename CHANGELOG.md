@@ -7,6 +7,13 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.55.5 — 2026-11-28
+- **On Demand no longer rebuilds every channel after new artwork.** Its saved index was tied to the revision of the shared artwork file, so every Send to TV app that touched art.json made every TV build all 62 channels again: the first genre row took 22 seconds and Continue watching 46 on the Streamer tonight. New artwork now only refreshes the pictures in the saved rows, which takes a moment. The first start of this version builds the index once more (its key changed). JavaScript only.
+
+## Alpha 0.55.4 — 2026-11-28
+- **Game shows: only the British version.** The Telly Addicts addon now skips American, Australian, Canadian and New Zealand versions of the game shows, the same way the scraper does: a copy naming a foreign presenter, network or channel (Bill Cullen's Blockbusters, David Ruprecht's Supermarket Sweep, BUZZR, GSN, NBC…) is left out, and for the shows whose foreign version is common and usually unlabelled (Supermarket Sweep, Blockbusters, Wheel of Fortune, Jeopardy, Whose Line Is It Anyway and others) a copy must show something British: a UK presenter or channel, "UK", "Series 3", a British date, a pound sign, or a year only the British version was on. On YouTube a video that doesn't name the show is left out too (woodcarving under "Whittle", Casualty 24-7 under "Every Second Counts"). The rules come from the scraper's new `uk_versions.py` through addon-rules.json; `tools/test_tellyaddon.js` checks the app agrees with the scraper (it did on all 11,227 game show copies). JavaScript only.
+- In the scraper's library, 3,021 archive.org copies and 916 YouTube videos of game shows that weren't the British version (or weren't the show) were removed; they reach the TV with the next Send to TV app.
+
 ## Alpha 0.55.3 — 2026-11-28
 - **Daytime TV is off the Kids tab.** The Off School channel (Neighbours, Kilroy, This Morning, Changing Rooms, 999 Lifesavers and the like: telly for a day off school) was counted as children's TV, so its shows turned up on Kids and in "Kids' TV and cartoons". It now sits in the Entertainment row. JavaScript only.
 

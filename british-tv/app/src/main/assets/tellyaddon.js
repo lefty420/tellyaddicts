@@ -40,6 +40,13 @@
     r.next_ok.forEach(function (w) { X.nextOk[w] = 1; });
     r.english_codes.forEach(function (w) { X.english[w] = 1; });
     Object.keys(r.yt).forEach(function (k) { X.yt[k] = rx(r.yt[k], 'i'); });
+    var u = r.uk;                                      // game shows: only the British version (the scraper's uk_versions.py)
+    X.uk = u ? { games: {}, req: {}, none: {}, uk: rx(u.uk, 'g'), ukci: rx(u.uk_ci, 'gi'), weak: rx(u.uk_weak || '(?!)', 'g'), date: rx(u.uk_date || '(?!)'), fx: rx(u.foreign), up: rx(u.uk_uploaders, 'i') } : null;
+    if (u) {
+      u.game_shows.forEach(function (n) { X.uk.games[showKey(n)] = 1; });
+      u.require_uk.forEach(function (k) { X.uk.req[k] = 1; });
+      (u.no_uk_version || []).forEach(function (k) { X.uk.none[k] = 1; });
+    }
     return true;
   }
 
@@ -202,6 +209,47 @@
     return d ? 'D:' + d : 'T:' + text;
   }
 
+  // ---- game shows: only the British version (uk_versions.verdict / not_british) ----
+  function hostIn(n, h, plural) { var t = norm(h); return t && new RegExp(' ' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (plural ? 's?' : '') + ' ').test(n); }
+  function ukVerdict(show, title, extra, files) {
+    var U = X.uk, k = showKey(show);
+    files = files || [];
+    if (!showInTitle(show, title) && !files.some(function (f) { return showInTitle(show, f); })) return ['not the show', 'the title does not name ' + show];
+    if (U.none[k]) return ['foreign', 'there was no British version'];
+    var tf0 = title + ' ' + files.join(' '), raw = tf0 + ' ' + extra, n = ' ' + norm(raw) + ' ';
+    var hosts = R.uk.show_hosts[k] || [[], []];
+    var uk = hosts[0].filter(function (h) { return hostIn(n, h, true); }).concat(raw.match(U.uk) || [], raw.match(U.ukci) || [], tf0.match(U.weak) || []);
+    var yr = R.uk.uk_only_years[k], fy = R.uk.foreign_years[k] || [];
+    var ys = (tf0.match(/\b(19[4-9]\d|200\d)\b/g) || []).map(Number);
+    if (yr && ys.length && ys.every(function (y) { return y >= yr[0] && y <= yr[1] && fy.indexOf(y) < 0; })) uk.push('aired ' + ys[0]);
+    var fx = hosts[1].filter(function (h) { return hostIn(n, h, false); }), m = U.fx.exec(raw);
+    if (m) fx.push(m[0]);
+    var a = americanHit(raw); if (a && a.toLowerCase() !== 'abc') fx.push(a);
+    var av = americanVersion(show, raw); if (av) fx.push(av);
+    if (fx.length && !uk.length) return ['foreign', fx.join(', ')];
+    if (fx.length) {                                   // both: what the upload's own title says decides
+      var n2 = ' ' + norm(tf0) + ' ', tf = U.fx.exec(tf0) || hosts[1].filter(function (h) { return hostIn(n2, h, false); })[0];
+      var ukT = (tf0.match(U.uk) || []).length + (tf0.match(U.ukci) || []).length + (tf0.match(U.weak) || []).length +
+        hosts[0].filter(function (h) { return hostIn(n2, h, true); }).length;
+      if ((tf || U.req[k]) && !ukT) return ['foreign', 'the title says so'];
+      return ['keep', ''];
+    }
+    if (U.req[k] && !uk.length && !U.date.test(tf0)) return ['no sign it is British', ''];
+    return ['keep', ''];
+  }
+  /** Why this copy of a game show is not the British one (or not the show), or '' to keep it. Other shows: always ''. */
+  function notBritish(show, title, extra, files, uploader, youtube) {
+    var U = X.uk;
+    if (!U || !U.games[showKey(show)]) return '';
+    if (youtube && U.up && U.up.test(uploader || '')) return '';
+    var v = ukVerdict(show, title, (extra || '') + ' ' + (uploader || ''), files);
+    U.uk.lastIndex = 0;
+    if (v[0] === 'not the show') return youtube && !U.uk.test(title + ' ' + (uploader || '')) ? 'not the show (' + v[1] + ')' : '';
+    if (v[0] === 'foreign') return 'not the British version (' + v[1] + ')';
+    if (v[0] === 'no sign it is British') return 'not the British version (nothing shows it is British)';
+    return '';
+  }
+
   // ---- YouTube (youtube_source.py) ----
   function okVideo(show, title, by) {
     var y = X.yt;
@@ -210,7 +258,8 @@
     var sk = String(show).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (new RegExp("^(?!series|season|episode|ep\\b)[\\w']+(?:\\s[\\w']+){0,2}\\s+(on|talks|reacts to|plays|reviews)\\s+(the\\s+)?" + sk + '\\b').test(String(title).toLowerCase().trim())) return false;
     var letters = String(title).match(/[A-Za-zÀ-ɏͰ-ϿЀ-ӿ֐-ۿऀ-ॿ฀-๿぀-ヿ㐀-鿿가-힯]/g) || [];
-    return !letters.length || letters.filter(function (c) { return c.charCodeAt(0) < 128; }).length / letters.length > 0.8;
+    if (letters.length && letters.filter(function (c) { return c.charCodeAt(0) < 128; }).length / letters.length <= 0.8) return false;     // another language
+    return !notBritish(show, title, '', [], by, true);
   }
   function ytNumbers(title) {
     var y = X.yt, se = y.se && y.se.exec(title), tm = y.series && y.series.exec(title), em = y.ep && y.ep.exec(title), pm = y.part && y.part.exec(title), s = 0, e = 0;
@@ -289,6 +338,8 @@
         return pool(docs, 4, function (d) {
           return io.http('https://archive.org/metadata/' + encodeURIComponent(d.identifier)).then(JSON.parse).then(function (m) {
             var title = flat(d.title);
+            if (notBritish(name, title, [d.description, d.creator, d.subject, d.publisher].map(flat).join(' ').replace(/<[^>]+>/g, ' '),
+                (m.files || []).map(function (f) { return f.name || ''; }).filter(function (f) { return /\.(mp4|m4v|mkv)$/i.test(f); }))) return;
             (m.files || []).forEach(function (f) {
               var fname = f.name || '', size = +f.size || 0;
               if (!/\.(mp4|m4v|mkv)$/i.test(fname) || fileWhy(name, title, fname, size, d.identifier)) return;
@@ -353,5 +404,5 @@
 
   root.TELLYADDON = { BASE: BASE, NAME: NAME, MANIFEST: MANIFEST, setRules: setRules, init: function (o) { io = o; }, handle: handle,
     _t: { norm: norm, showInTitle: showInTitle, foreignHit: foreignHit, americanHit: americanHit, americanVersion: americanVersion,
-          fileWhy: fileWhy, epKey: epKey, okVideo: okVideo, ytNumbers: ytNumbers, docWhy: docWhy } };
+          fileWhy: fileWhy, epKey: epKey, okVideo: okVideo, ytNumbers: ytNumbers, docWhy: docWhy, notBritish: notBritish } };
 })(typeof window !== 'undefined' ? window : this);

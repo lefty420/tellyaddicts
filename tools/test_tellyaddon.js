@@ -22,6 +22,11 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'tellyaddon-case
     n++;
   }
 }
+// game shows: only the British version (the scraper's uk_versions.py), on archive.org and YouTube
+for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'tellyaddon-uk-cases.json'), 'utf8'))) {
+  assert.strictEqual(!!t.notBritish(c.show, c.title, c.extra, c.files, c.up, c.yt), c.nb, `British test for ${JSON.stringify([c.show, c.title, c.up])}`);
+  n++;
+}
 assert.strictEqual(t.epKey('Bullseye 9th November 1981.mp4', ''), 'D:1981-11-09');
 assert.strictEqual(t.epKey('Count Duckula - 1x02 - Vampire Vacation (upscaled).ia.mp4', ''), 'S01E02');
 assert(!t.showInTitle('Chef', 'Iron Chef S01E01') && t.showInTitle('Chef', 'Chef! S01E01'));

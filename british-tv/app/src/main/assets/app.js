@@ -8065,7 +8065,7 @@
   function odBarCur() { return odView === 'grid' ? 4 : odView === 'fav' ? 5 : odChip; }
   var OD_GENRES = [
     { id: '_g_drama', name: 'Drama', k: 'tv', ch: ['drama', 'usdrama', 'mc_crime', 'mc_period', 'mc_action_tv', 'mc_scifi'] },
-    { id: '_g_mix', name: 'A bit of everything', k: 'tv film kids', mix: 60, ch: ['drama', 'sitcoms', 'gameshows', 'comedy', 'usdrama', 'soaps', 'music', 'cooking', 'entertainment', 'tv70s', 'tv80s', 'tv90s', 'mc_scifi', 'mc_crime', 'mc_period', 'mc_sketch', 'mc_toons_classic', 'mc_xmas_comedy', 'videoshop', 'mc_horror', 'mc_comedy_movies', 'mc_thriller', 'kidsmovies', 'mc_rock'] },
+    { id: '_g_mix', name: 'A bit of everything', k: 'mix', mix: 60, ch: ['drama', 'sitcoms', 'gameshows', 'comedy', 'usdrama', 'soaps', 'music', 'cooking', 'entertainment', 'tv70s', 'tv80s', 'tv90s', 'mc_scifi', 'mc_crime', 'mc_period', 'mc_sketch', 'mc_toons_classic', 'mc_xmas_comedy', 'videoshop', 'mc_horror', 'mc_comedy_movies', 'mc_thriller', 'kidsmovies', 'mc_rock'] },
     { id: '_g_nostalgia', name: 'Throwback telly', k: 'tv kids', mix: 40, ch: ['tv70s', 'tv80s', 'tv90s', 'mc_toons80', 'mc_toons90', 'mc_sitcom90', 'mc_sitcom_gold', 'mc_teen', 'childrens', 'citv', 'saturday'] },
     { id: '_g_kids', name: 'Kids’ TV and cartoons', k: 'kids', ch: ['citv', 'childrens', 'offschool', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons'] },
     { id: '_g_films', name: 'Films', k: 'film', ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies'] },
@@ -8186,11 +8186,11 @@
   }
   function odHeroPick() {
     if (odHero.length >= 5) return;
-    var pool = [], have = {};
+    var pool = [], have = {}, kind = odKind();          // Home: TV shows; a tab: its own kind of title
     odHero.forEach(function (g) { have[g.name] = 1; });
     odChannels().forEach(function (c) {
-      var r = odData[c.id]; if (!r || !r.shows || OD_FILMS[c.id]) return;
-      r.shows.forEach(function (g) { if (!g.film && !have[g.name]) { var k = odKnown(g); if (k && k.back) pool.push(g); } });
+      var r = odData[c.id]; if (!r || !r.shows || (!kind && OD_FILMS[c.id])) return;
+      r.shows.forEach(function (g) { if ((kind ? odKindOk(g, kind) : !g.film) && !have[g.name]) { have[g.name] = 1; var k = odKnown(g); if (k && (k.back || (g.film && k.poster))) pool.push(g); } });      // films come with a poster only: it stands in
     });
     while (odHero.length < 5 && pool.length) odHero.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   }
@@ -8219,12 +8219,12 @@
     if (odJumpRow) out.push(odJumpRow);
     if (odData._sr && odData._sr.shows.length) out.push(srPseudo);
     var on = !kind || kind === 'tv' ? odOnRow() : null; if (on) out.push(on);
-    var cw = odCwRow(); if (cw) out.push(cw);
+    var cw = odCwRow(); if (cw && !(kind && !odRowShows(cw).length)) out.push(cw);
     odAllRows().forEach(function (row) {
       if (kind && (' ' + row.k + ' ').indexOf(' ' + kind + ' ') < 0) return;
       if (!row.ch.some(function (id) { return odCh[id]; })) return;
       var r = odGenreSync(row);
-      if (r.shows && !r.shows.length && r.sig.split('/')[0] === r.sig.split('/')[1]) return;       // every channel loaded and nothing in it
+      if (r.shows && !(kind ? odRowShows(row) : r.shows).length && r.sig.split('/')[0] === r.sig.split('/')[1]) return;       // every channel loaded and nothing in it (for this tab)
       out.push(row);
     });
     return (odRowsMemo = out);
@@ -8236,6 +8236,38 @@
     var r = c && odData[c.id];
     return r && r.shows;
   }
+  // ---- the Shows, Films and Kids tabs: each shows only its own kind of title, in the hero, Continue watching and every row
+  var OD_KIDS_CH = ['citv', 'childrens', 'offschool', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons', 'kidsmovies'];
+  var odKidsSet = {}, odKidsSig = '', odKidsGen = 0;
+  /** The current tab: '' on Home, else 'tv', 'film' or 'kids'. */
+  function odKind() { return ['', 'tv', 'film', 'kids'][odChip] || ''; }
+  /** Every title on a children's channel, by name (rebuilt as those channels load). */
+  function odKids() {
+    var sig = OD_KIDS_CH.map(function (id) { var r = odData[id]; return r && r.shows ? r.shows.length : 0; }).join(',');
+    if (sig !== odKidsSig) {
+      odKidsSig = sig; odKidsGen++; odKidsSet = {};
+      OD_KIDS_CH.forEach(function (id) { var r = odData[id]; (r && r.shows || []).forEach(function (g) { odKidsSet[LIBROUTE.norm(g.name)] = 1; }); });
+    }
+    return odKidsSet;
+  }
+  /** Does this title belong on that tab? Kids: a children's channel's title, and a film only up to a PG. */
+  function odKindOk(g, kind) {
+    if (!kind || !g) return true;
+    if (kind === 'film') return !!g.film;
+    if (kind === 'tv') return !g.film;
+    return !!odKids()[LIBROUTE.norm(g.name)] && (!g.film || /^(U|Uc|PG|G|)$/i.test(odCertOf(g)));
+  }
+  /** A row's titles as drawn on the current tab (the same list each time it is asked, so a redraw can tell nothing changed). */
+  function odRowShows(c) {
+    var sh = odShowsOf(c), kind = odKind();
+    if (!sh || !kind || !c || c.id === '_on' || c === srPseudo || c === odJumpRow) return sh;
+    if (kind === 'kids') odKids();
+    var m = c._tabMemo;
+    if (m && m.src === sh && m.kind === kind && m.kg === odKidsGen) return m.out;
+    var out = sh.filter(function (g) { return odKindOk(g, kind); });
+    c._tabMemo = { src: sh, kind: kind, kg: odKidsGen, out: out };
+    return out;
+  }
   /** Where the highlight is: the channel row, and the show in it. */
   function odSel() {
     var rows = odRowList();
@@ -8244,7 +8276,7 @@
     if (at >= 0) odRi = at;
     odRi = Math.max(0, Math.min(odRi, rows.length - 1));
     odRc = rows[odRi] || null;
-    var c = rows[odRi], sh = odShowsOf(c), i = c ? (odPos[c.id] || 0) : 0;
+    var c = rows[odRi], sh = odRowShows(c), i = c ? (odPos[c.id] || 0) : 0;
     if (c && sh && sh.length) {
       // the same place but a different show: the row was put in a new order under the highlight (Continue watching puts the show just
       // watched first), so the highlight follows the show; an open show page otherwise played whatever had moved into its place
@@ -8282,20 +8314,21 @@
   var odBgTimer = null, odLastG = '', odLastS = '';
   function odSetBg(g) {
     var k = odKnown(g);
-    var want = g ? g.name + '|' + (k && k.back || '') : '';
+    var pic = k && (k.back || k.poster) || '', asPoster = !!(k && !k.back && k.poster);     // no backdrop: the poster, full height on the right
+    var want = g ? g.name + '|' + pic : '';
     if (want === odBgFor) return;
     odBgFor = want;
-    var img = k && k.back ? 'url("' + k.back + '")' : (g ? odTone(g.name) : 'none');
+    var img = pic ? 'url("' + pic + '")' : (g ? odTone(g.name) : 'none');
     clearTimeout(odBgTimer);                      // a big picture takes a moment to decode: wait until the highlight rests
     odBgTimer = setTimeout(function () {
       function put() {
         if (want !== odBgFor) return;                // the highlight moved on while the picture was decoding
-        var b = $('odbg'); b.style.backgroundImage = img;
+        var b = $('odbg'); b.style.backgroundImage = img; b.classList.toggle('odbgp', asPoster);
         if (b.animate) try { b.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); } catch (e) { /* no animation */ }
       }
       // a big backdrop decoded while it is being painted holds the page up for a moment: decode it off the main thread first
-      if (k && k.back && window.Image) {
-        var im = new Image(); im.src = k.back;
+      if (pic && window.Image) {
+        var im = new Image(); im.src = pic;
         if (im.decode) { im.decode().then(put, put); return; }
       }
       put();
@@ -8381,10 +8414,11 @@
       var pu = k && (k.poster || k.back);
       if (pu) {
         d.style.backgroundImage = 'url("' + pu + '")';
+        d.setAttribute('data-t', g.name);
         var pim = new Image();                  // a poster that will not load leaves a blank tile: show the name instead
         pim.onerror = function () { if (d._g === gen) { d.style.backgroundImage = odTone(g.name); if (!d.querySelector('b')) d.appendChild(odEl('b', '', g.name)); } };
         pim.src = pu;
-      } else { d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
+      } else { d.removeAttribute('data-t'); d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
       var bc = odCertOf(g), by = 0;
       try { by = g.stub ? (g.yr || 0) : odYear(g); } catch (e) { by = g.yr || 0; }
       if (bc) d.appendChild(odEl('span', 'odtag cert', bc));
@@ -8410,7 +8444,7 @@
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   /** What sits after a row's name: where you are in it on the highlighted row, how many it holds on the others. */
-  function odCount(x) { return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (x.n === 1 ? ' show' : ' shows'); }
+  function odCount(x) { var f = odKind() === 'film'; return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (f ? (x.n === 1 ? ' film' : ' films') : (x.n === 1 ? ' show' : ' shows')); }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
   var odGuideEl = null;
   function odRenderBar() {
@@ -8449,7 +8483,7 @@
     odTop = odRi;                                  // the highlighted row is always the first on screen; the next one peeks below it
     var want = [];
     for (var ri = odTop; ri < Math.min(rows.length, odTop + 2); ri++) {
-      var c = rows[ri], sh = odShowsOf(c), n = sh ? sh.length : 0, vis = odVis(c);
+      var c = rows[ri], sh = odRowShows(c), n = sh ? sh.length : 0, vis = odVis(c);
       var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? Math.max(0, Math.min(pos - 2, n - vis)) : 0;
       want.push({ ri: ri, c: c, sh: sh, pos: pos, start: start, n: n, vis: vis });
     }
@@ -9038,7 +9072,7 @@
     odEnsureRow(s.c); odEnsureRow(s.rows[odRi + 1]);
   }
   function odRailGo(i) {
-    if (i === 0) { if (odView !== 'home') odSetView('home'); odChip = 0; odCi = 0; odRowsMemo = null; odRi = 0; odRc = null; odZn = 'chips'; odHeroI = 0; }
+    if (i === 0) { if (odView !== 'home') odSetView('home'); if (odChip) odHero = []; odChip = 0; odCi = 0; odHeroPick(); odRowsMemo = null; odRi = 0; odRc = null; odZn = 'chips'; odHeroI = 0; }
     else if (i === 1) { odZn = odRailBack; odGridOpen(); return; }          // the rail gives the focus up when an item is chosen, or the new page looks as if it were still in it
     else if (i === 2) { odZn = odRailBack; odFavOpen(); return; }
     else if (i === 3) { odClose(false); openGuide(); return; }
@@ -9047,7 +9081,9 @@
     odRender();
   }
   function odSetChip(i) {
+    if (i !== odChip) { odHero = []; odHeroI = 0; }      // each tab has its own hero
     odChip = i; odCi = i; odRowsMemo = null; odRi = 0; odRc = null;
+    odHeroPick();
     odEnter();
   }
   /** A key while the bar has focus (home, Browse or Favourites). Returns true when it handled it. */
@@ -9257,7 +9293,7 @@
       gl.appendChild(it);
     }
     var cc = $('ogc'); cc.textContent = '';
-    ['Sort: ' + OD_SORTS[odGs], OD_DECS[odGd], 'Hide watched: ' + (odGh ? 'On' : 'Off'), '\u2605 Favourites' + (odGFav ? ': On' : '')].forEach(function (t, i) { cc.appendChild(odEl('div', 'odchip' + (odGz === 'chips' && odGci === i ? ' sel' : ''), t)); });
+    ['Sort: ' + OD_SORTS[odGs], OD_DECS[odGd], 'Hide watched: ' + (odGh ? 'On' : 'Off'), '\u2605 Favourites' + (odGFav ? ': On' : '')].forEach(function (t, i) { cc.appendChild(odEl('div', 'odchip ogf' + (i === 3 ? '' : ' dd') + (odGz === 'chips' && odGci === i ? ' sel' : ''), t)); });
     var sh = odGShows(), gg = $('ogg'); gg.textContent = '';
     if (!sh) { for (var q = 0; q < OD_GCOLS * OD_GROWS; q++) gg.appendChild(odEl('div', 'odc odsk')); $('ogt').textContent = 'Loading…'; return; }
     odGp = Math.max(0, Math.min(odGp, sh.length - 1));
@@ -9324,8 +9360,9 @@
     odSetBg(null);
     var l = odFavList(), box = $('odfav'); box.textContent = '';
     var hd = odEl('div', 'ofh'); hd.appendChild(odEl('h2', '', '\u2605 Favourites'));
-    var fs = odFavShows();
-    var cnt = (l.length ? l.length + (l.length === 1 ? ' channel' : ' channels') : '') + (l.length && fs.length ? '  \u00b7  ' : '') + (fs.length ? fs.length + (fs.length === 1 ? ' show' : ' shows') : '');
+    var fs = odFavShows(), nf = fs.filter(function (g) { return g.film; }).length;
+    var what = !nf ? 'Shows' : nf === fs.length ? 'Films' : 'Shows and films';       // the list is named for what is in it
+    var cnt = (l.length ? l.length + (l.length === 1 ? ' channel' : ' channels') : '') + (l.length && fs.length ? '  \u00b7  ' : '') + (fs.length ? fs.length + ' ' + (fs.length === 1 ? (nf ? 'film' : 'show') : what.toLowerCase()) : '');
     if (cnt) hd.appendChild(odEl('span', '', cnt));
     box.appendChild(hd);
     if (!l.length && !fs.length) {
@@ -9333,12 +9370,12 @@
       em.appendChild(odEl('div', 'ofstar', '\u2605'));
       em.appendChild(odEl('h3', '', 'No favourites yet'));
       em.appendChild(odEl('p', '', 'Pick the channels and shows you love most and they will live here, with what is on now and what is next.'));
-      em.appendChild(odEl('p', 'ofhow', 'Highlight a channel or a show in the Guide or Browse, then hold OK and choose Add to favourites'));
+      em.appendChild(odEl('p', 'ofhow', 'Highlight a channel or a show in the Guide or Channels, then hold OK and choose Add to favourites'));
       var bs = odEl('div', 'ofbs');
-      ['Open Browse', 'Open the Guide'].forEach(function (t, i) { bs.appendChild(odEl('div', 'odb' + (odFb === i ? ' sel' : ''), t)); });
+      ['Open Channels', 'Open the Guide'].forEach(function (t, i) { bs.appendChild(odEl('div', 'odb' + (odFb === i ? ' sel' : ''), t)); });
       em.appendChild(bs); box.appendChild(em); return;
     }
-    box.appendChild(odEl('p', 'ofhelp', 'Hold OK on a channel or a show, in the Guide or in Browse, to add or remove it.'));
+    box.appendChild(odEl('p', 'ofhelp', 'Hold OK on a channel or a show, in the Guide or in Channels, to add or remove it.'));
     odFi = Math.max(0, Math.min(odFi, l.length - 1));
     if (odFz === 'cards' && !l.length) odFz = 'mine';
     if (odFz === 'mine' && !fs.length) odFz = 'cards';
@@ -9351,7 +9388,7 @@
     }
     odDecOn = false;
     if (fs.length) {
-      box.appendChild(odEl('h3', 'ofs', 'Shows'));
+      box.appendChild(odEl('h3', 'ofs', what));
       var mr = odEl('div', 'ofp'); odFm = Math.max(0, Math.min(odFm, fs.length - 1));
       var ms = Math.max(0, Math.min(odFm - 2, fs.length - 7));
       for (var m = ms; m < Math.min(fs.length, ms + 7); m++) mr.appendChild(odCard(fs[m], odFz === 'mine' && m === odFm));

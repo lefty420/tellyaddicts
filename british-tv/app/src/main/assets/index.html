@@ -584,7 +584,7 @@
   #ginfo, #ggrid, #glegend { z-index: 2; }       /* the seasonal snow falls behind the words, never over them */
   #gsnow { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(42 * var(--uw)) calc(4 * var(--u)), calc(96 * var(--uw)) calc(4 * var(--u)), calc(96 * var(--uw)) calc(38 * var(--u)), calc(42 * var(--uw)) calc(38 * var(--u)), calc(42 * var(--uw)) calc(4 * var(--u)), 0 0, calc(4 * var(--uw)) calc(41 * var(--u)), calc(96 * var(--uw)) calc(41 * var(--u)), calc(96 * var(--uw)) 94%, calc(4 * var(--uw)) 94%, calc(4 * var(--uw)) calc(41 * var(--u)), 0 0); }       /* snow only where there are no words: the margins, the little TV and the drifts at the foot */
   #gsnow, #odsnow { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-  #odsnow { z-index: 0; }       /* On Demand: over the backdrop, behind its words and posters */
+  #odsnow { z-index: 0; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,.22) 58%, #000 82%); mask-image: linear-gradient(90deg, rgba(0,0,0,.22) 0%, rgba(0,0,0,.22) 58%, #000 82%); }       /* On Demand: over the backdrop, behind its words and posters */
   #gsnow.hidden, #odsnow.hidden { display: none; }
   body.snow-lite #ginfo { text-shadow: 0 0 calc(.9 * var(--u)) rgba(0,0,0,.95), 0 0 calc(.35 * var(--u)) rgba(0,0,0,.95), 0 calc(.2 * var(--u)) calc(.8 * var(--u)) rgba(0,0,0,.7); }   /* with no mask round the words, a dark halo keeps them readable over a flake */
   #gsnow canvas, #odsnow canvas { position: absolute; left: 0; top: 0; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
@@ -913,6 +913,7 @@
   #od { position: fixed; inset: 0; z-index: 55; background: #0b0d12; color: #fff; overflow: hidden; }
   #od.hidden { display: none; }
   #odbg { position: absolute; left: 0; top: 0; width: 100%; height: calc(72 * var(--u)); background: #1d2b4a center top / cover no-repeat; }
+  #od #odbg.odbgp, #od.odtop #odbg.odbgp { background-size: auto 100%; background-position: right calc(10 * var(--uw)) top; }      /* a poster, not a backdrop: whole, against the right */
   #odbg::after { content: ""; position: absolute; inset: 0;
     background: linear-gradient(0deg, #0b0d12 3%, rgba(11,13,18,0) 62%), linear-gradient(90deg, #0b0d12 24%, rgba(11,13,18,.55) 55%, rgba(11,13,18,.15) 90%); }
   /* the bar across the top: the filter chips on the left and Search on the right */
@@ -968,7 +969,11 @@
   #odsw span.sel { background: #fff; color: #000; }
   .odtag { position: absolute; top: calc(.7 * var(--u)); z-index: 1; font-size: calc(1.85 * var(--u)); line-height: 1; padding: calc(.35 * var(--u)) calc(.6 * var(--u)); border-radius: calc(.5 * var(--u)); background: rgba(8,10,16,.78); color: #e8eefc; font-weight: 700; }
   .odtag.cert { left: calc(.7 * var(--u)); border: calc(.15 * var(--u)) solid rgba(255,255,255,.5); }
-  .odtag.yr { right: calc(.7 * var(--u)); color: #b9d1ff; }
+  .odtag.yr { top: auto; bottom: calc(.7 * var(--u)); left: calc(.7 * var(--u)); color: #b9d1ff; }      /* bottom left: a poster's own title is usually at the top */
+  .odc.sel .odtag.yr { display: none; }
+  .odc.sel[data-t]::after { content: attr(data-t); position: absolute; left: 0; right: 0; top: auto; bottom: 0; z-index: 1; padding: calc(3.2 * var(--u)) calc(.9 * var(--u)) calc(.9 * var(--u));
+    background: linear-gradient(180deg, rgba(8,10,16,0) 0%, rgba(8,10,16,.92) 60%); color: #fff; font-size: calc(2.1 * var(--u)); font-weight: 700; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .odc b, #odpost b { position: absolute; left: calc(.9 * var(--u)); right: calc(.9 * var(--u)); bottom: calc(.9 * var(--u)); font-size: calc(2 * var(--u)); line-height: 1.1; z-index: 1; }
   .odc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0) 55%); }
   .odc { outline: calc(.45 * var(--u)) solid transparent; transition: transform .14s ease-out, outline-color .14s ease-out; }
@@ -1027,13 +1032,18 @@
   .ode em.rs { color: #ffcb6b; }
   /* Browse: the channels down the left, the shows as a grid of posters, and Sort / Decade / Hide watched across the top */
   #odgrid { position: absolute; inset: 0; }
+  #ogc .odchip.ogf { background: rgba(255,255,255,.1); border: calc(.15 * var(--u)) solid rgba(255,255,255,.22); border-radius: calc(3 * var(--u)); padding: calc(.7 * var(--u)) calc(1.4 * var(--uw)); font-size: calc(2.3 * var(--u)); color: #e6eaf3; }
+  #ogc .odchip.ogf.dd::after { content: ' \25BE'; color: #9aa6c4; }      /* a choice: OK goes to the next one */
+  #ogc .odchip.ogf.sel { background: #ffc83d; border-color: #ffc83d; color: #0b0f1a; box-shadow: none; }
+  #ogc .odchip.ogf.sel::after { color: #0b0f1a; }
   #odfav { position: absolute; inset: 0; padding: calc(11 * var(--u)) calc(5 * var(--uw)) calc(9 * var(--u)) calc(7 * var(--uw)); display: flex; flex-direction: column; gap: calc(1.6 * var(--u)); }
   #odfav .ofh { display: flex; align-items: baseline; gap: calc(2 * var(--uw)); }
   #odfav h2 { margin: 0; font-size: calc(5 * var(--u)); } #odfav .ofh span { font-size: calc(2.6 * var(--u)); color: #b9d1ff; }
   #odfav .ofhelp { margin: 0; font-size: calc(2.2 * var(--u)); color: #9aa6c4; }
   #odfav .ofc { display: flex; gap: calc(1.2 * var(--uw)); margin-top: calc(1.5 * var(--u)); }
   #odfav .ofs { margin: calc(2 * var(--u)) 0 0; font-size: calc(3 * var(--u)); }
-  #odfav .ofp { display: flex; gap: calc(1 * var(--uw)); } #odfav .ofp p { font-size: calc(2.4 * var(--u)); color: #9aa6c4; }
+  #odfav .ofp { display: flex; gap: calc(1 * var(--uw)); }
+  html:not(.phone) #odfav .ofp .odc { width: calc(12.1 * var(--uw)); height: calc(18.15 * var(--uw)); } #odfav .ofp p { font-size: calc(2.4 * var(--u)); color: #9aa6c4; }
   #odfav .ofe { margin: auto; text-align: center; max-width: calc(60 * var(--uw)); display: flex; flex-direction: column; align-items: center; gap: calc(1.4 * var(--u)); }
   #odfav .ofstar { font-size: calc(12 * var(--u)); color: #ffcb6b; line-height: 1; }
   #odfav .ofe h3 { margin: 0; font-size: calc(4.4 * var(--u)); } #odfav .ofe p { text-wrap: balance; margin: 0; font-size: calc(2.6 * var(--u)); color: #c3cadb; } #odfav .ofe .ofhow { color: #ffcb6b; }
@@ -1164,8 +1174,8 @@
   #od, #odnx, #odsw { --bars: linear-gradient(90deg, #f2f0ea 0 14.285%, #ffe000 0 28.57%, #00d5e8 0 42.855%, #19c85a 0 57.14%, #e6329b 0 71.425%, #e8402f 0 85.71%, #2f4be0 0 100%);
     font-family: "Archivo", Frutiger, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   #od, #odload { background: #0b0f1a; }
-  #odbg::after { background: linear-gradient(0deg, #0b0f1a 3%, rgba(11,15,26,0) 62%), linear-gradient(90deg, #0b0f1a 24%, rgba(11,15,26,.55) 55%, rgba(11,15,26,.15) 90%); }
-  #od.odtop #odbg::after { background: linear-gradient(0deg, #0b0f1a 1%, rgba(11,15,26,0) 42%), linear-gradient(90deg, rgba(11,15,26,.92) 0%, rgba(11,15,26,.5) 34%, rgba(11,15,26,0) 68%); }
+  #odbg::after { background: linear-gradient(180deg, rgba(11,15,26,.88) 0%, rgba(11,15,26,.5) calc(9 * var(--u)), rgba(11,15,26,0) calc(17 * var(--u))), linear-gradient(0deg, #0b0f1a 3%, rgba(11,15,26,0) 62%), linear-gradient(90deg, #0b0f1a 24%, rgba(11,15,26,.55) 55%, rgba(11,15,26,.15) 90%); }
+  #od.odtop #odbg::after { background: linear-gradient(180deg, rgba(11,15,26,.88) 0%, rgba(11,15,26,.5) calc(9 * var(--u)), rgba(11,15,26,0) calc(17 * var(--u))), linear-gradient(0deg, #0b0f1a 1%, rgba(11,15,26,0) 42%), linear-gradient(90deg, rgba(11,15,26,.92) 0%, rgba(11,15,26,.5) 34%, rgba(11,15,26,0) 68%); }
   #odside { background: rgba(11,15,26,.6); }
   /* titles: condensed and heavy, like channel graphics */
   #odh1, #odst, #odfav h2 { font-stretch: 68%; font-weight: 800; letter-spacing: -.01em; line-height: 1.02; }
@@ -1185,7 +1195,7 @@
   #oddots i:nth-child(2) { background: #00d5e8; } #oddots i:nth-child(3) { background: #19c85a; } #oddots i:nth-child(4) { background: #e6329b; } #oddots i:nth-child(n+5) { background: #e8402f; }
   #oddots i.on { width: calc(7.8 * var(--uw)); opacity: 1; }
   /* tabs: the filter chips, Search, the season chips and the Browse sort chips are plain text; the current one sits on the bars; the one with focus is amber */
-  .odchip, #odsrch, .odsn { background: none; color: #a3acc0; border-radius: 0; font-size: calc(2.7 * var(--u)); font-weight: 500; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); margin-right: calc(1.2 * var(--uw)); }
+  .odchip, #odsrch, .odsn { background: none; color: #d3d9e6; border-radius: 0; font-size: calc(2.7 * var(--u)); font-weight: 500; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); margin-right: calc(1.2 * var(--uw)); }
   .odsn { height: auto; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); }
   .odchip.on, .odsn.on { background: var(--bars) left bottom / 100% calc(.55 * var(--u)) no-repeat; color: #f2f0ea; font-weight: 700; }
   .odchip.sel, #odsrch.sel, .odsn.sel, .odchip.on.sel, .odsn.on.sel { background: #ffc83d; color: #0b0f1a; font-weight: 700; border-radius: calc(1 * var(--u)); outline: none; padding-bottom: calc(.6 * var(--u)); box-shadow: 0 0 0 calc(.3 * var(--uw)) #ffc83d; }

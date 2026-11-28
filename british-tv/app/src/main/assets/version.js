@@ -1,15 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.55.7",
-  "version": "0.55.7",
-  "code": 5507,
+  "name": "Alpha 0.55.8",
+  "version": "0.55.8",
+  "code": 5508,
   "date": "2026-11-28",
   "notes": [
-    "**24 more Christmas films**, from the Christmas list on mdblist (hdlists/christmas-movies): every film before 2000 that Christmas Movies didn't have, among them It's a Wonderful Life, Miracle on 34th Street, White Christmas, Holiday Inn, Meet Me in St. Louis, The Bishop's Wife, Scrooge (1951), Christmas in Connecticut, The Apartment, The Shop Around the Corner, Little Women (1994), and the Grinch, Charlie Brown, Rudolph, Frosty and Little Drummer Boy specials, each with its certificate, genres, running time, summary, poster, logo and cast from TMDb. Gremlins, Edward Scissorhands and Black Christmas (already in the Video Shop) are on Christmas Movies too. They have no file of their own, so they play through your addons (Magic EPG), like the other films without one.",
-    "**Films can be added by hand** in `data/filmdb-extra.json`, which the app merges into the film database. The scraper never writes it, so nothing in it is lost when the scraper sends. JavaScript only."
+    "**284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.",
+    "The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.55.7",
+      "date": "2026-11-28",
+      "notes": [
+        "**24 more Christmas films**, from the Christmas list on mdblist (hdlists/christmas-movies): every film before 2000 that Christmas Movies didn't have, among them It's a Wonderful Life, Miracle on 34th Street, White Christmas, Holiday Inn, Meet Me in St. Louis, The Bishop's Wife, Scrooge (1951), Christmas in Connecticut, The Apartment, The Shop Around the Corner, Little Women (1994), and the Grinch, Charlie Brown, Rudolph, Frosty and Little Drummer Boy specials, each with its certificate, genres, running time, summary, poster, logo and cast from TMDb. Gremlins, Edward Scissorhands and Black Christmas (already in the Video Shop) are on Christmas Movies too. They have no file of their own, so they play through your addons (Magic EPG), like the other films without one.",
+        "**Films can be added by hand** in `data/filmdb-extra.json`, which the app merges into the film database. The scraper never writes it, so nothing in it is lost when the scraper sends. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.55.6",
       "date": "2026-11-28",
@@ -68,14 +76,6 @@ window.RELEASE = {
         "The first ask for a show takes about 10 seconds; the addon answers as soon as a copy of that episode turns up and carries on with the rest. No computer or server is needed, at home or away.",
         "**Its rules are the scraper's own.** The scraper's `addon_rules.py` writes them to `data/addon-rules.json`, sent with every Send to TV app, and a copy comes with the app. `tools/test_tellyaddon.js` checks the app reads uploads the way the scraper does (435 checks from the scraper's own answers).",
         "YouTube searches go through the app's YouTube library (NewPipe), as playback already does. Needs this APK."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.51",
-      "date": "2026-11-28",
-      "notes": [
-        "**An episode plays from the copies On Demand already has when no addon does.** On Demand puts every copy of an episode together (an addon's, archive.org's, YouTube's), but when the addon had nothing the app searched again by season and episode number. Copies numbered differently were never found: Top of the Pops on YouTube and archive.org is often numbered by year (S1976E30) where the guide and the addons use S13E30. The stored copies now play first, archive.org before YouTube.",
-        "**The YouTube copy is also found by its broadcast date** when its numbers differ, for the guide's programmes too. JavaScript only."
       ]
     }
   ]

@@ -26,7 +26,7 @@
   // Bulk saves (channel lists, episode guides, artwork answers) go to files through the app when it can, because the
   // page's own storage holds only about 5 million characters in all and 28 channels fill it. Small things (settings,
   // chosen artwork) stay in the page's storage. With no app around (a browser) everything stays there.
-  var KV_BIG = /^(plan7|eps1:|info3:|art2:|tvm4:|artdb1:|film1:|lib2:|rt1:|odi1:|sched1:|librevs2:|librev1$|cast1:|libtxt1:|libtxt2:|adcat1:|epdb1$|filmdb1$|epl1:|yt2$|taddon:)/;      // yt2: the YouTube list (6 MB) never fitted the page's storage, so it was downloaded at every start
+  var KV_BIG = /^(plan7|eps1:|info3:|art2:|tvm4:|artdb1:|film1:|lib2:|rt1:|odi1:|sched1:|librevs2:|librev1$|cast1:|libtxt1:|libtxt2:|adcat1:|epdb1$|filmdb1$|epl1:|yt2$|taddon:|filmdbx1$)/;      // yt2: the YouTube list (6 MB) never fitted the page's storage, so it was downloaded at every start
   var KV_NATIVE = !!(window.NativeHttp && NativeHttp.kvGet && NativeHttp.kvSet && NativeHttp.kvKeys);
   // The files' names, read from the app once per start and kept up to date here: listing the folder over the bridge
   // was done for every channel built, and the folder holds thousands of files.
@@ -2251,12 +2251,14 @@
   }
   // Films added by hand (data/filmdb-extra.json), merged into the film database. The scraper never writes that file, so what is in it
   // survives its sends. An entry with "also" adds its channels to a film the database has; any other is a whole film record.
-  var filmxSig = (store.get('filmdbx1') || {}).h || '';
+  var filmxSig = store.get('filmdbxh1') || '';             // its fingerprint, kept apart: the list itself is big (hundreds of films)
   function filmdbExtra() {
-    var c = store.get('filmdbx1') || {};
+    return storeRead('filmdbx1').then(function (c) { return filmdbExtraFrom(c || {}); }, function () { return filmdbExtraFrom({}); });
+  }
+  function filmdbExtraFrom(c) {
     var got = c.d && Date.now() - c.t < 6 * 3600000 ? Promise.resolve(c.d) : getJSON(DATA_BASE + 'filmdb-extra.json').then(function (j) {
       var l = (j && j.films) || [], h = E.hash(JSON.stringify(l)).toString(36);
-      try { store.set('filmdbx1', { t: Date.now(), d: l, h: h }); } catch (e) { /* fetched again next start */ }
+      try { store.set('filmdbx1', { t: Date.now(), d: l, h: h }); store.set('filmdbxh1', h); } catch (e) { /* fetched again next start */ }
       if (h !== filmxSig) { filmxSig = h; odRowsMemo = null; }       // the film channels' On Demand rows are built again with them
       return l;
     }, function () { return c.d || []; });

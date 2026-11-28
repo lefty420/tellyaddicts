@@ -19,11 +19,14 @@
     resources: ['stream'], types: ['series'], idPrefixes: ['tt'], catalogs: [] };
   var TTL = 7 * 86400000, MAX_ITEMS = 40, FIRST_WAIT = 13000;
 
-  var R = null, X = {};                 // the rules, and their patterns compiled
+  var R = null, X = {}, RSIG = '';       // the rules, their patterns compiled, and a fingerprint of them
   function rx(src, flags) { try { return new RegExp(src, flags || ''); } catch (e) { return null; } }
+  function sigOf(text) { var h = 0; for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0; return text.length + ':' + h; }
   function setRules(r) {
     if (!r || r.format !== 'telly-addicts-addon-rules') return false;
-    R = r;
+    var sig = sigOf(JSON.stringify(r));
+    if (sig !== RSIG) shows = {};          // new rules: what was found under the old ones is looked for again
+    R = r; RSIG = sig;
     X = {
       callsign: rx(r.us_callsign), nonLatin: rx(r.non_latin, 'g'), prefixNum: rx('^(?:' + r.prefix_num + ')$'), sxxexx: rx(r.sxxexx, 'i'),
       game: rx(r.game_rec, 'i'), gameCh: rx(r.game_channel, 'i'), season: rx(r.season_re), date2: rx(r.date2, 'g'),
@@ -226,7 +229,7 @@
     if (shows[imdb]) return shows[imdb];
     var s = null;
     try { s = io.get('taddon:' + imdb); } catch (e) { s = null; }
-    if (s && s.done && Date.now() - s.at < TTL) shows[imdb] = s;
+    if (s && s.done && s.rs === RSIG && Date.now() - s.at < TTL) shows[imdb] = s;
     return shows[imdb] || null;
   }
   function add(rec, key, stream) {
@@ -258,7 +261,7 @@
     return Promise.all(workers);
   }
   function search(imdb) {
-    var t0 = Date.now(), rec = { at: Date.now(), done: false, name: '', eps: {}, guide: {} }, byTitle = {};
+    var t0 = Date.now(), rec = { at: Date.now(), done: false, rs: RSIG, name: '', eps: {}, guide: {} }, byTitle = {};
     shows[imdb] = rec;
     return io.http('https://api.tvmaze.com/lookup/shows?imdb=' + encodeURIComponent(imdb)).then(JSON.parse).then(function (show) {
       rec.name = show.name;
@@ -290,8 +293,8 @@
               var fname = f.name || '', size = +f.size || 0;
               if (!/\.(mp4|m4v|mkv)$/i.test(fname) || fileWhy(name, title, fname, size, d.identifier)) return;
               fileBy(epKey(fname, title), { url: 'https://archive.org/download/' + encodeURIComponent(d.identifier) + '/' + fname.split('/').map(encodeURIComponent).join('/'),
-                name: 'Telly Addicts\narchive.org', title: title + '\n' + fname + (size ? ' (' + Math.round(size / 1e6) + ' MB)' : ''),
-                behaviorHints: { bingeGroup: 'telly-addicts-' + d.identifier } });
+                name: 'Telly Addicts\narchive.org', title: 'archive.org \u00b7 ' + fname.split('/').pop() + '\n' + title + (size ? ' (' + Math.round(size / 1e6) + ' MB)' : ''),
+                behaviorHints: size ? { bingeGroup: 'telly-addicts-' + d.identifier, videoSize: size } : { bingeGroup: 'telly-addicts-' + d.identifier } });
             });
           });
         });
@@ -305,7 +308,7 @@
           seen[v.id] = 1; n++;
           var nb = ytNumbers(v.title), d = findDate(norm(v.title)) || findDate2(v.title);
           var key = nb.s && nb.e ? 'S' + pad(nb.s) + 'E' + pad(nb.e) : d ? 'D:' + d : 'T:' + norm(v.title);
-          fileBy(key, { ytId: v.id, name: 'Telly Addicts\nYouTube', title: v.title + '\n' + (v.channel || '') });
+          fileBy(key, { ytId: v.id, name: 'Telly Addicts\nYouTube', title: 'YouTube \u00b7 ' + v.title + '\n' + (v.channel || '') });
         });
         log(name + ': ' + n + ' YouTube videos pass');
       });

@@ -5137,7 +5137,7 @@
       return m;
     });
   }
-  function adOpen(o) { ad = o; ad.i = o.i || 0; ad.top = 0; adQr(o.qr || ''); $('csched').classList.remove('hidden'); adRender(); }
+  function adOpen(o) { ad = o; ad.i = o.i || 0; ad.top = 0; adQr(o.qr || ''); $('csched').classList.remove('hidden'); $('csched').classList.add('ad'); adRender(); }
   function adQr(text) {          // draw a QR code of this text, or hide it
     var cv = $('csqr'), m = text && window.QR ? QR.make(text) : null;
     $('csched').classList.toggle('qr', !!m);
@@ -5411,7 +5411,24 @@
       return (adLang === 'en' ? lang(b) - lang(a) : 0) || (adBgOf(b, g) ? 1 : 0) - (adBgOf(a, g) ? 1 : 0) || pref(b.q) - pref(a.q) || a.k - b.k;
     });
   }
-  function adSources(g, ep, noCache, chOv, auto) {
+  /** The library's own copies of a programme (the one picked and the copies On Demand keeps behind it), archive.org before YouTube. */
+  function adLibCopies(p) {
+    var l = p ? [p].concat(p.alts || []) : [], seen = {};
+    return l.filter(function (x) { return x && x.url && !x.virtual && !x.addon && !x.ad && !seen[x.url] && (seen[x.url] = 1); })
+      .sort(function (x, y) { return (x.yt ? 1 : 0) - (y.yt ? 1 : 0); });
+  }
+  /** Play one of the library's copies from the sources list, as On Demand would (the others stay behind it as fall-backs). */
+  function adPlayLib(ch, ep, c, copies) {
+    adClose(); if (odm) odmClose();
+    if (guideOpen) closeGuide();
+    if (osdOpen) closeOsd();
+    if (odOpen) odClose(false);
+    dlog('SOURCES: library copy | ' + String(c.url).slice(0, 100));
+    amSkip = true;                                            // the copy picked plays: the addons are not asked again first
+    try { odStart(ch, [{ p: Object.assign({}, c, { alts: copies.filter(function (x) { return x !== c; }) }), s: ep.s || 0, e: ep.e || 0 }], 0, 0, ''); }
+    finally { amSkip = false; }
+  }
+  function adSources(g, ep, noCache, chOv, auto, copies) {
     var name = g.name, film = !!g.film, ch = chOv || g.chan || odSel().c;
     adCurTitle = String(name || '');
     var live = adLive();
@@ -5422,24 +5439,35 @@
       adPlay(ch, g, ep, { s: hit.s, addon: hit.addon, label: hit.label }); return;
     }
     if (!live.length) { toast('No addon is on (Options > Experimental > Addons)', 4000); return; }
-    adOpen({ title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: [], empty: 'Looking up the title…', back: adClose });
+    copies = copies || [];
+    var libRows = copies.map(function (c) {
+      var what = c.yt ? 'YouTube' : 'archive.org', label = c.yt ? (c.ytTitle || c.title) : decodeURIComponent(String(c.url).split('/').pop());
+      return { t: 'Library', n: what + ' \u00b7 ' + String(label || '').slice(0, 80), s: 'Your library', d: c.dur ? Math.round(c.dur / 60) + ' min' : '',
+        f: function () { adPlayLib(ch, ep, c, copies); } };
+    });
+    var libKey = function (u) { try { return decodeURIComponent(String(u || '')); } catch (e) { return String(u || ''); } }, libUrls = {};
+    copies.forEach(function (c) { libUrls[libKey(c.url)] = 1; });
+    adOpen({ title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: libRows.slice(), empty: 'Looking up the title…', back: adClose });
     adResolve(odArtName ? odArtName(g) : name, film, film ? (g.year || (g.eps && g.eps[0] && filmYear(g.eps[0].p)) || 0) : 0, g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb)).then(function (r) {
       if (!ad) return;
-      if (!r || !r.imdb) { ad.rows = []; ad.empty = film ? 'Could not find this film in the film search (check the TV is online).' : 'Could not find this show’s IMDb number'; ad.sub = ''; adRender(); return; }
-      if (adCut && r.year && r.year >= 2000) { ad.rows = []; ad.empty = 'From ' + r.year + ': not allowed while “Only before 2000” is on'; ad.sub = ''; adRender(); return; }
+      if (!r || !r.imdb) { ad.rows = libRows.slice(); ad.empty = film ? 'Could not find this film in the film search (check the TV is online).' : 'Could not find this show’s IMDb number'; ad.sub = ''; adRender(); return; }
+      if (adCut && r.year && r.year >= 2000) { ad.rows = libRows.slice(); ad.empty = 'From ' + r.year + ': not allowed while “Only before 2000” is on'; ad.sub = ''; adRender(); return; }
       var id = film ? r.imdb : r.imdb + ':' + (ep.s || 1) + ':' + (ep.e || 1), type = film ? 'movie' : 'series';
       var all = [], asked = 0, answered = 0;
       var targets = live.filter(function (a) { var s = adRes(a, 'stream'); return s && s.types.indexOf(type) >= 0 && (!s.pre || s.pre.some(function (p) { return id.indexOf(p) === 0; })); });
-      if (!targets.length) { ad.rows = []; ad.empty = 'None of your addons give streams for ' + (film ? 'films' : 'shows'); adRender(); return; }
+      if (!targets.length) { ad.rows = libRows.slice(); ad.empty = 'None of your addons give streams for ' + (film ? 'films' : 'shows'); adRender(); return; }
       var bgOf = function (x) { return adBgOf(x, g); };
       var show = function (final) {
         if (!ad) return;
-        var list = adRank(all, g);
+        var list = adRank(all, g).filter(function (x) { return !libUrls[libKey(x.s.ytId ? 'yt:' + x.s.ytId : x.s.url)]; });     // the same file as a library copy: listed once, as the library's
         ad.rows = list.map(function (x) {
-          return { t: x.q ? x.q + 'p' : '—', n: (function () { var L = adLangs(x.s); return (L.other.length && !L.en ? '[' + L.other[0].slice(0, 2).toUpperCase() + '] ' : '') + x.label; })(), s: x.addon, d: x.size ? (x.size >= 1024 ? (x.size / 1024).toFixed(1) + ' GB' : Math.round(x.size) + ' MB') : '', dim: !!x.why, why: x.why,
+          // where it comes from on the left (the built-in addon, a debrid service, another addon), the quality and size on the right
+          var kind = x.addon === (window.TELLYADDON && TELLYADDON.NAME) ? 'Telly Addicts' : adIsDebrid(x.s) ? 'Debrid' : 'Addon';
+          var size = x.size ? (x.size >= 1024 ? (x.size / 1024).toFixed(1) + ' GB' : Math.round(x.size) + ' MB') : '';
+          return { t: kind, n: (function () { var L = adLangs(x.s); return (L.other.length && !L.en ? '[' + L.other[0].slice(0, 2).toUpperCase() + '] ' : '') + x.label; })(), s: x.addon, d: [x.q ? x.q + 'p' : '', size].filter(Boolean).join(' \u00b7 '), dim: !!x.why, why: x.why,
             f: function () { adFall = { ch: ch, g: g, ep: ep, q: list.filter(function (y) { return !y.why && y !== x && list.indexOf(y) > list.indexOf(x); }), auto: auto }; adPlay(ch, g, ep, x); } };
-        });
-        ad.sub = (film ? '' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  ') + (final ? list.length + ' found' : 'asking ' + (targets.length - answered) + ' addon' + (targets.length - answered === 1 ? '' : 's') + '…');
+        }).concat(libRows);
+        ad.sub = (film ? '' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  ') + (final ? (list.length + copies.length) + ' found' : 'asking ' + (targets.length - answered) + ' addon' + (targets.length - answered === 1 ? '' : 's') + '…');
         ad.empty = final ? 'Nothing found. Try another addon.' : 'Asking your addons…';
         adRender();
         var q0 = auto && !ad.auto ? list.filter(function (x) { return !x.why; }) : [];
@@ -5694,15 +5722,17 @@
     var ref = window.LINKS && LINKS.parseEp(p.title), film = !!(p.filmKey || p.afilm);
     if (!film && !ref) { toast('This needs an episode number or a film', 3500); return; }
     var name = film && p.filmKey ? (filmFor(p) || {}).title || gmName(p) : gmName(p);
-    adSources({ name: String(name).replace(/\s*\(\d{4}\)\s*$/, ''), film: film, fk: film ? p.filmKey || '' : '', year: film ? filmYear(p) : 0 }, ref ? { s: ref.s, e: ref.e } : {}, !!p.addon, ch, !!auto);
+    adSources({ name: String(name).replace(/\s*\(\d{4}\)\s*$/, ''), film: film, fk: film ? p.filmKey || '' : '', year: film ? filmYear(p) : 0 }, ref ? { s: ref.s, e: ref.e } : {}, !!p.addon, ch, !!auto, adLibCopies(p));
   }
   /** On Demand's hold-OK menu: add "Find sources" when Experimental is on and an addon is on. */
   function adOdm(g) {
     if (!odm || !adLive().length) return;
-    var ep = (odView === 'show' && g.sea && g.sea[odSea] && g.sea[odSea].eps[odEi] && g.sea[odSea].eps[odEi].p) || (g.flat && g.flat[0] && g.flat[0].p) || {};
+    // the season and episode numbers are on the list entry, not on its programme (the programme's own were read as S01E01)
+    var en = (odView === 'show' && g.sea && g.sea[odSea] && g.sea[odSea].eps[odEi]) || (g.flat && g.flat[0]) || {}, ep = en.p || {};
+    var se = { s: en.s || ep.s, e: en.e || ep.e };
     odm.items.splice(2, 0,
-      { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adSources(g, { s: ep.s, e: ep.e }, false, null, true); } },
-      { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adSources(g, { s: ep.s, e: ep.e }, false, null, false); } });
+      { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adSources(g, se, false, null, true); } },
+      { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adSources(g, se, false, null, false, adLibCopies(ep)); } });
   }
   function changeExp() { expOn = !expOn; store.set('exp1', expOn ? 'on' : 'off'); applyUi(); applyLd(); dbgOpenApply(); renderOpts(); }
   function changeLang() { adLang = adLang === 'en' ? 'any' : 'en'; store.set('adlang1', adLang); renderOpts(); }

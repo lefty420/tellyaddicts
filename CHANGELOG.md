@@ -7,6 +7,13 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.55.9 — 2026-11-28
+- **The hand-added films arrive on their own.** A TV only fetched data/filmdb-extra.json while it was building a film channel, so one whose film channels were already saved (the Streamer) never fetched it and kept showing 87 Christmas films. It's now checked a little after every start (at most every six hours), and when it has changed, the film channels are built again with the new films.
+- **The Films row holds every film**, A to Z, from all the film channels (Kids Films and Christmas Movies too). It stopped at 150.
+- **Film series stay together, in order**, in every film row and on the Channels page: A Nightmare on Elm Street, then Freddy's Revenge, then Dream Warriors and so on, where the first of them falls in the row. A film's series comes from TMDb (read once in the background and remembered); one TMDb doesn't put in a series is grouped by its title (Police Academy 2, Halloween III).
+- **Films show their background at the top, never their poster.** Every film now has its TMDb backdrop (1,130 of 1,136, in data/filmdb-extra.json), and the big picture uses it; with none, the colour stands in. Picking the Films tab's big pictures no longer reads every film's details, which held the screen for three seconds when the tab opened. The film list (with the hand-added films and backdrops) loads a few seconds after start, so a TV with saved film channels gets them too.
+- **Films show their clear logo** (the title as a picture) at the top when highlighted, not just when their page is open: 1,093 films have one in the film list, and for the rest the app fetches one from TMDb the first time the film is highlighted (with the TV's TMDb key) and remembers it. JavaScript only.
+
 ## Alpha 0.55.8 — 2026-11-28
 - **284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.
 - The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only.

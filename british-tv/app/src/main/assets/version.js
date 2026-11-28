@@ -1,15 +1,26 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.55.8",
-  "version": "0.55.8",
-  "code": 5508,
+  "name": "Alpha 0.55.9",
+  "version": "0.55.9",
+  "code": 5509,
   "date": "2026-11-28",
   "notes": [
-    "**284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.",
-    "The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only."
+    "**The hand-added films arrive on their own.** A TV only fetched data/filmdb-extra.json while it was building a film channel, so one whose film channels were already saved (the Streamer) never fetched it and kept showing 87 Christmas films. It's now checked a little after every start (at most every six hours), and when it has changed, the film channels are built again with the new films.",
+    "**The Films row holds every film**, A to Z, from all the film channels (Kids Films and Christmas Movies too). It stopped at 150.",
+    "**Film series stay together, in order**, in every film row and on the Channels page: A Nightmare on Elm Street, then Freddy's Revenge, then Dream Warriors and so on, where the first of them falls in the row. A film's series comes from TMDb (read once in the background and remembered); one TMDb doesn't put in a series is grouped by its title (Police Academy 2, Halloween III).",
+    "**Films show their background at the top, never their poster.** Every film now has its TMDb backdrop (1,130 of 1,136, in data/filmdb-extra.json), and the big picture uses it; with none, the colour stands in. Picking the Films tab's big pictures no longer reads every film's details, which held the screen for three seconds when the tab opened. The film list (with the hand-added films and backdrops) loads a few seconds after start, so a TV with saved film channels gets them too.",
+    "**Films show their clear logo** (the title as a picture) at the top when highlighted, not just when their page is open: 1,093 films have one in the film list, and for the rest the app fetches one from TMDb the first time the film is highlighted (with the TV's TMDb key) and remembers it. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.55.8",
+      "date": "2026-11-28",
+      "notes": [
+        "**284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.",
+        "The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.55.7",
       "date": "2026-11-28",
@@ -66,16 +77,6 @@ window.RELEASE = {
         "**Every source says where it's from**, in the left-hand column: *Debrid*, *Telly Addicts* (the built-in addon), *Library*, or *Addon* for another addon that isn't a debrid service. The picture quality moves to the right, beside the size.",
         "**The Telly Addicts addon's sources say where they're from**: \"archive.org · file name\" or \"YouTube · video title\", short enough that the addon's name stays on the row (the upload's long title pushed it off).",
         "**No audiobooks from YouTube.** The scraper's YouTube junk words now include audiobooks, audio dramas and readings (\"read by\", \"narrated by\"); the Telly Addicts addon gets them through its rules, and looks again at what it found under the old rules. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.55",
-      "date": "2026-11-28",
-      "notes": [
-        "**The Telly Addicts addon, built in.** The Telly Addict Scraper's search now runs on the TV itself, as an addon called *Telly Addicts addon* at the end of Options > Experimental > Addons (added once, on; turn it off or remove it like any other). Asked for an episode, it finds the show on TVmaze, searches the whole show once on archive.org and YouTube, and keeps only what the scraper would: the show's name in the title, no junk words or box sets, a sensible file size, no American or foreign-language copies, no video game recordings, and on YouTube only full episodes. Episodes are matched by their number, their air date, or their title. Everything found is remembered for a week, so the show's other episodes answer at once. archive.org copies come before YouTube ones.",
-        "The first ask for a show takes about 10 seconds; the addon answers as soon as a copy of that episode turns up and carries on with the rest. No computer or server is needed, at home or away.",
-        "**Its rules are the scraper's own.** The scraper's `addon_rules.py` writes them to `data/addon-rules.json`, sent with every Send to TV app, and a copy comes with the app. `tools/test_tellyaddon.js` checks the app reads uploads the way the scraper does (435 checks from the scraper's own answers).",
-        "YouTube searches go through the app's YouTube library (NewPipe), as playback already does. Needs this APK."
       ]
     }
   ]

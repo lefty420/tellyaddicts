@@ -1623,7 +1623,7 @@
     var p = parseTitle(prog.title || '');
     if (prog.show) p.show = prog.show;
     if (film) { p.show = film.title || prog.title || ''; p.s = 0; p.e = 0; }     // a film has its own poster, but a backdrop may be on file under its title
-    if (!p.show) return film && film.poster ? { poster: film.poster, back: '' } : null;
+    if (!p.show) return film && (film.poster || filmBackOf(film.tmdb)) ? { poster: film.poster || '', back: filmBackOf(film.tmdb) } : null;
     if (!film && isFilmChannelName(p.show)) return null;      // "The Video Shop" / "Kids Movies" are channels, not shows: never look them up for a poster
     if (!artP) loadArt();
     var out = { poster: '', back: '' };
@@ -1642,6 +1642,7 @@
       if (g && g.d && g.d.background) out.back = out.back || g.d.background;
     }
     if (film && film.poster && !(fxa && fxa.a && fxa.a.p)) out.poster = film.poster;      // the film's own poster, unless one was picked by hand
+    if (film && !out.back) out.back = filmBackOf(film.tmdb);                                // and its TMDb background
     return out.poster || out.back ? out : null;
   }
 
@@ -2252,28 +2253,76 @@
   // Films added by hand (data/filmdb-extra.json), merged into the film database. The scraper never writes that file, so what is in it
   // survives its sends. An entry with "also" adds its channels to a film the database has; any other is a whole film record.
   var filmxSig = store.get('filmdbxh1') || '';             // its fingerprint, kept apart: the list itself is big (hundreds of films)
-  function filmdbExtra() {
-    return storeRead('filmdbx1').then(function (c) { return filmdbExtraFrom(c || {}); }, function () { return filmdbExtraFrom({}); });
-  }
-  function filmdbExtraFrom(c) {
-    var got = c.d && Date.now() - c.t < 6 * 3600000 ? Promise.resolve(c.d) : getJSON(DATA_BASE + 'filmdb-extra.json').then(function (j) {
-      var l = (j && j.films) || [], h = E.hash(JSON.stringify(l)).toString(36);
-      try { store.set('filmdbx1', { t: Date.now(), d: l, h: h }); store.set('filmdbxh1', h); } catch (e) { /* fetched again next start */ }
-      if (h !== filmxSig) { filmxSig = h; odRowsMemo = null; }       // the film channels' On Demand rows are built again with them
-      return l;
-    }, function () { return c.d || []; });
-    return got.then(function (l) {
-      if (!l || !l.length) return;
-      var all = filmdb ? filmdb.slice() : [], at = {};
-      all.forEach(function (f, i) { if (f && f.tm) at[f.tm] = i; });
-      l.forEach(function (x) {
-        if (!x || !x.tm) return;
-        var i = at[x.tm];
-        if (i !== undefined) { var f = all[i] = Object.assign({}, all[i]); f.ch = (f.ch || []).concat((x.ch || []).filter(function (ch) { return (f.ch || []).indexOf(ch) < 0; })); }
-        else if (!x.also && x.t && x.y) { at[x.tm] = all.length; all.push(x); }
-      });
-      filmdb = all;
+  function filmdbExtra() { return filmdbExtraList().then(filmdbExtraMerge); }
+  /** The hand-added films: the saved copy while it is under six hours old, else fetched. A changed file makes the film channels'
+   *  On Demand rows and the merged film list be made again, so its films appear without waiting for anything else to rebuild them. */
+  function filmdbExtraList() {
+    return storeRead('filmdbx1').then(null, function () { return null; }).then(function (c) {
+      c = c || {};
+      if (c.d && Date.now() - c.t < 6 * 3600000) return c.d;
+      return getJSON(DATA_BASE + 'filmdb-extra.json').then(function (j) {
+        var l = (j && j.films) || [], h = E.hash(JSON.stringify(l)).toString(36);
+        try { store.set('filmdbx1', { t: Date.now(), d: l, h: h }); store.set('filmdbxh1', h); } catch (e) { /* fetched again next start */ }
+        if (h !== filmxSig) {
+          filmxSig = h;
+          dlog('FILMS: ' + l.length + ' hand-added films (filmdb-extra.json changed): the film channels are built again');
+          filmdbP = null;                                  // the merged film list is made again with them
+          Object.keys(OD_FILMS).forEach(function (id) { delete odData[id]; delete odiMem[id]; });
+          odRowsMemo = null;
+          if (typeof odOpen !== 'undefined' && odOpen && odView === 'home') odRenderSoon();
+        }
+        return l;
+      }, function () { return c.d || []; });
     });
+  }
+  // the check runs on its own a little after start: a film channel whose rows are saved never loads the film list, so it would never look
+  // the film list (with the hand-added films and the backdrops) loads a few seconds after start: a TV whose film channels are saved would
+  // otherwise never load it, so it would have no film backdrops and never see new hand-added films
+  setTimeout(function () { if (depgActive()) loadFilmdb(); }, 4000);
+  function filmdbExtraMerge(l) {
+    if (!l || !l.length) return;
+    var all = filmdb ? filmdb.slice() : [], at = {};
+    all.forEach(function (f, i) { if (f && f.tm) at[f.tm] = i; });
+    l.forEach(function (x) {
+      if (!x || !x.tm) return;
+      var i = at[x.tm];
+      if (i !== undefined) {
+        var f = all[i] = Object.assign({}, all[i]);
+        f.ch = (f.ch || []).concat((x.ch || []).filter(function (ch) { return (f.ch || []).indexOf(ch) < 0; }));
+        Object.keys(x).forEach(function (kk) { if (kk !== 'ch' && kk !== 'also' && f[kk] === undefined) f[kk] = x[kk]; });      // what the film lacks (a backdrop)
+      }
+      else if (!x.also && x.t && x.y) { at[x.tm] = all.length; all.push(x); }
+    });
+    filmdb = all;
+    filmBackBy = {}; filmLogoBy = {};
+    all.forEach(function (f) { if (f && f.tm) { if (f.b) filmBackBy[f.tm] = f.b; if (f.lg) filmLogoBy[f.tm] = f.lg; } });
+    odKGen++;                                          // the cards and the big picture look their pictures up again, with the backdrops
+    if (odHero.length < 5) { odHeroPick(); if (odOpen && odView === 'home') odRenderSoon(); }      // the Films tab's big picture can use them now
+  }
+  // Each film's TMDb backdrop by its TMDb number: the big picture shows a film's background, never its poster
+  var filmBackBy = null, filmLogoBy = null;
+  function filmBackOf(tm) { var b = filmBackBy && tm && filmBackBy[tm]; return b && b.indexOf(TMDB_IMG) === 0 ? b : ''; }
+  /** A film's clear logo (its title as a transparent picture): from the film list, else one fetched from TMDb when the film is
+   *  highlighted (with the TV's own TMDb key) and remembered. '' while there is none, or while it is being fetched. */
+  var filmLogoAsked = {};
+  function filmLogoOf(tm, then) {
+    if (!tm) return '';
+    var l = filmLogoBy && filmLogoBy[tm];
+    if (l) return l.indexOf(TMDB_IMG) === 0 ? l : '';
+    var saved = store.get('flogo1:' + tm);
+    if (saved !== null && saved !== undefined) return saved;
+    if (tmdbKey && /^\d+$/.test(String(tm)) && !filmLogoAsked[tm]) {
+      filmLogoAsked[tm] = 1;
+      tmdbGet('/movie/' + tm + '/images?include_image_language=en,null').then(function (j) {
+        var ls = ((j && j.logos) || []).filter(function (x) { return x.file_path; });
+        var en = ls.filter(function (x) { return x.iso_639_1 === 'en'; }), pool = en.length ? en : ls.filter(function (x) { return !x.iso_639_1; });
+        pool.sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0); });
+        var url = pool[0] ? 'https://image.tmdb.org/t/p/w500' + pool[0].file_path : '';
+        try { store.set('flogo1:' + tm, url); } catch (e) { /* asked again next time */ }
+        if (url && then) then();
+      }, function () { /* no answer: asked again next start */ });
+    }
+    return '';
   }
   // The Magic movie channels take the genres of the adult shelf (the same lists as tools/magic_channels.py)
   var MC_FILM_GENRES = { mc_action: ['Action', 'Adventure', 'War', 'Western'], mc_horror: ['Horror'], mc_scifi_movies: ['Science Fiction', 'Fantasy'],
@@ -8117,7 +8166,7 @@
     { id: '_g_mix', name: 'A bit of everything', k: 'mix', mix: 60, ch: ['drama', 'sitcoms', 'gameshows', 'comedy', 'usdrama', 'soaps', 'music', 'cooking', 'entertainment', 'tv70s', 'tv80s', 'tv90s', 'mc_scifi', 'mc_crime', 'mc_period', 'mc_sketch', 'mc_toons_classic', 'mc_xmas_comedy', 'videoshop', 'mc_horror', 'mc_comedy_movies', 'mc_thriller', 'kidsmovies', 'mc_rock'] },
     { id: '_g_nostalgia', name: 'Throwback telly', k: 'tv kids', mix: 40, ch: ['tv70s', 'tv80s', 'tv90s', 'mc_toons80', 'mc_toons90', 'mc_sitcom90', 'mc_sitcom_gold', 'mc_teen', 'childrens', 'citv', 'saturday'] },
     { id: '_g_kids', name: 'Kids’ TV and cartoons', k: 'kids', ch: ['citv', 'childrens', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons'] },
-    { id: '_g_films', name: 'Films', k: 'film', ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies'] },
+    { id: '_g_films', name: 'Films', k: 'film', all: 1, ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },      // every film, A-Z
     // The Films tab's own rows (not on Home): each decade's films in year order, then a row per kind of film. The decades and the
     // film channels' genres need nothing looked up; the genres from the film details (gen) fill in as those are read (odFilmGenre).
     { id: '_g_f70', name: '1970s films', k: 'film', tab: 'film', dec: 1970, ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
@@ -8214,11 +8263,13 @@
   function odGenreSync(row) {
     var lists = [], loaded = 0, total = 0;
     row.ch.forEach(function (id) { var c = odCh[id]; if (!c) return; total++; var r = odData[id]; if (r && r.shows) { loaded++; lists.push(r.shows); } });
-    var sig = loaded + '/' + total + (row.gen ? ':' + odFgGen : ''), cur = odData[row.id];
+    var hasFilms = (' ' + row.k + ' ').indexOf(' film ') >= 0 || row.ch.some(function (id) { return OD_FILMS[id]; });
+    var sig = loaded + '/' + total + (row.gen || hasFilms ? ':' + odFgGen : ''), cur = odData[row.id];
     if (cur && cur.sig === sig) return cur;
     if (loaded < total) return (odData[row.id] = { shows: null, sig: sig });       // a row is drawn once, when every channel in it is in: blocks stand in until then, so nothing moves along it as channels land
+    var tRow = performance.now();
     var seen = {}, out = [], i = 0, more = true;
-    while (more && out.length < (row.mix ? 600 : row.tab ? 5000 : 150)) {      // the Films tab's own rows: every film (a decade or genre row looks through them all before it picks)
+    while (more && out.length < (row.mix ? 600 : row.tab || row.all ? 5000 : 150)) {      // the Films tab's own rows: every film (a decade or genre row looks through them all before it picks)
       more = false;
       lists.forEach(function (l) {
         if (i >= l.length) return;
@@ -8228,9 +8279,10 @@
       });
       i++;
     }
+    if (row.all) out = odSortBy(out, function (g) { return odNameKey(g); });      // every film: A-Z
     if (row.dec) {                           // a decade's films, oldest first
       out = out.filter(function (g) { var y = odFilmYr(g); return g.film && y >= row.dec && y < row.dec + 10; });
-      out.sort(function (a, b) { return (odFilmYr(a) - odFilmYr(b)) || (LIBROUTE.norm(a.name) < LIBROUTE.norm(b.name) ? -1 : 1); });
+      out = odSortBy(out, function (g) { return (10000 + odFilmYr(g)) + ' ' + odNameKey(g); });
     }
     if (row.gen) out = out.filter(function (g) { var gs = g.film && odFilmGenre(g); return gs && row.gen.some(function (x) { return gs.indexOf(x) >= 0; }); });
     if (row.mix && out.length) {            // a mixed row: shuffled, the same way all day, so it is not just the A-Z start of each channel
@@ -8239,35 +8291,71 @@
       for (var si = out.length - 1; si > 0; si--) { var sj = Math.floor(rnd() * (si + 1)), t = out[si]; out[si] = out[sj]; out[sj] = t; }
       out = out.slice(0, row.mix);
     }
+    if (hasFilms) out = odSeries(out);       // a film series together, in order (A Nightmare on Elm Street, then Freddy's Revenge...)
+    var msRow = performance.now() - tRow;
+    if (msRow > 50) dlog('ONDEMAND: row ' + row.name + ' made in ' + Math.round(msRow) + ' ms (' + out.length + ')');
     return (odData[row.id] = { shows: loaded ? out : null, sig: sig });
   }
-  /** A film's year without reading its details: from "Title (1984)", else the index's year. */
-  function odFilmYr(g) { var m = /\((19\d\d|20\d\d)\)\s*$/.exec(g.name || ''); return m ? +m[1] : (g.yr || 0); }
-  // A film's genres, lower case, for the Films tab's genre rows: from the film database when it is loaded, else from the film's
-  // own details, read in the background a few at a time and remembered (filmgen1), so the rows fill in and are there next time.
-  var odFg = null, odFgGen = 0, odFgQ = [], odFgBusy = false, odFgSave = 0;
-  function odFilmGenre(g) {
-    if (!odFg) {
-      odFg = store.get('filmgen1') || {};
-      if (filmdb) filmdb.forEach(function (f) { if (f && f.tm && f.g && !odFg[f.tm]) odFg[f.tm] = String(f.g).toLowerCase(); });
-    }
-    var k = g.k || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey) || '';
-    if (!k) return '';
-    if (odFg[k] !== undefined) return odFg[k];
-    if (odFgQ.indexOf(k) < 0) { odFgQ.push(k); odFgRun(); }
-    return '';
+  /** A film's year without reading its details: from "Title (1984)", else the index's year. Worked out once per title. */
+  function odFilmYr(g) { if (g._fy === undefined) { var m = /\((19\d\d|20\d\d)\)\s*$/.exec(g.name || ''); g._fy = m ? +m[1] : (g.yr || 0); } return g._fy; }
+  /** A title's name as it sorts, worked out once. */
+  function odNameKey(g) { return g._nk !== undefined ? g._nk : (g._nk = LIBROUTE.norm(g.name)); }
+  /** Sort by a key worked out once per item (a comparison that works it out each time held the screen for seconds over a thousand films). */
+  function odSortBy(list, keyOf) {
+    return list.map(function (g, i) { return { g: g, k: keyOf(g), i: i }; })
+      .sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; }).map(function (x) { return x.g; });
   }
+  // What the film rows need to know about a film without reading its details each time: its genres (lower case, for the Films tab's
+  // genre rows), its TMDb film series and its release date (so a series stays together, in order). From the film database when it is
+  // loaded, else from the film's own details, read in the background a few at a time and remembered (filmmeta1).
+  var odFm = null, odFgGen = 0, odFgQ = [], odFgBusy = false, odFgSave = 0;
+  function odFilmMeta(g) {
+    if (!odFm) {
+      odFm = store.get('filmmeta1') || {};
+      if (filmdb) filmdb.forEach(function (f) { if (f && f.tm && !odFm[f.tm]) odFm[f.tm] = { g: String(f.g || '').toLowerCase(), c: +f.col || 0, a: String(f.a || f.y || '') }; });
+    }
+    var k = g && (g.k || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey)) || '';
+    if (!k) return null;
+    if (odFm[k] !== undefined) return odFm[k];
+    if (odFgQ.indexOf(k) < 0) { odFgQ.push(k); odFgRun(); }
+    return null;
+  }
+  function odFilmGenre(g) { var m = odFilmMeta(g); return m ? m.g : ''; }
   function odFgRun() {
     if (odFgBusy || !odFgQ.length) return;
     odFgBusy = true;
     var batch = odFgQ.splice(0, 6);
-    Promise.all(batch.map(function (k) { return storeRead('film1:' + k).then(function (f) { odFg[k] = f && f.genres ? String(f.genres).toLowerCase() : ''; }, function () { odFg[k] = ''; }); })).then(function () {
+    Promise.all(batch.map(function (k) {
+      return storeRead('film1:' + k).then(function (f) {
+        odFm[k] = f ? { g: String(f.genres || '').toLowerCase(), c: +f.col || 0, a: String(f.released || '') } : { g: '', c: 0, a: '' };
+      }, function () { odFm[k] = { g: '', c: 0, a: '' }; });
+    })).then(function () {
       odFgBusy = false;
       if (odFgQ.length) { setTimeout(odFgRun, 30); return; }
-      odFgGen++; odRowsMemo = null;                            // every film asked for is in: the genre rows are made again, once
-      clearTimeout(odFgSave); odFgSave = setTimeout(function () { try { store.set('filmgen1', odFg); } catch (e) { /* read again next time */ } }, 2000);
-      if (odOpen && odView === 'home') odRenderSoon();
+      odFgGen++; odRowsMemo = null; odGKey = '';                // every film asked for is in: the film rows are made again, once
+      clearTimeout(odFgSave); odFgSave = setTimeout(function () { try { store.set('filmmeta1', odFm); } catch (e) { /* read again next time */ } }, 2000);
+      if (odOpen && odView === 'home') odRenderSoon(); else if (odOpen && odView === 'grid') odRender();
     });
+  }
+  /** A film's series by its title, for one TMDb does not put in a series: "Police Academy 3: Back in Training" -> "police academy". */
+  function odSeriesTitle(name) {
+    var t = String(name || '').replace(/\s*\((19|20)\d\d\)\s*$/, '').split(/\s*[:\u2013\u2014]\s+|\s+-\s+/)[0];
+    t = LIBROUTE.norm(t).replace(/\s+(?:part\s+)?(?:\d{1,2}|ii|iii|iv|v|vi|vii|viii|ix|x)$/, '').trim();
+    return t.length >= 3 ? t : '';
+  }
+  /** Keep each film series together, in release order, where its first film falls in the list (TV shows and lone films stay put). */
+  function odSeries(list) {
+    if (!list || !list.some(function (g) { return g.film; })) return list;
+    var groups = {}, order = [], date = function (g) { var m = odFilmMeta(g); return (m && m.a) || String(odFilmYr(g) || ''); };
+    list.forEach(function (g) {
+      var m = g.film && odFilmMeta(g), k = !g.film ? '' : m && m.c ? 'c' + m.c : 't' + (g._st !== undefined ? g._st : (g._st = odSeriesTitle(g.name)));
+      if (!k || k === 't') { order.push([g]); return; }
+      if (!groups[k]) { groups[k] = []; order.push(groups[k]); }
+      groups[k].push(g);
+    });
+    return [].concat.apply([], order.map(function (grp) {
+      return grp.length < 2 ? grp : odSortBy(grp, date);
+    }));
   }
   /** Load the channels of a genre row, one at a time with a breath between, and redraw as each arrives. */
   function odEnsureRow(row) {
@@ -8292,7 +8380,12 @@
     odHero.forEach(function (g) { have[g.name] = 1; });
     odChannels().forEach(function (c) {
       var r = odData[c.id]; if (!r || !r.shows || (!kind && OD_FILMS[c.id])) return;
-      r.shows.forEach(function (g) { if ((kind ? odKindOk(g, kind) : !g.film) && !have[g.name]) { have[g.name] = 1; var k = odKnown(g); if (k && (k.back || (g.film && k.poster))) pool.push(g); } });      // films come with a poster only: it stands in
+      r.shows.forEach(function (g) {
+        if (!(kind ? odKindOk(g, kind) : !g.film) || have[g.name]) return;
+        have[g.name] = 1;
+        if (g.film) { if (filmBackOf(g.k)) pool.push(g); return; }      // a film: its backdrop from the table (reading every film's details held the screen for seconds)
+        var k = odKnown(g); if (k && k.back) pool.push(g);
+      });
     });
     while (odHero.length < 5 && pool.length) odHero.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   }
@@ -8417,7 +8510,7 @@
   var odBgTimer = null, odLastG = '', odLastS = '';
   function odSetBg(g) {
     var k = odKnown(g);
-    var pic = k && (k.back || k.poster) || '', asPoster = !!(k && !k.back && k.poster);     // no backdrop: the poster, full height on the right
+    var pic = k && k.back || '', asPoster = false;          // a background (backdrop or fan art), never a poster: none, and the colour stands in
     var want = g ? g.name + '|' + pic : '';
     if (want === odBgFor) return;
     odBgFor = want;
@@ -8461,12 +8554,18 @@
   /** The show's clear logo (a transparent title picture the scraper found, art.json "l") in place of the plain title.
    *  The text stays until the picture has loaded, and comes back if it fails. */
   function odLogo(img, h1, g) {
-    var f = g && g.film && g.flat && g.flat[0] ? filmFor(g.flat[0].p) : null;
-    var url = f && f.logo ? https(f.logo) : (g && !g.film && g.art && g.art.l ? https(g.art.l) : (g && !g.film && g.il ? https(g.il) : ''));
+    var fp = g && g.film && ((g.flat && g.flat[0] && g.flat[0].p) || (g.eps && g.eps[0] && g.eps[0].p)) || null;     // a card not yet opened has only eps[0]
+    var flogo = fp ? filmLogoOf(g.k || fp.filmKey, function () { if (odLastG === (g && g.name)) odLogo(img, h1, g); }) : '';
+    var f = fp && !flogo ? filmFor(fp) : null;
+    var url = flogo ? https(flogo) : f && f.logo ? https(f.logo) : (g && !g.film && g.art && g.art.l ? https(g.art.l) : (g && !g.film && g.il ? https(g.il) : ''));
     if (!url) { if (img.dataset.src) { img.dataset.src = ''; img.className = 'hidden'; img.removeAttribute('src'); } h1.style.display = ''; return; }
     if (img.dataset.src === url) return;
     img.dataset.src = url; img.className = 'hidden'; h1.style.display = '';
-    img.onload = function () { if (img.dataset.src === url) { img.className = ''; h1.style.display = 'none'; } };
+    img.onload = function () {
+      if (img.dataset.src !== url) return;
+      if (img.naturalWidth && img.naturalHeight && img.naturalWidth < img.naturalHeight * 1.3) { img.className = 'hidden'; h1.style.display = ''; return; }      // a poster filed as a logo: the title instead
+      img.className = ''; h1.style.display = 'none';
+    };
     img.onerror = function () { img.className = 'hidden'; h1.style.display = ''; };
     img.src = url;
   }
@@ -9353,7 +9452,7 @@
   function odGShows() {
     var c = odGridChans()[odGl]; if (!c) return null;
     var sh = odShowsOf(c); if (!sh) return null;
-    var key = c.id + '|' + sh.length + '|' + odGs + '|' + odGd + '|' + odGh + '|' + odKGen;
+    var key = c.id + '|' + sh.length + '|' + odGs + '|' + odGd + '|' + odGh + '|' + odKGen + '|' + odFgGen;
     if (odGKey === key && odGlist) return odGlist;
     var seen = odSeenSet();
     var l = sh.filter(function (g) {
@@ -9363,6 +9462,7 @@
     });
     if (odGs === 0) l.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
     else l.sort(function (a, b) { var ya = odYear(a), yb = odYear(b); if (!ya !== !yb) return ya ? -1 : 1; return odGs === 1 ? yb - ya : ya - yb; });
+    if (OD_FILMS[c.id]) l = odSeries(l);       // a film series together, in order
     odGKey = key; return (odGlist = l);
   }
   var odGFav = false;

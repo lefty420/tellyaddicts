@@ -8092,8 +8092,28 @@
     { id: '_g_nostalgia', name: 'Throwback telly', k: 'tv kids', mix: 40, ch: ['tv70s', 'tv80s', 'tv90s', 'mc_toons80', 'mc_toons90', 'mc_sitcom90', 'mc_sitcom_gold', 'mc_teen', 'childrens', 'citv', 'saturday'] },
     { id: '_g_kids', name: 'Kids’ TV and cartoons', k: 'kids', ch: ['citv', 'childrens', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons'] },
     { id: '_g_films', name: 'Films', k: 'film', ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies'] },
-    { id: '_g_scifi', name: 'Sci-fi and fantasy', k: 'tv film', ch: ['mc_scifi', 'mc_scifi_movies'] },
-    { id: '_g_scary', name: 'Thrillers and horror', k: 'tv film', ch: ['mc_horror', 'mc_thriller', 'mc_crime'] },
+    // The Films tab's own rows (not on Home): each decade's films in year order, then a row per kind of film. The decades and the
+    // film channels' genres need nothing looked up; the genres from the film details (gen) fill in as those are read (odFilmGenre).
+    { id: '_g_f70', name: '1970s films', k: 'film', tab: 'film', dec: 1970, ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_f80', name: '1980s films', k: 'film', tab: 'film', dec: 1980, ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_f90', name: '1990s films', k: 'film', tab: 'film', dec: 1990, ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_faction', name: 'Action and adventure', k: 'film', tab: 'film', ch: ['mc_action'] },
+    { id: '_g_fcomedy', name: 'Comedy films', k: 'film', tab: 'film', ch: ['mc_comedy_movies'] },
+    { id: '_g_fdrama', name: 'Drama films', k: 'film', tab: 'film', ch: ['mc_drama_movies'] },
+    { id: '_g_fhorror', name: 'Horror', k: 'film', tab: 'film', ch: ['mc_horror'] },
+    { id: '_g_fthriller', name: 'Thrillers', k: 'film', tab: 'film', ch: ['mc_thriller'] },
+    { id: '_g_fscifi', name: 'Sci-fi and fantasy films', k: 'film', tab: 'film', ch: ['mc_scifi_movies'] },
+    { id: '_g_fwar', name: 'War films', k: 'film', tab: 'film', gen: ['war'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_fwestern', name: 'Westerns', k: 'film', tab: 'film', gen: ['western'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_fromance', name: 'Romance', k: 'film', tab: 'film', gen: ['romance'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_fcrime', name: 'Crime and mystery', k: 'film', tab: 'film', gen: ['crime', 'mystery'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_fanim', name: 'Animated films', k: 'film', tab: 'film', gen: ['animation'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_ffamily', name: 'Family films', k: 'film', tab: 'film', gen: ['family'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_fmusic', name: 'Music films', k: 'film', tab: 'film', gen: ['music'], ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies', 'kidsmovies', 'xmasmovies'] },
+    { id: '_g_scifi', name: 'Sci-fi and fantasy', k: 'tv',      // the Films tab has its own (Sci-fi and fantasy films)
+      ch: ['mc_scifi', 'mc_scifi_movies'] },
+    { id: '_g_scary', name: 'Thrillers and horror', k: 'tv',      // the Films tab has Horror and Thrillers
+      ch: ['mc_horror', 'mc_thriller', 'mc_crime'] },
     { id: '_g_kidsfilms', name: 'Kids’ films', k: 'kids film', ch: ['kidsmovies'] },
     { id: '_g_comedy', name: 'Comedy', k: 'tv', ch: ['sitcoms', 'comedy', 'ussitcoms', 'mc_sitcom_gold', 'mc_sitcom90', 'mc_tgif', 'mc_sketch'] },
     { id: '_g_games', name: 'Game shows', k: 'tv', ch: ['gameshows', 'mc_quiz', 'mc_challenge'] },      // not Video Games: its cartoons and play-throughs are not game shows
@@ -8168,11 +8188,11 @@
   function odGenreSync(row) {
     var lists = [], loaded = 0, total = 0;
     row.ch.forEach(function (id) { var c = odCh[id]; if (!c) return; total++; var r = odData[id]; if (r && r.shows) { loaded++; lists.push(r.shows); } });
-    var sig = loaded + '/' + total, cur = odData[row.id];
+    var sig = loaded + '/' + total + (row.gen ? ':' + odFgGen : ''), cur = odData[row.id];
     if (cur && cur.sig === sig) return cur;
     if (loaded < total) return (odData[row.id] = { shows: null, sig: sig });       // a row is drawn once, when every channel in it is in: blocks stand in until then, so nothing moves along it as channels land
     var seen = {}, out = [], i = 0, more = true;
-    while (more && out.length < (row.mix ? 600 : 150)) {
+    while (more && out.length < (row.mix ? 600 : row.tab ? 5000 : 150)) {      // the Films tab's own rows: every film (a decade or genre row looks through them all before it picks)
       more = false;
       lists.forEach(function (l) {
         if (i >= l.length) return;
@@ -8182,6 +8202,11 @@
       });
       i++;
     }
+    if (row.dec) {                           // a decade's films, oldest first
+      out = out.filter(function (g) { var y = odFilmYr(g); return g.film && y >= row.dec && y < row.dec + 10; });
+      out.sort(function (a, b) { return (odFilmYr(a) - odFilmYr(b)) || (LIBROUTE.norm(a.name) < LIBROUTE.norm(b.name) ? -1 : 1); });
+    }
+    if (row.gen) out = out.filter(function (g) { var gs = g.film && odFilmGenre(g); return gs && row.gen.some(function (x) { return gs.indexOf(x) >= 0; }); });
     if (row.mix && out.length) {            // a mixed row: shuffled, the same way all day, so it is not just the A-Z start of each channel
       var sd = Math.floor(Date.now() / 86400000) + row.id.length * 7919;
       var rnd = function () { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
@@ -8189,6 +8214,34 @@
       out = out.slice(0, row.mix);
     }
     return (odData[row.id] = { shows: loaded ? out : null, sig: sig });
+  }
+  /** A film's year without reading its details: from "Title (1984)", else the index's year. */
+  function odFilmYr(g) { var m = /\((19\d\d|20\d\d)\)\s*$/.exec(g.name || ''); return m ? +m[1] : (g.yr || 0); }
+  // A film's genres, lower case, for the Films tab's genre rows: from the film database when it is loaded, else from the film's
+  // own details, read in the background a few at a time and remembered (filmgen1), so the rows fill in and are there next time.
+  var odFg = null, odFgGen = 0, odFgQ = [], odFgBusy = false, odFgSave = 0;
+  function odFilmGenre(g) {
+    if (!odFg) {
+      odFg = store.get('filmgen1') || {};
+      if (filmdb) filmdb.forEach(function (f) { if (f && f.tm && f.g && !odFg[f.tm]) odFg[f.tm] = String(f.g).toLowerCase(); });
+    }
+    var k = g.k || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey) || '';
+    if (!k) return '';
+    if (odFg[k] !== undefined) return odFg[k];
+    if (odFgQ.indexOf(k) < 0) { odFgQ.push(k); odFgRun(); }
+    return '';
+  }
+  function odFgRun() {
+    if (odFgBusy || !odFgQ.length) return;
+    odFgBusy = true;
+    var batch = odFgQ.splice(0, 6);
+    Promise.all(batch.map(function (k) { return storeRead('film1:' + k).then(function (f) { odFg[k] = f && f.genres ? String(f.genres).toLowerCase() : ''; }, function () { odFg[k] = ''; }); })).then(function () {
+      odFgBusy = false;
+      if (odFgQ.length) { setTimeout(odFgRun, 30); return; }
+      odFgGen++; odRowsMemo = null;                            // every film asked for is in: the genre rows are made again, once
+      clearTimeout(odFgSave); odFgSave = setTimeout(function () { try { store.set('filmgen1', odFg); } catch (e) { /* read again next time */ } }, 2000);
+      if (odOpen && odView === 'home') odRenderSoon();
+    });
   }
   /** Load the channels of a genre row, one at a time with a breath between, and redraw as each arrives. */
   function odEnsureRow(row) {
@@ -8245,6 +8298,7 @@
     var cw = odCwRow(); if (cw && !(kind && !odRowShows(cw).length)) out.push(cw);
     odAllRows().forEach(function (row) {
       if (kind && (' ' + row.k + ' ').indexOf(' ' + kind + ' ') < 0) return;
+      if (row.tab && row.tab !== kind) return;                          // a tab's own rows (the Films tab's decades and genres)
       if (!row.ch.some(function (id) { return odCh[id]; })) return;
       var r = odGenreSync(row);
       if (r.shows && !(kind ? odRowShows(row) : r.shows).length && r.sig.split('/')[0] === r.sig.split('/')[1]) return;       // every channel loaded and nothing in it (for this tab)

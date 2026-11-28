@@ -20,6 +20,9 @@ The current release is the top entry in `CHANGELOG.md`, which lists every releas
 - **Period adverts** between programmes, matched to the channel and the decade.
 - **Picture looks.** Scan lines, tube styles and a couple of VHS modes, and the buffer for slow connections.
 - **Play Next, programme info and episode names** worked out for you.
+- **The Telly Addicts addon** (Options > Experimental > Addons): the Telly Addict Scraper's search, built in. It finds
+  an episode on archive.org and YouTube when it's asked for, with the scraper's own rules, so it works anywhere the
+  TV is online, with no computer or server.
 - **A UK-only, 1970 to 1999 feel.** Nothing adult, and films only play when their certificate allows.
 
 ## Controls
@@ -40,6 +43,10 @@ The current release is the top entry in `CHANGELOG.md`, which lists every releas
 - **The channel data** (library, lists, artwork, episode guides) is published into `british-tv/data/` and fetched
   by the app at start-up, so new content reaches the TV without an update. Those files are generated, so they are
   never edited by hand.
+- **`british-tv/data/addon-rules.json`** holds the scraper's matching rules for the built-in addon
+  (`assets/tellyaddon.js`). The scraper writes it (`addon_rules.py`) and sends it with every send; a copy ships with
+  the app as `assets/addon-rules.js`. `node tools/test_tellyaddon.js` checks the app reads uploads the way the
+  scraper does.
 - **`tools/shows.json`** says which shows belong on which channel. The app reads it at run time, so changing it
   needs no new build.
 

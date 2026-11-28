@@ -8067,14 +8067,14 @@
     { id: '_g_drama', name: 'Drama', k: 'tv', ch: ['drama', 'usdrama', 'mc_crime', 'mc_period', 'mc_action_tv', 'mc_scifi'] },
     { id: '_g_mix', name: 'A bit of everything', k: 'mix', mix: 60, ch: ['drama', 'sitcoms', 'gameshows', 'comedy', 'usdrama', 'soaps', 'music', 'cooking', 'entertainment', 'tv70s', 'tv80s', 'tv90s', 'mc_scifi', 'mc_crime', 'mc_period', 'mc_sketch', 'mc_toons_classic', 'mc_xmas_comedy', 'videoshop', 'mc_horror', 'mc_comedy_movies', 'mc_thriller', 'kidsmovies', 'mc_rock'] },
     { id: '_g_nostalgia', name: 'Throwback telly', k: 'tv kids', mix: 40, ch: ['tv70s', 'tv80s', 'tv90s', 'mc_toons80', 'mc_toons90', 'mc_sitcom90', 'mc_sitcom_gold', 'mc_teen', 'childrens', 'citv', 'saturday'] },
-    { id: '_g_kids', name: 'Kids’ TV and cartoons', k: 'kids', ch: ['citv', 'childrens', 'offschool', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons'] },
+    { id: '_g_kids', name: 'Kids’ TV and cartoons', k: 'kids', ch: ['citv', 'childrens', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons'] },
     { id: '_g_films', name: 'Films', k: 'film', ch: ['videoshop', 'mc_action', 'mc_horror', 'mc_scifi_movies', 'mc_comedy_movies', 'mc_thriller', 'mc_drama_movies'] },
     { id: '_g_scifi', name: 'Sci-fi and fantasy', k: 'tv film', ch: ['mc_scifi', 'mc_scifi_movies'] },
     { id: '_g_scary', name: 'Thrillers and horror', k: 'tv film', ch: ['mc_horror', 'mc_thriller', 'mc_crime'] },
     { id: '_g_kidsfilms', name: 'Kids’ films', k: 'kids film', ch: ['kidsmovies'] },
     { id: '_g_comedy', name: 'Comedy', k: 'tv', ch: ['sitcoms', 'comedy', 'ussitcoms', 'mc_sitcom_gold', 'mc_sitcom90', 'mc_tgif', 'mc_sketch'] },
     { id: '_g_games', name: 'Game shows', k: 'tv', ch: ['gameshows', 'mc_quiz', 'mc_challenge'] },      // not Video Games: its cartoons and play-throughs are not game shows
-    { id: '_g_ent', name: 'Entertainment', k: 'tv', ch: ['entertainment', 'saturday', 'itvam', 'noel', 'mc_light_ent', 'mc_daytime'] },
+    { id: '_g_ent', name: 'Entertainment', k: 'tv', ch: ['entertainment', 'saturday', 'itvam', 'offschool', 'noel', 'mc_light_ent', 'mc_daytime'] },      // Off School is daytime TV for a day off school, not children's TV
     { id: '_g_soaps', name: 'Soaps', k: 'tv', ch: ['soaps', 'mc_uk_soaps', 'mc_us_soaps', 'mc_aussie'] },
     { id: '_g_music', name: 'Music TV', k: 'tv', ch: ['music', 'mtv', 'mc_pop', 'mc_rock'] },
     { id: '_g_food', name: 'Food and factual', k: 'tv', ch: ['cooking', 'mc_kitchen', 'mc_factual'] },
@@ -8237,7 +8237,7 @@
     return r && r.shows;
   }
   // ---- the Shows, Films and Kids tabs: each shows only its own kind of title, in the hero, Continue watching and every row
-  var OD_KIDS_CH = ['citv', 'childrens', 'offschool', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons', 'kidsmovies'];
+  var OD_KIDS_CH = ['citv', 'childrens', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons', 'kidsmovies'];
   var odKidsSet = {}, odKidsSig = '', odKidsGen = 0;
   /** The current tab: '' on Home, else 'tv', 'film' or 'kids'. */
   function odKind() { return ['', 'tv', 'film', 'kids'][odChip] || ''; }

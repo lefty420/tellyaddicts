@@ -726,6 +726,25 @@ public class MainActivity extends Activity {
             return logs.share(text);
         }
 
+        /** The Telly Addicts addon's YouTube search: answers window.__http(id, 200, {items: [...]}) like get(). */
+        @JavascriptInterface
+        public void ytSearch(final int id, final String query) {
+            http.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final String js = "window.__http(" + id + ",200," + JSONObject.quote(NewPipeSource.search(query, 2)) + ")";
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) {
+                                web.evaluateJavascript(js, null);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
         /** Start waiting for an addon link from a phone, with this 4-digit code. Returns the address to open, or "". */
         @JavascriptInterface
         public String addonInbox(String code) {

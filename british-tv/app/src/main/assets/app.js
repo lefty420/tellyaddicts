@@ -26,7 +26,7 @@
   // Bulk saves (channel lists, episode guides, artwork answers) go to files through the app when it can, because the
   // page's own storage holds only about 5 million characters in all and 28 channels fill it. Small things (settings,
   // chosen artwork) stay in the page's storage. With no app around (a browser) everything stays there.
-  var KV_BIG = /^(plan7|eps1:|info3:|art2:|tvm4:|artdb1:|film1:|lib2:|rt1:|odi1:|sched1:|librevs2:|librev1$|cast1:|libtxt1:|libtxt2:|adcat1:|epdb1$|filmdb1$|epl1:|yt2$)/;      // yt2: the YouTube list (6 MB) never fitted the page's storage, so it was downloaded at every start
+  var KV_BIG = /^(plan7|eps1:|info3:|art2:|tvm4:|artdb1:|film1:|lib2:|rt1:|odi1:|sched1:|librevs2:|librev1$|cast1:|libtxt1:|libtxt2:|adcat1:|epdb1$|filmdb1$|epl1:|yt2$|taddon:)/;      // yt2: the YouTube list (6 MB) never fitted the page's storage, so it was downloaded at every start
   var KV_NATIVE = !!(window.NativeHttp && NativeHttp.kvGet && NativeHttp.kvSet && NativeHttp.kvKeys);
   // The files' names, read from the app once per start and kept up to date here: listing the folder over the bridge
   // was done for every channel built, and the folder holds thousands of files.
@@ -255,7 +255,7 @@
     if (status >= 200 && status < 300) p.res(body);
     else {
       // files that are optional until the scraper publishes them (art.json, routes.json) are not faults
-      if (!/\/data\/(art|routes|removed-shows)\.json$|\/data\/eps\//.test(p.url || '') && ++httpFails <= 40) dlog('REQUEST FAILED ' + (status || 'no answer') + '  ' + p.url);
+      if (!/\/data\/(art|routes|removed-shows|addon-rules)\.json$|\/data\/eps\//.test(p.url || '') && ++httpFails <= 40) dlog('REQUEST FAILED ' + (status || 'no answer') + '  ' + p.url);
       p.rej(new Error('HTTP ' + status));
     }
   };
@@ -5069,6 +5069,32 @@
   var addons = store.get('addons1') || [];
   var ad = null, adTimer = null;
   function adSave() { store.set('addons1', addons); }
+  // The Telly Addicts addon: the scraper's search built into the app (tellyaddon.js). It answers like any web addon, so it sits in
+  // the list with the others (added once, last, and it can be turned off or removed like them). Its rules are the scraper's:
+  // data/addon-rules.json, which the scraper sends, else the copy that came with the app.
+  if (window.TELLYADDON) {
+    TELLYADDON.init({ http: http, get: function (k) { return store.get(k); }, set: function (k, v) { store.set(k, v); }, log: dlog,
+      yt: window.NativeHttp && NativeHttp.ytSearch ? function (q) {
+        return new Promise(function (res, rej) {
+          var id = ++reqId;
+          pending[id] = { res: res, rej: rej, url: 'youtube search: ' + q };
+          NativeHttp.ytSearch(id, q);
+          setTimeout(function () { if (pending[id]) { delete pending[id]; rej(new Error('timeout')); } }, 30000);
+        });
+      } : null });
+    if (!TELLYADDON.setRules(store.get('addonrules1'))) TELLYADDON.setRules(window.ADDON_RULES);
+    setTimeout(function () {
+      getJSON(DATA_BASE + 'addon-rules.json').then(function (r) { if (TELLYADDON.setRules(r)) store.set('addonrules1', r); }, function () { /* keeps the rules it has */ });
+    }, 20000);
+    if (!store.get('tad1')) {
+      addons = addons.filter(function (a) { return a.base !== TELLYADDON.BASE; });
+      addons.push({ base: TELLYADDON.BASE, name: TELLYADDON.NAME, version: TELLYADDON.MANIFEST.version, on: true, builtin: 1,
+        resources: TELLYADDON.MANIFEST.resources, types: TELLYADDON.MANIFEST.types, idPrefixes: TELLYADDON.MANIFEST.idPrefixes, catalogs: 0 });
+      adSave(); store.set('tad1', 1);
+    }
+  }
+  // the built-in addon searches the whole show the first time it is asked, so it gets longer than a web addon
+  function adWait(a) { return a.base === (window.TELLYADDON && TELLYADDON.BASE) ? 14000 : 8000; }
   function adLive() { return expOn ? addons.filter(function (a) { return a.on; }) : []; }
   function adTmo(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (x) { clearTimeout(t); res(x); }, function (e) { clearTimeout(t); rej(e); }); }); }
   function adLan(h) { return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h); }
@@ -5095,6 +5121,7 @@
   }
   /** A GET to an addon (any https address the person added); the app's own network code does it, as the page may only reach a few sites. */
   function adHttp(url) {
+    if (window.TELLYADDON && url.indexOf(TELLYADDON.BASE) === 0) return TELLYADDON.handle(url.slice(TELLYADDON.BASE.length));
     if (!(window.NativeHttp && NativeHttp.addonGet)) return http(url);
     return new Promise(function (res, rej) {
       var id = ++reqId;
@@ -5423,7 +5450,7 @@
         }
       };
       targets.forEach(function (a) {
-        adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), 8000).then(function (t) {
+        adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), adWait(a)).then(function (t) {
           var ss = (JSON.parse(t).streams || []);
           a.bad = false;
           ss.slice(0, 40).forEach(function (s) {
@@ -5515,7 +5542,7 @@
         if (!targets.length) { finish([]); return; }
         var all = [], answered = 0;
         targets.forEach(function (a) {
-          adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), 8000).then(function (t) {
+          adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), adWait(a)).then(function (t) {
             (JSON.parse(t).streams || []).slice(0, 40).forEach(function (s) {
               all.push({ s: s, q: adQuality(s), size: adSize(s), why: adWhy(s), label: String(s.title || s.description || s.name || 'Stream').split('\n')[0].slice(0, 90), addon: a.name });
             });

@@ -55,6 +55,13 @@ final class NewPipeSource {
                     }
                 }
             }
+            // UK and EU: without the consent cookie YouTube answers a search with its consent page (the scraper sends the same)
+            if (request.url().contains("youtube.com/") && c.getRequestProperty("Cookie") == null) {
+                c.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
+            }
+            if (c.getRequestProperty("Accept-Language") == null) {
+                c.setRequestProperty("Accept-Language", "en-GB,en;q=0.9");
+            }
             byte[] data = request.dataToSend();
             if (data != null) {
                 c.setDoOutput(true);
@@ -151,6 +158,47 @@ final class NewPipeSource {
             r.error = "NewPipe: " + t;
         }
         return r;
+    }
+
+    /** Blocking. YouTube's video results for a search, as a JSON list of {id, title, dur (seconds), channel}: the
+     *  Telly Addicts addon's YouTube side (the scraper's youtube_source.search_videos), up to `pages` pages. */
+    static String search(String query, int pages) {
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            init();
+            org.schabi.newpipe.extractor.StreamingService yt = ServiceList.YouTube;
+            org.schabi.newpipe.extractor.linkhandler.SearchQueryHandler qh = yt.getSearchQHFactory().fromQuery(query,
+                    java.util.Collections.singletonList(
+                            org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory.VIDEOS), "");
+            org.schabi.newpipe.extractor.search.SearchInfo info = org.schabi.newpipe.extractor.search.SearchInfo.getInfo(yt, qh);
+            List<org.schabi.newpipe.extractor.InfoItem> items = new java.util.ArrayList<>(info.getRelatedItems());
+            org.schabi.newpipe.extractor.Page next = info.getNextPage();
+            for (int p = 1; p < pages && next != null; p++) {
+                org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage<org.schabi.newpipe.extractor.InfoItem> more =
+                        org.schabi.newpipe.extractor.search.SearchInfo.getMoreItems(yt, qh, next);
+                items.addAll(more.getItems());
+                next = more.getNextPage();
+            }
+            for (org.schabi.newpipe.extractor.InfoItem it : items) {
+                if (!(it instanceof org.schabi.newpipe.extractor.stream.StreamInfoItem)) {
+                    continue;
+                }
+                org.schabi.newpipe.extractor.stream.StreamInfoItem s = (org.schabi.newpipe.extractor.stream.StreamInfoItem) it;
+                String url = s.getUrl(), id = url == null ? "" : url.replaceAll(".*[?&]v=([\\w-]{11}).*", "$1");
+                if (id.length() != 11) {
+                    continue;
+                }
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("id", id);
+                o.put("title", s.getName());
+                o.put("dur", s.getDuration());
+                o.put("channel", s.getUploaderName() == null ? "" : s.getUploaderName());
+                out.put(o);
+            }
+        } catch (Throwable t) {
+            return "{\"error\":" + org.json.JSONObject.quote(String.valueOf(t)) + ",\"items\":" + out + "}";
+        }
+        return "{\"items\":" + out + "}";
     }
 
     /** A plain file at one address in the wanted container (not a DASH or HLS manifest). */

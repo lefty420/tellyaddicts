@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-28T21:40:18Z",
+ "updated": "2026-11-28T21:44:08Z",
  "channels": {
-  "bbc": "90dea5ae2f",
+  "bbc": "639fff3aaa",
   "childrens": "78e8245b67",
   "christmas": "be064575f3",
   "citv": "ed25f3c3b5",
@@ -10,8 +10,8 @@
   "disney": "a3e2612121",
   "drama": "c6a9db9eb2",
   "games": "b17e6d9fe3",
-  "gameshows": "58c557d763",
-  "itv": "723f780021",
+  "gameshows": "225d43884d",
+  "itv": "b7aa3c6c76",
   "kidsmovies": "c777dd5c9e",
   "kidsxmas": "92cfa73b4c",
   "mtv": "851bef9a0a",
@@ -39,8 +39,8 @@
   "disney": 574,
   "drama": 461,
   "games": 498,
-  "gameshows": 448,
-  "itv": 1769,
+  "gameshows": 443,
+  "itv": 1760,
   "kidsmovies": 162,
   "kidsxmas": 242,
   "mtv": 968,
@@ -58,11 +58,11 @@
   "xmasmovies": 69,
   "xmasmusic": 41
  },
- "library": "60a51486bc",
+ "library": "932ce8cc13",
  "library_counts": {
   "shows": 1407,
-  "episodes": 62199,
-  "copies": 166836
+  "episodes": 62194,
+  "copies": 166829
  },
  "routes": "59cb651df8",
  "art": "a2b8e3244a",

@@ -1,14 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.54.48",
-  "version": "0.54.48",
-  "code": 5448,
+  "name": "Alpha 0.54.49",
+  "version": "0.54.49",
+  "code": 5449,
   "date": "2026-11-28",
   "notes": [
-    "**Artwork found by a scan stays after a restart.** On Demand's rows are saved with the picture each show had when they were built, and after a restart the cards used that picture, so a poster the scan found for a show with none (or with the scraper's stand-in) went back to the old one. A show this TV has found or picked its own artwork for now looks it up instead. JavaScript only."
+    "**One show in On Demand, whatever its episodes came from.** Some shows were listed two or three times because archive.org and YouTube name them differently. Two fixes:",
+    "**Video game cartoons are off On Demand's Game shows row.** The row took in the Video Games channel, so Pac-Man, Donkey Kong Country, Darkstalkers, Dragon's Lair, Fatal Fury, Saturday Supercade, Tekken, Virtua Fighter and Zillion showed up among the game shows. They are still on the Video Games channel, and the cartoon ones on the cartoon channels.",
+    "On Demand's lists are built again once to pick this up. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.54.48",
+      "date": "2026-11-28",
+      "notes": [
+        "**Artwork found by a scan stays after a restart.** On Demand's rows are saved with the picture each show had when they were built, and after a restart the cards used that picture, so a poster the scan found for a show with none (or with the scraper's stand-in) went back to the old one. A show this TV has found or picked its own artwork for now looks it up instead. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.54.47",
       "date": "2026-11-27",
@@ -72,16 +81,6 @@ window.RELEASE = {
       "notes": [
         "**Fewer freezes in On Demand and Options.** Building On Demand's rows checked every show for a saved artwork fix by reading a file, one show at a time, even though almost no show has one. That held the screen for up to a second per channel, over and over while the rows were built. The app now knows which fixes exist and skips the rest.",
         "**The TV's own storage is no longer full.** Episode lists saved by earlier versions were left in the page's storage after they moved to files. They are never read from there, but they filled it (5 MB), so the debug log stopped being saved and settings were kept only in their files. They are cleared once at start. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.40",
-      "date": "2026-11-27",
-      "notes": [
-        "**YouTube episodes have pictures.** Episode cards for a YouTube copy (Beadle's About and the other YouTube-only shows) used to be blank; they now show the video's own thumbnail, as does an archive.org episode whose upload is shared with other episodes when it has a YouTube copy.",
-        "**A missing episode tries its YouTube copy sooner.** When no addon has an episode, the app now plays the YouTube copy it already knows about before starting a fresh archive.org search (which could take 25 seconds). An archive.org link found before still comes first.",
-        "**The missing episodes report counts what you actually have.** Since On Demand moved to its saved index, the report saw no episodes at all and listed every one as missing. It now counts the archive.org files and the YouTube copies, but not the guide's stand-in episodes. `tools/missing_report.py` counts the YouTube copies too.",
-        "**No show is left without a poster.** When TMDb, TVmaze and TheTVDB have no poster, the scraper now sends the show's archive.org picture or a frame from one of its YouTube videos (marked as a stand-in), and the TV's own artwork scans keep looking for a real poster for those shows. This arrives with the next artwork send from the scraper."
       ]
     }
   ]

@@ -7,6 +7,13 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.54.49 — 2026-11-28
+- **One show in On Demand, whatever its episodes came from.** Some shows were listed two or three times because archive.org and YouTube name them differently. Two fixes:
+  - YouTube videos filed under a short name are moved to the show their title names: Delia Smith's Winter Collection and Summer Collection episodes are no longer under "Delia Smith", and the same for Bucky O'Hare, Captain N, Starcom, The Jenny Jones Show, Garfield and Friends, Noddy's Toyland Adventures and others (159 videos).
+  - Names that are plainly the same show are brought together: Basil Brush, The Mr Men Show, MTV Most Wanted, Captain Planet, Supermarket Sweep, The Generation Game, Vic Reeves Big Night Out, Pebble Mill at One, Walt Disney Cartoon, and Delia Smith's Christmas. Sequels and spin-offs (Yes Prime Minister, Whatever Happened to the Likely Lads) stay apart.
+- **Video game cartoons are off On Demand's Game shows row.** The row took in the Video Games channel, so Pac-Man, Donkey Kong Country, Darkstalkers, Dragon's Lair, Fatal Fury, Saturday Supercade, Tekken, Virtua Fighter and Zillion showed up among the game shows. They are still on the Video Games channel, and the cartoon ones on the cartoon channels.
+- On Demand's lists are built again once to pick this up. JavaScript only.
+
 ## Alpha 0.54.48 — 2026-11-28
 - **Artwork found by a scan stays after a restart.** On Demand's rows are saved with the picture each show had when they were built, and after a restart the cards used that picture, so a poster the scan found for a show with none (or with the scraper's stand-in) went back to the old one. A show this TV has found or picked its own artwork for now looks it up instead. JavaScript only.
 

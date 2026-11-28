@@ -7512,15 +7512,38 @@
     if (!ep) { var w2 = /\bEpisode\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/i.exec(t); if (w2) ep = YT_WORDS[w2[1].toLowerCase()]; }
     return { s: sn, e: ep };
   }
+  /** A YouTube show whose name begins another show's ("Delia Smith" and "Delia Smith's Winter Collection") holds videos of that show:
+   *  each such show's longer names, longest first, worked out once per YouTube list. */
+  var ytRfFor = null, ytRf = {};
+  function ytKey(s) { return LIBROUTE.norm(s).replace(/s\b/g, ''); }      // "delia smiths" and "delia smith" alike
+  function ytRefile(data) {
+    if (data === ytRfFor) return ytRf;
+    ytRfFor = data; ytRf = {};
+    var names = Object.keys(data || {}), keys = names.map(ytKey);
+    names.forEach(function (a, i) {
+      var l = [];
+      names.forEach(function (b, j) { if (keys[j].length > keys[i].length && keys[j].indexOf(keys[i] + ' ') === 0) l.push([keys[j], b]); });
+      if (l.length) ytRf[a] = l.sort(function (x, y) { return y[0].length - x[0].length; });
+    });
+    return ytRf;
+  }
+  /** The show a video belongs to: the longer show its title starts with (as whole words), or its own. */
+  function ytTarget(to, title, own) {
+    if (!to) return own;
+    var kt = ytKey(title || '');
+    for (var i = 0; i < to.length; i++) if (kt === to[i][0] || kt.indexOf(to[i][0] + ' ') === 0) return to[i][1];
+    return own;
+  }
   function ytProgs(data, chId, names) {
     var out = [];
     if (chId && OD_FILMS[chId]) return out;      // YouTube gives TV episodes and specials, never a film channel's films (not even by a matching name)
     Object.keys(data || {}).forEach(function (name) {
       var sh = data[name];
       if (!sh || !sh.videos || (chId && ytChannelsOf(name, sh).indexOf(chId) < 0 && !(names && names[LIBROUTE.norm(name)]))) return;
-      var show = name === name.toLowerCase() ? name.replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); }) : name;
+      var show0 = name === name.toLowerCase() ? name.replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); }) : name, to = ytRefile(data)[name];
       sh.videos.forEach(function (x) {
         if (!x || !x.id || !(x.dur > 120) || x.skip || ytDead[x.id] || YT_JUNK.test(x.title || '') || ytLate(x)) return;      // skip: the scraper says it is a loop, a radio play or a clip, not an episode
+        var show = ytTarget(to, x.title, show0);
         var sure = x.conf === 'high' || x.conf === 'medium';           // the scraper's match to an episode; a low or missing score is not trusted
         var se = ytSE(sure ? x : { title: x.title }), sn = se.s, ep = se.e, coded = sn > 0 && ep > 0;
         var et = sure && x.epTitle && !/^(?:episode|show|series \d+,? show)\s*\d*$/i.test(x.epTitle) ? ' ' + x.epTitle : '';
@@ -7578,7 +7601,11 @@
   }
   // Shows the library names two ways ("Poirot" and "Agatha Christies Poirot" both turn up), so On Demand showed each twice,
   // with the same episodes. Until the scraper settles on one name, these are brought together here.
-  var SHOW_ALIAS = { 'poirot': "Agatha Christie's Poirot", 'agatha christies poirot': "Agatha Christie's Poirot", 'agatha christie poirot': "Agatha Christie's Poirot" };
+  var SHOW_ALIAS = { 'poirot': "Agatha Christie's Poirot", 'agatha christies poirot': "Agatha Christie's Poirot", 'agatha christie poirot': "Agatha Christie's Poirot",
+    // the same show under two names in the library and YouTube (checked by hand: sequels and spin-offs such as Yes Prime Minister stay apart)
+    'basil brush show': 'Basil Brush', 'mr men': 'The Mr Men Show', 'mtvs most wanted': 'MTV Most Wanted', 'captain planet and the planeteers': 'Captain Planet',
+    'bucky ohare and the toad wars': "Bucky O'Hare", 'dales supermarket sweep': 'Supermarket Sweep', 'bruce forsyths generation game': 'The Generation Game',
+    'big night out': 'Vic Reeves Big Night Out', 'pebble mill': 'Pebble Mill at One', 'delias christmas': "Delia Smith's Christmas", 'disney cartoon': 'Walt Disney Cartoon' };
   /** A channel's programmes grouped into shows, each with its seasons and episodes in order. */
   /** "Choose the right show" renames the show: a library name picked as another show reads, groups and fills as that show. */
   function odRenamed(name) {
@@ -7651,7 +7678,8 @@
   // heavy steps (virtualFill, odGroup) run for one show when its page is opened (odHydrate), never for a whole channel.
   var odiJobs = {}, odiMem = {}, odRaw = {}, odRawOrder = [];
   function odRevOf(id) { return (libRevs && libRevs[id]) || (dataRevs && dataRevs[id]) || ''; }
-  function odiSig() { return E.hash(['4', depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, artRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
+  function odiSig() { return E.hash(['5',      // 5: shows merged by SHOW_ALIAS and YouTube videos re-filed by title (0.54.49)
+ depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, artRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
   function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' : '') : ''; }      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
   function odiHas(id) { var key = odiKey(id), m = odiMem[id]; return !!((m && m.key === key) || (key && KV_NATIVE && kvNative()[key])); }
@@ -7954,7 +7982,7 @@
     { id: '_g_scary', name: 'Thrillers and horror', k: 'tv film', ch: ['mc_horror', 'mc_thriller', 'mc_crime'] },
     { id: '_g_kidsfilms', name: 'Kids’ films', k: 'kids film', ch: ['kidsmovies'] },
     { id: '_g_comedy', name: 'Comedy', k: 'tv', ch: ['sitcoms', 'comedy', 'ussitcoms', 'mc_sitcom_gold', 'mc_sitcom90', 'mc_tgif', 'mc_sketch'] },
-    { id: '_g_games', name: 'Game shows', k: 'tv', ch: ['gameshows', 'mc_quiz', 'mc_challenge', 'games'] },
+    { id: '_g_games', name: 'Game shows', k: 'tv', ch: ['gameshows', 'mc_quiz', 'mc_challenge'] },      // not Video Games: its cartoons and play-throughs are not game shows
     { id: '_g_ent', name: 'Entertainment', k: 'tv', ch: ['entertainment', 'saturday', 'itvam', 'noel', 'mc_light_ent', 'mc_daytime'] },
     { id: '_g_soaps', name: 'Soaps', k: 'tv', ch: ['soaps', 'mc_uk_soaps', 'mc_us_soaps', 'mc_aussie'] },
     { id: '_g_music', name: 'Music TV', k: 'tv', ch: ['music', 'mtv', 'mc_pop', 'mc_rock'] },

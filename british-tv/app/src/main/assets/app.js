@@ -7627,6 +7627,19 @@
     if (!films && !p.filmKey && SHOW_ALIAS[LIBROUTE.norm(name)]) name = SHOW_ALIAS[LIBROUTE.norm(name)];
     return name;
   }
+  // Shows filed by broadcast date, not by their copies' mixed S23E04 / S1965E04 codes: a season per year, the episodes in date order,
+  // each copy of one edition (archive.org, YouTube, an addon) under the same date. The guide is the TOTP Archive's (tools/totp_guide.py).
+  var OD_DATED = { 'top of the pops': 'https://raw.githubusercontent.com/lefty420/tellyaddicts/main/tools/totp-guide.json' };
+  function odDated(name) { return OD_DATED[LIBROUTE.norm(name)] || ''; }
+  function odDateOf(p) {
+    if (/^\d{4}-\d\d-\d\d/.test(String(p.aired || ''))) return String(p.aired).slice(0, 10);
+    var up = urlParts(p.url);
+    return LIBROUTE.fileDate((p.ytTitle || '') + ' ' + (p.title || '')) || (up ? LIBROUTE.fileDate(up.file) : '');
+  }
+  function odMd(iso) { return +String(iso).slice(5, 7) * 100 + +String(iso).slice(8, 10); }       // the episode number of a dated show: month and day
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function odMdText(md) { return (md % 100) + ' ' + MONTH_NAMES[Math.floor(md / 100) - 1].slice(0, 3); }      // 925 -> "25 Sep"
+  function odDateText(iso) { return +iso.slice(8, 10) + ' ' + MONTH_NAMES[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4); }
   function odGroup(progs, films) {          // films: a film channel, where every video is its own title
     var by = {}, shows = [];
     progs.forEach(function (p) {
@@ -7634,10 +7647,15 @@
       var k = 'k' + LIBROUTE.norm(name);
       var g = by[k];
       if (!g) { g = by[k] = { name: name, eps: [], seen: {} }; shows.push(g); }
-      var ref = window.LINKS && LINKS.parseEp(p.title);
+      var ref = window.LINKS && LINKS.parseEp(p.title), dlab = '';
+      if (odDated(name)) {
+        var dt = odDateOf(p);
+        if (dt) { ref = { s: +dt.slice(0, 4), e: odMd(dt) }; dlab = odDateText(dt); }
+        else if (ref && ref.s < 1900) ref = null;      // an old-style season number with no date: with the other videos, not a season of its own
+      }
       var key = ref ? ref.s + 'x' + ref.e : '';
       if (key && g.seen[key]) { g.seen[key].cands.push(p); return; }       // another copy of the same episode
-      var ent = { p: p, s: ref ? ref.s : 0, e: ref ? ref.e : 0, label: odEpLabel(p, ref), year: p.aired ? String(p.aired).slice(0, 4) : '', cands: [p], ref: ref };
+      var ent = { p: p, s: ref ? ref.s : 0, e: ref ? ref.e : 0, label: dlab || odEpLabel(p, ref), dlab: dlab, year: p.aired ? String(p.aired).slice(0, 4) : '', cands: [p], ref: ref };
       if (key) g.seen[key] = ent;
       g.eps.push(ent);
     });
@@ -7653,10 +7671,10 @@
           sc.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });          // ties keep the order the files were found in
           var rest = sc.slice(1).map(function (x) { return x.q; });
           en.p = sc[0].q === en.cands[0] && !rest.length ? sc[0].q : Object.assign({}, sc[0].q, { alts: rest });
-          en.label = odEpLabel(en.p, en.ref);
+          en.label = en.dlab || odEpLabel(en.p, en.ref);
           en.year = en.p.aired ? String(en.p.aired).slice(0, 4) : en.year;
         }
-        delete en.cands; delete en.ref;
+        delete en.cands; delete en.ref; delete en.dlab;
       });
       delete g.seen;
     });
@@ -7678,7 +7696,7 @@
   // heavy steps (virtualFill, odGroup) run for one show when its page is opened (odHydrate), never for a whole channel.
   var odiJobs = {}, odiMem = {}, odRaw = {}, odRawOrder = [];
   function odRevOf(id) { return (libRevs && libRevs[id]) || (dataRevs && dataRevs[id]) || ''; }
-  function odiSig() { return E.hash(['5',      // 5: shows merged by SHOW_ALIAS and YouTube videos re-filed by title (0.54.49)
+  function odiSig() { return E.hash(['6',      // 6: a fallback picture for shows with no poster (0.54.50); 5: SHOW_ALIAS and YouTube re-filing (0.54.49)
  depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, artRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
   function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' : '') : ''; }      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
@@ -7746,6 +7764,7 @@
         r.ne++;
         if (p.shorts) r.sh = 1;
         if (p.filmKey) { r.f = 1; r.k = r.k || p.filmKey; }
+        if (!r.t) { var up = urlParts(p.url); r.t = up ? 'https://archive.org/services/img/' + encodeURIComponent(up.item) : ytThumb(p); }      // a picture for a show no artwork service has a poster for
         if (p.cert && !r.c) r.c = String(p.cert);
         var ref = window.LINKS && LINKS.parseEp(p.title); if (ref && ref.s > 0) r.ses[ref.s] = 1;
         var a = parseInt(String(p.aired || '').slice(0, 4), 10); if (a > 1900 && (!r.y || a < r.y)) r.y = a;
@@ -7755,6 +7774,7 @@
         if (r.f) { delete r.yt; if (r.v) delete r.ix; } else { r.f = 0; }
         if (!r.ix || !r.ix.length) delete r.ix;
         var a = !r.f && !r.sh && odiArt(r.n); if (a) { if (a.p) r.p = a.p; if (a.b) r.b = a.b; if (a.l) r.l = a.l; }
+        if (r.p || r.f || !r.t) delete r.t;
       });
       rows.sort(function (a, b) { var x = LIBROUTE.norm(a.n), y = LIBROUTE.norm(b.n); return x < y ? -1 : x > y ? 1 : 0; });
       odiKeep(ch.id, rows);
@@ -7787,9 +7807,9 @@
   /** A row of the index as a show that has no episodes yet: enough to draw its card, the hero and Browse. */
   function odiStub(r, ch) {
     var g = { name: r.n, chan: ch, film: !!r.f, eps: [], sea: [], flat: [], stub: true, ix: r.ix || null, k: r.k || '', virt: !!r.v, yt: !!r.yt,
-              shorts: !!r.sh, nEps: r.ne || 0, nSea: r.ns || 0, cert: r.c || '', yr: r.y || 0, il: r.l || '' };
+              shorts: !!r.sh, th: r.t || '', nEps: r.ne || 0, nSea: r.ns || 0, cert: r.c || '', yr: r.y || 0, il: r.l || '' };
     if (r.f) g.eps = [{ p: { filmKey: r.k, title: r.n, show: '', cert: r.c || '', aired: r.y ? String(r.y) : '' }, s: 0, e: 0 }];
-    else if (!r.sh && (r.p || r.b) && !artLocalHas(normShow(r.n))) { g._k = { poster: https(r.p || ''), back: https(r.b || '') }; g._kg = odKGen; }      // the picture saved with the rows, unless this TV has found or picked its own since
+    else if (!r.sh && (r.p || r.b) && !artLocalHas(normShow(r.n))) { g._k = { poster: https(r.p || '') || r.t || '', back: https(r.b || '') }; g._kg = odKGen; }      // the picture saved with the rows, unless this TV has found or picked its own since
     return g;
   }
   /** Put a show's episodes, seasons and copies together, for this one show: what opening its page needs. */
@@ -7829,7 +7849,7 @@
   var epsMap = null;      // index.json "eps": {slug: revision} of the episode guides the scraper has published
   function odMeta(g) {
     if (g.metaP) return g.metaP;
-    var slug = odSlug(g.name), key = 'eps1:' + slug, c = store.get(key);
+    var slug = odSlug(g.name), key = 'eps1:' + slug, c = store.get(key), dsrc = odDated(g.name);
     var done = function (m) {
       g.meta = null;
       if (m && m.eps) {
@@ -7837,7 +7857,7 @@
         m.eps.forEach(function (e) {
           // the guide's stills are TVmaze's full-size originals: a TV decodes the medium size far faster and it is plenty for a thumbnail
           if (e.img) e.img = String(e.img).replace('/original_untouched/', '/medium_landscape/');
-          g.meta[e.s + 'x' + e.e] = e;
+          g.meta[e.s + 'x' + (dsrc && e.a ? odMd(e.a) : e.e)] = e;      // a dated show's episodes are keyed by date
         });
         g.seasons = m.seasons || {};
       }
@@ -7862,6 +7882,10 @@
       });
     };
     var save = function (r) { store.set(key, { t: Date.now(), x: r.x, rev: r.rev || '', m: r.m }); done(r.m); };
+    if (dsrc) {                                        // its own guide, looked at again weekly
+      if (c && c.m && c.x > Date.now()) { done(c.m); return (g.metaP = Promise.resolve()); }
+      return (g.metaP = getJSON(dsrc).then(function (m) { save({ m: m, x: Date.now() + 7 * 86400000 }); }, function () { if (c && c.m) done(c.m); }));
+    }
     g.metaP = loadDataIndex().then(function () {
       var rev = epsMap && epsMap[slug];
       if (rev) {                                       // the scraper has a guide: kept for as long as its revision stays the same
@@ -8176,10 +8200,11 @@
   var odKGen = 0;       // bumped whenever artwork is chosen, so remembered pictures are looked up again
   function odKnown(g) {
     if (!g) return null;
-    if (g.shorts) return null;         // a short's card is the generated title card, never a series' art
+    if (g.shorts) return g.th ? { poster: g.th, back: '' } : null;         // a short's card: a frame from one of the shorts, never a series' art (else the generated title card)
     if (g.onnow && g.prog && g.prog.filmKey) return knownArt(g.prog);      // a film on a film channel: the film's own picture, not the channel's name
     if (g._k && g._kg === odKGen) return g._k;
     var k = knownArt(g.film ? g.eps[0].p : { title: g.name, show: g.name });
+    if (!g.film && g.th && !(k && k.poster)) k = { poster: g.th, back: (k && k.back) || '' };      // no poster anywhere: a picture from one of its uploads
     if (k && (k.poster || k.back)) { g._k = k; g._kg = odKGen; }     // only a found picture is remembered; a missing one is asked again
     return k;
   }
@@ -8700,7 +8725,7 @@
         im.onerror = function () { var t = odEl('div', 'odth'); t.style.backgroundImage = odTone(g.name); if (this.parentNode) this.parentNode.replaceChild(t, this); };
         im.src = still; row.appendChild(im);
       } else { var th = odEl('div', 'odth'); th.style.backgroundImage = odTone(g.name); row.appendChild(th); }
-      row.appendChild(odEl('i', '', ep.s > 0 ? 'E' + ep.e : '•'));
+      row.appendChild(odEl('i', '', ep.s > 0 ? (odDated(g.name) ? odMdText(ep.e) : 'E' + ep.e) : '•'));      // a dated show's badge is its day and month
       var rp = odResumeAt(g, ep), dur = ep.p && ep.p.dur || 0;
       if (rp && dur > 0) { var pg = odEl('div', 'odpg'), bar = odEl('i'); bar.style.width = Math.min(100, Math.round(100 * rp / dur)) + '%'; pg.appendChild(bar); row.appendChild(pg); }
       var tx = odEl('div'); tx.appendChild(odEl('b', '', odShortTitle(g, odEpTitle(ep, m))));
@@ -8716,9 +8741,9 @@
   function odBtns(g) {
     var first = g.flat[0], b = [];
     var rs = g._cw && g.flat.filter(function (e) { return odResumeAt(g, e); })[0];
-    if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? ' S' + odPad(rs.s) + 'E' + odPad(rs.e) : ''), f: function () { odPlay(rs); } });
+    if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? (odDated(g.name) ? ' ' + odMdText(rs.e) + ' ' + rs.s : ' S' + odPad(rs.s) + 'E' + odPad(rs.e)) : ''), f: function () { odPlay(rs); } });
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;
-    b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? 'S' + f0.s + ' E' + f0.e : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
+    b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
     b.push({ t: mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });
     return b;
   }

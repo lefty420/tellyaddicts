@@ -168,6 +168,20 @@
   var DATED = { gameshows: 1, mc_quiz: 1, mc_challenge: 1, mc_light_ent: 1 };
   var MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
   /** The year a date in a file name gives (4:6:95, 14_4_05, 1984-04-27, 15 January 1988), or 0 when it has none. */
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+  function mon(w) { return MON[String(w || '').toLowerCase().slice(0, 4)] || MON[String(w || '').toLowerCase().slice(0, 3)] || 0; }
+  /** The full date a file name or title gives, as YYYY-MM-DD, or '' when it has none (a year alone is not enough):
+   *  "1968-02-15", "25/09/1986", "28th January 1965", "7th-october-1993", "January 23, 1986". */
+  function fileDate(t) {
+    var s = String(t || '').replace(/[_.\-]+/g, ' '), m, y, mo, d;
+    if ((m = /\b(19[5-9]\d|20[0-2]\d) (\d\d) (\d\d)\b/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /\b(\d\d)\/(\d\d)\/(19[5-9]\d|20[0-2]\d)\b/.exec(s))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+    else if ((m = /\b(\d{1,2})(?:st|nd|rd|th)? (?:of )?([A-Za-z]{3,9}),? (19[5-9]\d|20[0-2]\d)\b/.exec(s)) && mon(m[2])) { d = +m[1]; mo = mon(m[2]); y = +m[3]; }
+    else if ((m = /\b([A-Za-z]{3,9}) (\d{1,2})(?:st|nd|rd|th)?,? (19[5-9]\d|20[0-2]\d)\b/.exec(s)) && mon(m[1])) { mo = mon(m[1]); d = +m[2]; y = +m[3]; }
+    else return '';
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return '';
+    return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d;
+  }
   function fileYear(f) {
     f = String(f || '');
     var m = /(?:^|\D)(19\d\d|20\d\d)[-_.](\d\d)[-_.](\d\d)(?:\D|$)/.exec(f);
@@ -380,6 +394,6 @@
     return out;
   }
 
-  var LibRoute = { ytNetChannels: ytNetChannels, yearOf: yearOf, fileYear: fileYear, decadeOf: decadeOf, norm: norm, showMap: showMap, channelsFor: channelsFor, okAfter: okAfter, route: route, routeBegin: routeBegin, titleFor: titleFor, wrongShow: wrongShow };
+  var LibRoute = { ytNetChannels: ytNetChannels, yearOf: yearOf, fileYear: fileYear, decadeOf: decadeOf, norm: norm, showMap: showMap, channelsFor: channelsFor, okAfter: okAfter, route: route, routeBegin: routeBegin, titleFor: titleFor, wrongShow: wrongShow, fileDate: fileDate };
   if (typeof module !== 'undefined' && module.exports) module.exports = LibRoute; else root.LIBROUTE = LibRoute;
 })(typeof window !== 'undefined' ? window : this);

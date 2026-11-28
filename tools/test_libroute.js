@@ -62,4 +62,13 @@ check(R.wrongShow(wof, { id: 'wof-y', f: 'Wheel of Fortune 1987 The Charlie Brow
 check(R.wrongShow(wof, { id: 'fav-wheel_list', f: 'Its Potty Time.mp4' }, undefined, names), true, 'a favourites list file that does not name the show');
 check(R.wrongShow(wof, { id: 'fav-wheel_list', f: 'Wheel of Fortune 1988-01-04.mp4' }, undefined, names), false, 'a favourites list file that names the show');
 
+// Top of the Pops copies are filed by their broadcast date, however the file is named
+check(R.fileDate('S23E04 - January 23, 1986.ia.mp4'), '1986-01-23', 'Month D, YYYY');
+check(R.fileDate('top-of-the-pops-s30e40-7th-october-1993.mp4'), '1993-10-07', 'hyphens and an ordinal');
+check(R.fileDate('--Top of The Pops 1968-02-15 [BBC4] (Jimmy Savile)'), '1968-02-15', 'YYYY-MM-DD');
+check(R.fileDate('Top of the Pops - E184 - Alan Freeman - 6th July 1967 (Partial).mp4'), '1967-07-06', 'D Month YYYY');
+check(R.fileDate('Top of the Pops 25/09/1986'), '1986-09-25', 'DD/MM/YYYY');
+check(R.fileDate('Top of the Pops  March 1981'), '', 'a month alone is no date');
+check(R.fileDate('Top of the Pops - 1986'), '', 'a year alone is no date');
+
 console.log('libroute: all ' + n + ' checks pass');

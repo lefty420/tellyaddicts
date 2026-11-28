@@ -1,16 +1,26 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.54.49",
-  "version": "0.54.49",
-  "code": 5449,
+  "name": "Alpha 0.54.50",
+  "version": "0.54.50",
+  "code": 5450,
   "date": "2026-11-28",
   "notes": [
-    "**One show in On Demand, whatever its episodes came from.** Some shows were listed two or three times because archive.org and YouTube name them differently. Two fixes:",
-    "**Video game cartoons are off On Demand's Game shows row.** The row took in the Video Games channel, so Pac-Man, Donkey Kong Country, Darkstalkers, Dragon's Lair, Fatal Fury, Saturday Supercade, Tekken, Virtua Fighter and Zillion showed up among the game shows. They are still on the Video Games channel, and the cartoon ones on the cartoon channels.",
+    "**No blank cards in On Demand.** A show no artwork service has a poster for (Mickey Mouse, Pluto, Goofy, Donald Duck, MTV Christmas, VHS Christmas and about 160 others) now shows a picture from one of its own uploads: the archive.org upload's picture, or else a YouTube video's thumbnail, the same order the copies play in. A real poster found later (the artwork scan, a pick, or the scraper) still takes its place. The Disney shorts get a frame from one of the cartoons instead of the plain title card.",
+    "**Top of the Pops by year and date.** Its copies were numbered three different ways (S23E04, S1965E04, a date in the file name), so On Demand showed a \"Season 23\" beside \"1986\" and the same edition more than once. Every copy is now filed by its broadcast date: a season per year, the editions in date order, each one named by its date (\"25 September 1986\"), with every copy of an edition (archive.org, YouTube, an addon) together.",
+    "**Top of the Pops has its own episode guide**, built from the TOTP Archive (totparchive.co.uk) by tools/totp_guide.py: every edition from 1964, with its presenters and each act, song and chart position. The TV reads it from tools/totp-guide.json on GitHub, so it arrives once that is pushed.",
     "On Demand's lists are built again once to pick this up. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.54.49",
+      "date": "2026-11-28",
+      "notes": [
+        "**One show in On Demand, whatever its episodes came from.** Some shows were listed two or three times because archive.org and YouTube name them differently. Two fixes:",
+        "**Video game cartoons are off On Demand's Game shows row.** The row took in the Video Games channel, so Pac-Man, Donkey Kong Country, Darkstalkers, Dragon's Lair, Fatal Fury, Saturday Supercade, Tekken, Virtua Fighter and Zillion showed up among the game shows. They are still on the Video Games channel, and the cartoon ones on the cartoon channels.",
+        "On Demand's lists are built again once to pick this up. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.54.48",
       "date": "2026-11-28",
@@ -73,14 +83,6 @@ window.RELEASE = {
         "**A show with no poster is looked up as soon as you stop on it.** In On Demand (the rows, a show's page and Browse), resting on a show that has no poster, or only the scraper's stand-in picture, asks the artwork services there and then: the one chosen under Options > Artwork first, then the others that can be asked (TheTVDB and TMDB need their keys). The poster appears as soon as one is found.",
         "**What each look found is written to the debug log** as a POSTER line (found on which service, or which services had nothing). Shows that no service has a poster for are listed together at the end of the debug log, ready to send to the scraper.",
         "**Options > Scan my artwork now looks up shows that only have a stand-in poster.** It used to skip any show with a picture and a backdrop, stand-in or not. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.54.41",
-      "date": "2026-11-27",
-      "notes": [
-        "**Fewer freezes in On Demand and Options.** Building On Demand's rows checked every show for a saved artwork fix by reading a file, one show at a time, even though almost no show has one. That held the screen for up to a second per channel, over and over while the rows were built. The app now knows which fixes exist and skips the rest.",
-        "**The TV's own storage is no longer full.** Episode lists saved by earlier versions were left in the page's storage after they moved to files. They are never read from there, but they filled it (5 MB), so the debug log stopped being saved and settings were kept only in their files. They are cleared once at start. JavaScript only."
       ]
     }
   ]

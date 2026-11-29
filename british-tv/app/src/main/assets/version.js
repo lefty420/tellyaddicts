@@ -1,14 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.8",
-  "version": "0.56.8",
-  "code": 5608,
+  "name": "Alpha 0.56.9",
+  "version": "0.56.9",
+  "code": 5609,
   "date": "2026-11-29",
   "notes": [
-    "**Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back \"TVmaze has nothing\". On TMDB, a TV special that's filed as a film is found too. JavaScript only."
+    "**Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.8",
+      "date": "2026-11-29",
+      "notes": [
+        "**Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back \"TVmaze has nothing\". On TMDB, a TV special that's filed as a film is found too. JavaScript only.",
+        "**Game On is off the Kids tab.** It was on the teen channel's list, but the Game On in the library is the 1995 BBC sitcom, not a children's show. It stays on Comedy and 90s Sitcoms. A list change: it reaches the TV once pushed, no new APK needed.",
+        "**Disney Shorts.** The classic Disney cartoons are one show now, Disney Shorts, instead of a dozen (Mickey Mouse, Donald Duck, Goofy, Pluto, Silly Symphonies and the rest). Inside it each character has its own section in place of seasons, with the cartoons in date order. The YouTube uploads filed as Disney Animated Shorts join it too. The Disney TV series (Gummi Bears, DuckTales, TaleSpin, Darkwing Duck, Goof Troop, Rescue Rangers, Gargoyles) stay shows of their own, and are now on the Disney channel as well as CITV and the cartoon channels (a list change: it reaches the TV once pushed). The cartoons' names are tidied too: no uploader's catalogue number in front (\"03B The Barn Dance Print\" is The Barn Dance) and no \"Print\", \"Colorized\", \"HD\" or file ending after. A character picked as another show on this TV with Choose the right show (Donald Duck as Disney Animated Shorts, say) still goes in Disney Shorts, and Disney Shorts has its own poster. On Demand's saved show lists are rebuilt once to pick this up."
+      ]
+    },
     {
       "name": "Alpha 0.56.7",
       "date": "2026-11-29",
@@ -59,13 +68,6 @@ window.RELEASE = {
       "date": "2026-11-29",
       "notes": [
         "**See more in Back to the Future.** Each row ends with a See more card; it opens the whole catalog as a wall of posters, eight across, under the highlighted title's backdrop with its name and details at the top. More titles are asked of the addon as you move down (a catalog hands them out a page at a time: 20 or 50), so the wall runs as far as the catalog goes. OK opens a title, and Back from it returns to the same place on the wall; Back from the wall returns to the row. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56",
-      "date": "2026-11-29",
-      "notes": [
-        "**Back to the Future**, a new tab after Favourites, for Stremio catalog addons. Add one in **Options > Back to the Future > Catalog addons**, from your phone with the QR code (same as the stream addons) or by typing its link. Each of its film and series catalogs becomes a row in the tab, with the addon's own posters, backgrounds and logos, and any year: \"Only before 2000\" does not apply there. Opening a title shows its details and, for a series, every season and episode (from the addon, else Cinemeta); playing one asks your stream addons for it by its IMDb number, so it plays through debrid, like any addon source. With no catalog addon added, the tab says where to add one. Catalog addons can be turned off, moved up or down, or removed in the same list."
       ]
     }
   ]

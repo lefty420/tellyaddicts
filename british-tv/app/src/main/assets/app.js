@@ -7705,6 +7705,7 @@
     else if (k === 'ArrowUp' && osdZone === 'btn') { osdZone = 'bar'; renderOsd(); }
     else if (k === 'ArrowUp' && osdZone === 'bar' && omgRows.length) { scrubApply(); osdZone = 'mg'; omgI = Math.max(0, omgRows.indexOf(cur.ch)); renderOsd(); }
     else if (k === 'ArrowDown' && osdZone === 'bar') { scrubApply(); osdZone = 'btn'; renderOsd(); }
+    else if ((k === 'ArrowUp' || k === 'ArrowDown') && cur && cur.od) { /* On Demand: the d-pad never changes channel (only the guide's channels do) */ }
     else if (k === 'ArrowUp' || k === 'ChannelUp') { closeOsd(); surf(1); }
     else if (k === 'ArrowDown' || k === 'ChannelDown') { closeOsd(); surf(-1); }
     else if (k >= '0' && k <= '9' && k.length === 1) { closeOsd(); onDigit(k); }
@@ -7838,7 +7839,8 @@
       handled = osdKey(k);
     } else if (k >= '0' && k <= '9' && k.length === 1) {
       onDigit(k);
-    } else if (k === 'ArrowUp' || k === 'ChannelUp') { surf(1); }
+    } else if ((k === 'ArrowUp' || k === 'ArrowDown') && cur && cur.od) { openOsd(); }      // On Demand: Up and Down bring up the bar, not the next channel
+    else if (k === 'ArrowUp' || k === 'ChannelUp') { surf(1); }
     else if (k === 'ArrowDown' || k === 'ChannelDown') { surf(-1); }
     else if (k === 'Guide' || k === 'Red') { openGuide(); }
     else if (k === 'Enter') { openOsd(); }

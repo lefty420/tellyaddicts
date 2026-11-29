@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.9 — 2026-11-29
+- **Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only.
+
 ## Alpha 0.56.8 — 2026-11-29
 - **Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back "TVmaze has nothing". On TMDB, a TV special that's filed as a film is found too. JavaScript only.
 - **Game On is off the Kids tab.** It was on the teen channel's list, but the Game On in the library is the 1995 BBC sitcom, not a children's show. It stays on Comedy and 90s Sitcoms. A list change: it reaches the TV once pushed, no new APK needed.

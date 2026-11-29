@@ -8681,7 +8681,7 @@
     if (all.length > OD_ROW_MAX) {
       var films = all.every(function (g) { return g.film; });
       out = all.slice(0, OD_ROW_MAX).concat([{ name: 'See more', more: c, full: all, stub: false, eps: [], sea: [], flat: [],
-        btfDesc: 'All ' + all.length + ' ' + (films ? 'films' : 'titles') + ' in ' + c.name + ', as a wall of posters.' }]);
+        btfDesc: 'All ' + all.length.toLocaleString('en-GB') + ' ' + (films ? 'films' : 'titles') + ' in ' + c.name + ', as a wall of posters.' }]);
     }
     c._tabMemo = { src: sh, kind: kind, kg: odKidsGen, out: out };
     return out;
@@ -8891,15 +8891,6 @@
   }
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
-  /** What sits after a row's name: where you are in it on the highlighted row, how many it holds on the others. */
-  function odCount(x) {
-    var mc = x.n && x.sh && x.sh[x.n - 1] && x.sh[x.n - 1].more ? x.sh[x.n - 1] : null;
-    if (mc) {                                         // a row that ends in a See more card: the card is not a title
-      var nn = x.n - 1, total = mc.full ? mc.full.length : 0;
-      var bf = x.c.btf ? x.c.btf.type === 'movie' : (mc.full || []).every(function (g) { return g.film; });
-      return x.ri === odRi ? (x.pos < nn ? (x.pos + 1) + ' of ' + (total || nn + '+') : 'See all of them') : (total || nn + '+') + ' ' + (bf ? 'films' : x.c.btf ? 'series' : 'shows');
-    }
-    var f = odKind() === 'film' || !!(x.c && x.c.btf && x.c.btf.type === 'movie'); return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (f ? (x.n === 1 ? ' film' : ' films') : (x.n === 1 ? ' show' : ' shows')); }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
   var odGuideEl = null;
   function odRenderBar() {
@@ -8948,7 +8939,7 @@
     if (same) {                                   // cheap path: move the highlight; moving along a row changes only the card that left and the one that came in
       want.forEach(function (x, wi) {
         var cont = box.children[wi].lastChild, cards = cont.children, old = odDom[wi].sel, now = x.ri === odRi && inRows && x.n ? x.pos - x.start : -1;
-        var sp = box.children[wi].firstChild.lastChild; if (x.sh && sp && sp.tagName === 'SPAN') sp.textContent = odCount(x);
+        // a row's heading is its name only: no count beside it
         var dd = x.start - odDom[wi].start;
         if (dd && x.sh) {
           rowIsCw = x.c === cwPseudo; odDecOn = x.c === srPseudo; odCardRid = x.c.id;
@@ -8977,13 +8968,12 @@
         if (reuse) {
           var rc = reuse.lastChild.children, rn = x.ri === odRi && inRows && x.n ? x.pos - x.start : -1;
           for (var q1 = 0; q1 < rc.length; q1++) rc[q1].classList.toggle('sel', q1 === rn);
-          var rsp = reuse.firstChild.lastChild; if (rsp && rsp.tagName === 'SPAN') rsp.textContent = odCount(x);
+
           frag.appendChild(reuse);
           odDom.push({ c: x.c, sh: x.sh, start: x.start, n: x.n, gen: odKGen, sel: rn });
           return;
         }
-        var row = odEl('div', 'odrow'), h = odEl('h3', '', x.c.name);
-        if (x.sh) h.appendChild(odEl('span', '', odCount(x)));
+        var row = odEl('div', 'odrow'), h = odEl('h3', '', x.c.name);      // the name only (counts were taken off every row)
         row.appendChild(h);
         var cards = odEl('div', 'odcards');
         if (!x.sh) { for (var q = 0; q < x.vis; q++) cards.appendChild(odEl('div', 'odc odsk' + (x.c.id === '_on' ? ' odon' : ''))); }     // no list yet: plain blocks where the posters will be

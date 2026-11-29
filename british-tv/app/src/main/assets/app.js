@@ -8671,11 +8671,13 @@
   function odRowShows(c) {
     var sh = odShowsOf(c), kind = odKind();
     if (kind === 'btf') return sh;
-    if (!sh || !c || c.id === '_on' || c === srPseudo || c === odJumpRow || !c.ch) return sh;
+    if (!sh || !c || c.id === '_on' || c === odJumpRow) return sh;      // live cards, and a show opened from elsewhere, stay whole
+    var own = c === srPseudo;                          // search results: as found, on every tab (only capped)
+    if (!own && !c.ch && c !== cwPseudo) return sh;      // Continue watching is filtered by tab, like the channels' rows
     if (kind === 'kids') odKids();
     var m = c._tabMemo;
     if (m && m.src === sh && m.kind === kind && m.kg === odKidsGen) return m.out;
-    var all = kind ? sh.filter(function (g) { return odKindOk(g, kind); }) : sh, out = all;
+    var all = kind && !own ? sh.filter(function (g) { return odKindOk(g, kind); }) : sh, out = all;
     if (all.length > OD_ROW_MAX) {
       var films = all.every(function (g) { return g.film; });
       out = all.slice(0, OD_ROW_MAX).concat([{ name: 'See more', more: c, full: all, stub: false, eps: [], sea: [], flat: [],

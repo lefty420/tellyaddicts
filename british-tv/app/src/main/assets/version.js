@@ -1,14 +1,22 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.2",
-  "version": "0.56.2",
-  "code": 5602,
+  "name": "Alpha 0.56.3",
+  "version": "0.56.3",
+  "code": 5603,
   "date": "2026-11-29",
   "notes": [
-    "**Every row stops at 150, with See more at the end.** A row with more titles than that (Films, the decades and genres, the channels' rows, on every tab) shows the first 150, then a See more card that opens the whole row as a wall of posters, as Back to the Future does. Rows used to stop at 150 with no way to the rest, or (on the Films tab) hold every film in one very long row. JavaScript only."
+    "**Search results stop at 150 too**, with See more opening them all as a wall, like every other row.",
+    "Continue watching on the Shows, Films and Kids tabs holds only that tab's titles again (0.56.2 had it show everything). JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.2",
+      "date": "2026-11-29",
+      "notes": [
+        "**Every row stops at 150, with See more at the end.** A row with more titles than that (Films, the decades and genres, the channels' rows, on every tab) shows the first 150, then a See more card that opens the whole row as a wall of posters, as Back to the Future does. Rows used to stop at 150 with no way to the rest, or (on the Films tab) hold every film in one very long row. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.56.1",
       "date": "2026-11-29",
@@ -62,13 +70,6 @@ window.RELEASE = {
       "date": "2026-11-28",
       "notes": [
         "**More rows on the Films tab.** 1970s, 1980s and 1990s films, each in year order, then Action and adventure, Comedy, Drama, Horror, Thrillers and Sci-fi and fantasy (from the film channels), and War, Westerns, Romance, Crime and mystery, Animated, Family and Music films (from each film's details: these fill in a moment after the tab first opens, and are remembered). They're on the Films tab only, so Home stays as it was, and they hold every film (a row elsewhere stops at 150). The older Sci-fi and fantasy and Thrillers and horror rows, which repeated the new ones, are now on Home and Shows only. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.5",
-      "date": "2026-11-28",
-      "notes": [
-        "**On Demand no longer rebuilds every channel after new artwork.** Its saved index was tied to the revision of the shared artwork file, so every Send to TV app that touched art.json made every TV build all 62 channels again: the first genre row took 22 seconds and Continue watching 46 on the Streamer tonight. New artwork now only refreshes the pictures in the saved rows, which takes a moment. The first start of this version builds the index once more (its key changed). JavaScript only."
       ]
     }
   ]

@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.10",
-  "version": "0.56.10",
-  "code": 5610,
+  "name": "Alpha 0.56.11",
+  "version": "0.56.11",
+  "code": 5611,
   "date": "2026-11-29",
   "notes": [
-    "**Sources on the bar knows which film is playing.** Something played from an addon (Back to the Future, Find sources) now keeps its IMDb number, so pressing Sources on the playback bar asks the addons for exactly that title. Before, it searched by name with the year taken off, which could find nothing or the wrong film. JavaScript only."
+    "**Resume or start again in Back to the Future.** A part-watched title now has two buttons, like the rest of On Demand: Resume from where you stopped (with the time, and the episode for a series) or Play from the start (Restart the episode, for a series). Before, Play always carried on from where you left off. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.10",
+      "date": "2026-11-29",
+      "notes": [
+        "**Sources on the bar knows which film is playing.** Something played from an addon (Back to the Future, Find sources) now keeps its IMDb number, so pressing Sources on the playback bar asks the addons for exactly that title. Before, it searched by name with the year taken off, which could find nothing or the wrong film. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.56.9",
       "date": "2026-11-29",
@@ -62,13 +69,6 @@ window.RELEASE = {
       "notes": [
         "**Search results stop at 150 too**, with See more opening them all as a wall, like every other row.",
         "Continue watching on the Shows, Films and Kids tabs holds only that tab's titles again (0.56.2 had it show everything). JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.2",
-      "date": "2026-11-29",
-      "notes": [
-        "**Every row stops at 150, with See more at the end.** A row with more titles than that (Films, the decades and genres, the channels' rows, on every tab) shows the first 150, then a See more card that opens the whole row as a wall of posters, as Back to the Future does. Rows used to stop at 150 with no way to the rest, or (on the Films tab) hold every film in one very long row. JavaScript only."
       ]
     }
   ]

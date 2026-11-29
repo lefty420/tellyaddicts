@@ -4034,9 +4034,10 @@
       if (!force && cur.sbShown) return;                                           // this programme already had its loading screen: never a second one (seek/restart)
       cur.sbShown = true;
       var next = cur.prog && cur.prog.title;
-      $('sbnum').textContent = cur.ch.n;
-      $('sbosd').textContent = 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
-      $('sbname').textContent = cur.ch.name;
+      var lent = cur.prog && cur.prog.addon;          // an addon's film or episode only borrows a channel to play on: say where it came from instead
+      $('sbnum').textContent = lent ? '' : cur.ch.n;
+      $('sbosd').textContent = lent ? 'OD' : 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
+      $('sbname').textContent = lent ? (cur.prog.btf ? 'Back to the Future' : 'On Demand') : cur.ch.name;
       $('sbp').textContent = String(100 + cur.ch.n);
       var art = knownArt(cur.prog), sb = $('standby'), me = cur;
       if (!sb.className || /hidden/.test(sb.className)) applyLd();      // a new loading screen: Surprise me picks again
@@ -5886,11 +5887,12 @@
     });
   }
   function adPlay(ch, g, ep, x, offset) {
-    if (!offset && g.btf) offset = btfResumeAt(g, ep);
+    if (g.btf && g._fromStart) { g._fromStart = false; offset = 0; }        // "Play from the start" on a part-watched title
+    else if (!offset && g.btf) offset = btfResumeAt(g, ep);
     var s = x.s, url = s.ytId ? 'yt:' + s.ytId : s.url;
     var fk = g.fk || (g.film && g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey) || '';   // the library's own film record: Info and artwork come from it, not from a TV show search
     var prog = { id: 'addon/' + x.addon + '/' + (g.name || ''), item: 'addon', url: url, title: g.name + (g.film ? '' : ' S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1)), sub: x.addon, dur: 0, lenKnown: 0, show: g.name, group: g.name, addon: 1, afilm: !!g.film, q: x.q || adQuality(s),
-                 imdb: g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb) || '' };      // so Sources on the bar asks by IMDb number, not by name
+                 imdb: g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb) || '', btf: g.btf ? 1 : 0 };      // so Sources on the bar asks by IMDb number, not by name
     if (g.film && fk) { prog.filmKey = fk; prog.cert = (filmFor(prog) || {}).cert || ''; }
     var bgp = s.behaviorHints && s.behaviorHints.bingeGroup;
     if (bgp) { adBg[normShow(g.name)] = bgp; store.set('adbg1', adBg); }
@@ -7493,8 +7495,9 @@
     renderMg();
     var sched = cur.ch.sched;
     var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
-    $('onum').textContent = cur.ch.n;
-    $('ochan').textContent = cur.ch.name;
+    var lent = cur.prog && cur.prog.addon;          // an addon's title only borrows a channel: say where it came from instead
+    $('onum').textContent = lent ? 'OD' : cur.ch.n;
+    $('ochan').textContent = lent ? (cur.prog.btf ? 'Back to the Future' : 'On Demand') : cur.ch.name;
     // where the picture comes from: a badge beside the channel name
     var sb = osdSource(cur.prog);
     if (sb) { var bd = document.createElement('span'); bd.className = 'srcb ' + sb.c; bd.textContent = sb.t; $('ochan').appendChild(bd); }
@@ -9481,6 +9484,16 @@
   /** The buttons under a show's title: resume, play from the start, Favourites. */
   function odBtns(g) {
     var first = g.flat[0], b = [];
+    if (g.btf) {                                     // Back to the Future: part-watched, so Resume (from where it was left) or start again
+      var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
+      var bep = be && g.flat.filter(function (e) { return g.film || (e.s === be.s && e.e === be.e); })[0];
+      if (bep && btfResumeAt(g, bep)) {
+        var se = g.film ? '' : ' S' + odPad(be.s) + 'E' + odPad(be.e);
+        b.push({ t: '\u25b6  Resume' + se + ' from ' + fmtPos(be.pos), f: function () { g._fromStart = false; odPlay(bep); } });
+        b.push({ t: '\u21ba  ' + (g.film ? 'Play from the start' : 'Restart' + se), f: function () { g._fromStart = true; odPlay(bep); } });
+        if (g.film) return b;
+      }
+    }
     var rs = g._cw && g.flat.filter(function (e) { return odResumeAt(g, e); })[0];
     if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? (odDated(g.name) ? ' ' + odMdText(rs.e) + ' ' + rs.s : ' S' + odPad(rs.s) + 'E' + odPad(rs.e)) : ''), f: function () { odPlay(rs); } });
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;

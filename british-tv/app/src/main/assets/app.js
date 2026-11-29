@@ -1345,7 +1345,7 @@
     // the needle, knobs and pictures keep going on their own (CSS), so something moves even while the guides are being built
     var settled = channels.filter(function (c) { return c.status === 'ready' || c.status === 'empty'; }).length;
     if (channels.length && settled < channels.length && !$('splash').classList.contains('busy')) {
-      var sm0 = $('spmsg'), mt = 'Loading channels ' + settled + ' of ' + channels.length + (performance.now() > 20000 ? '\nThe first start takes longest' : '');
+      var sm0 = $('spmsg'), mt = performance.now() > 20000 ? 'The first start takes longest' : '';
       if (sm0 && sm0.textContent !== mt) sm0.textContent = mt;
     }
     if (settled !== spDone && channels.length) {
@@ -1353,7 +1353,7 @@
       spDone = settled;
       $('sptrack').style.setProperty('--p', Math.round(100 * settled / channels.length) + '%');
       var allIn = settled >= channels.length;                    // every channel has answered: say so, rather than sit on "31 / 31"
-      $('spscale').firstChild.textContent = allIn ? 'READY  ' + settled + ' / ' + channels.length : 'TUNING  ' + settled + ' / ' + channels.length;
+      $('spscale').firstChild.textContent = 'TUNING';
       $('splash').classList.toggle('ready', allIn);
       if (allIn) $('spmsg').textContent = 'Opening the guide\u2026';
       var scr = $('spscreen');
@@ -5915,7 +5915,7 @@
   }
   // ---- Use addons as a main source (Options > Experimental): every programme with an episode number, and every film,
   // is first looked up with the addons and played from the best link; the library's own link is the fallback.
-  var amOn = store.get('am1') === 'on', amSkip = false, amPre = null, amMsg = false;   // amMsg: the 'Scraping your debrid' message is on screen
+  var amOn = store.get('am1') === 'on', amSkip = false, amPre = null, amMsg = false;   // amMsg: the 'Tuning…' message (addons being asked) is on screen
   // While a programme is being found, the "Please stand by" screen is already up with what is happening on its last line, so the one
   // screen stays from the press of OK until the picture plays (it does not swap to a second screen when the video starts loading).
   var amSplash = false, amSplashT = 0;
@@ -6112,7 +6112,7 @@
       if (cur && cur.prog && cur.prog.addon) { if (me.od) cur.od = me.od; else cur.am = { ch: ch, index: index }; }
     };
     if (pre) { go(pre.list); return true; }
-    amNote('Scraping your debrid\u2026');
+    amNote('Tuning\u2026');
     amScrape(rq.g, rq.ep).then(go, function () { go([]); });
     return true;
   }
@@ -7036,7 +7036,7 @@
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
     btfcat: 'Stremio catalog addons for the Back to the Future tab (after Favourites). Each film or series catalog an addon lists becomes a row there, with its own posters, backgrounds and logos; any year, as the \u201cOnly before 2000\u201d setting does not apply there. Opening a title shows its details and episodes, and playing it asks your stream addons (Options > Experimental > Addons), so you need at least one of those on. Add one from your phone with the QR code, or type its link (it ends in manifest.json).',
     addons: 'Paste the link of a Stremio addon (it ends in manifest.json). Your addons are asked in this order with only the title\u2019s IMDb number. Only direct web links and YouTube play; torrents and downloads never start.',
-    ammain: 'With this on, every programme that has an episode number, and every film, is first looked up with your addons while the loading screen or a "Scraping your debrid" message is showing, and plays from the best link they find. If they find nothing, or the link will not play, the library link plays instead. It plays from the start rather than joining part way through.',
+    ammain: 'With this on, every programme that has an episode number, and every film, is first looked up with your addons while the loading screen says Tuning, and plays from the best link they find. If they find nothing, or the link will not play, the library link plays instead. It plays from the start rather than joining part way through.',
     mc: 'Adds themed channels made from the whole library: movies by genre (action, horror, sci-fi, comedy, thrillers, drama), sci-fi, cops and detectives, quiz and challenge game shows, sitcoms, sketch shows, kids cartoons by era, nursery and teen TV, pop and rock music, soaps, cooking and Christmas comedy, soaps, cartoons and pop. They sit after the usual channels. Turning it on or off restarts the guides.',
     rw: 'Treats the guide like live television. A show\'s episodes come in order and each day carries on where the last one stopped (Monday S01E01, Tuesday S01E02 ...). A channel plays only what is on now: pick anything else in the guide and it opens in On Demand, asking "Play it now?". Specials, one-offs and music are left as they are. Guide times do not change. (Broadcast schedule, in Guide, sets the times; this sets which episode airs.)',
     uk: 'Everything shows the whole library. British hides shows the scraper has marked as never shown on UK TV (mostly US drama), and keeps UK-made shows and the US ones that did air here, such as cartoons. Shows it is unsure about stay.',
@@ -10705,7 +10705,7 @@
     var slot = amActive() && pick && pick.sched && E.at(pick.sched, Date.now());
     var rq = slot && amReq(pick.sched.order[slot.index]);
     if (!rq) { land(); return; }
-    var sm = $('spmsg'); if (sm) sm.textContent = 'Scraping your debrid\u2026';
+    var sm = $('spmsg'); if (sm) sm.textContent = 'Tuning\u2026';
     amScrape(rq.g, rq.ep, 6000).then(function (list) { amPre = { k: adKeyOf(rq.g, rq.ep), list: list }; land(); }, function () { land(); });
   }
 

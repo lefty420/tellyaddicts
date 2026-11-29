@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.1 — 2026-11-29
+- **See more in Back to the Future.** Each row ends with a See more card; it opens the whole catalog as a wall of posters, eight across, under the highlighted title's backdrop with its name and details at the top. More titles are asked of the addon as you move down (a catalog hands them out a page at a time: 20 or 50), so the wall runs as far as the catalog goes. OK opens a title, and Back from it returns to the same place on the wall; Back from the wall returns to the row. JavaScript only.
+
 ## Alpha 0.56 — 2026-11-29
 - **Back to the Future**, a new tab after Favourites, for Stremio catalog addons. Add one in **Options > Back to the Future > Catalog addons**, from your phone with the QR code (same as the stream addons) or by typing its link. Each of its film and series catalogs becomes a row in the tab, with the addon's own posters, backgrounds and logos, and any year: "Only before 2000" does not apply there. Opening a title shows its details and, for a series, every season and episode (from the addon, else Cinemeta); playing one asks your stream addons for it by its IMDb number, so it plays through debrid, like any addon source. With no catalog addon added, the tab says where to add one. Catalog addons can be turned off, moved up or down, or removed in the same list.
 

@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56",
-  "version": "0.56",
-  "code": 5600,
+  "name": "Alpha 0.56.1",
+  "version": "0.56.1",
+  "code": 5601,
   "date": "2026-11-29",
   "notes": [
-    "**Back to the Future**, a new tab after Favourites, for Stremio catalog addons. Add one in **Options > Back to the Future > Catalog addons**, from your phone with the QR code (same as the stream addons) or by typing its link. Each of its film and series catalogs becomes a row in the tab, with the addon's own posters, backgrounds and logos, and any year: \"Only before 2000\" does not apply there. Opening a title shows its details and, for a series, every season and episode (from the addon, else Cinemeta); playing one asks your stream addons for it by its IMDb number, so it plays through debrid, like any addon source. With no catalog addon added, the tab says where to add one. Catalog addons can be turned off, moved up or down, or removed in the same list."
+    "**See more in Back to the Future.** Each row ends with a See more card; it opens the whole catalog as a wall of posters, eight across, under the highlighted title's backdrop with its name and details at the top. More titles are asked of the addon as you move down (a catalog hands them out a page at a time: 20 or 50), so the wall runs as far as the catalog goes. OK opens a title, and Back from it returns to the same place on the wall; Back from the wall returns to the row. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56",
+      "date": "2026-11-29",
+      "notes": [
+        "**Back to the Future**, a new tab after Favourites, for Stremio catalog addons. Add one in **Options > Back to the Future > Catalog addons**, from your phone with the QR code (same as the stream addons) or by typing its link. Each of its film and series catalogs becomes a row in the tab, with the addon's own posters, backgrounds and logos, and any year: \"Only before 2000\" does not apply there. Opening a title shows its details and, for a series, every season and episode (from the addon, else Cinemeta); playing one asks your stream addons for it by its IMDb number, so it plays through debrid, like any addon source. With no catalog addon added, the tab says where to add one. Catalog addons can be turned off, moved up or down, or removed in the same list."
+      ]
+    },
     {
       "name": "Alpha 0.55.10",
       "date": "2026-11-28",
@@ -63,13 +70,6 @@ window.RELEASE = {
       "notes": [
         "**Game shows: only the British version.** The Telly Addicts addon now skips American, Australian, Canadian and New Zealand versions of the game shows, the same way the scraper does: a copy naming a foreign presenter, network or channel (Bill Cullen's Blockbusters, David Ruprecht's Supermarket Sweep, BUZZR, GSN, NBC…) is left out, and for the shows whose foreign version is common and usually unlabelled (Supermarket Sweep, Blockbusters, Wheel of Fortune, Jeopardy, Whose Line Is It Anyway and others) a copy must show something British: a UK presenter or channel, \"UK\", \"Series 3\", a British date, a pound sign, or a year only the British version was on. On YouTube a video that doesn't name the show is left out too (woodcarving under \"Whittle\", Casualty 24-7 under \"Every Second Counts\"). The rules come from the scraper's new `uk_versions.py` through addon-rules.json; `tools/test_tellyaddon.js` checks the app agrees with the scraper (it did on all 11,227 game show copies). JavaScript only.",
         "In the scraper's library, 3,021 archive.org copies and 916 YouTube videos of game shows that weren't the British version (or weren't the show) were removed; they reach the TV with the next Send to TV app."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.3",
-      "date": "2026-11-28",
-      "notes": [
-        "**Daytime TV is off the Kids tab.** The Off School channel (Neighbours, Kilroy, This Morning, Changing Rooms, 999 Lifesavers and the like: telly for a day off school) was counted as children's TV, so its shows turned up on Kids and in \"Kids' TV and cartoons\". It now sits in the Entertainment row. JavaScript only."
       ]
     }
   ]

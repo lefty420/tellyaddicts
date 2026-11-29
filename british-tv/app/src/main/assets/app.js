@@ -5414,7 +5414,10 @@
     var b = row.btf;
     adTmo(adHttp(b.base + '/catalog/' + b.type + '/' + encodeURIComponent(b.cid) + '.json'), 15000).then(function (t) {
       var metas = (JSON.parse(t) || {}).metas || [];
-      odData[row.id] = { shows: metas.filter(function (m) { return m && m.id && m.name; }).slice(0, 200).map(function (m) { return btfTitle(m, b); }) };
+      var l = metas.filter(function (m) { return m && m.id && m.name; }).map(function (m) { return btfTitle(m, b); });
+      row.page = l.slice();                              // what the wall starts from
+      if (l.length) l.push({ name: 'See more', more: row, stub: false, eps: [], sea: [], flat: [], btfDesc: 'Everything in ' + row.name.split(' \u00b7 ')[0] + ' from ' + b.addon + ', as a wall of posters.' });
+      odData[row.id] = { shows: l };
       dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ': ' + odData[row.id].shows.length + ' titles');
     }, function (e) { odData[row.id] = { shows: [] }; dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ' did not answer (' + (e && e.message) + ')'); }).then(function () {
       row._busy = false; odRowsMemo = null; odHeroPick();
@@ -5427,6 +5430,57 @@
     return { name: film && y ? m.name + ' (' + y + ')' : m.name, film: film, btf: { base: b.base, type: m.type || b.type, id: m.id, addon: b.addon }, imdb: imdb,
              stub: true, eps: [], sea: [], flat: [], yr: y, cert: '', nEps: 0, nSea: 0, _btfk: { poster: https(m.poster || ''), back: https(m.background || '') },
              btfLogo: https(m.logo || ''), btfDesc: m.description || '', btfGen: (m.genres || []).join(', '), btfRun: m.runtime || '' };
+  }
+  // ---- the wall: a Back to the Future catalog in full, as rows of posters; more are asked for (skip=) as the highlight nears the end
+  var BTF_COLS = 8, BTF_ROWS = 2, btfW = null;          // btfW: { row, list, i, more, busy }
+  function btfWallOpen(row) {
+    btfW = { row: row, list: (row.page || []).slice(), i: 0, more: true, busy: false };
+    odSetView('wall'); odRender(); btfWallMore();
+  }
+  function btfWallMore() {
+    var w = btfW;
+    if (!w || !w.more || w.busy) return;
+    w.busy = true;
+    var b = w.row.btf, have = {};
+    w.list.forEach(function (g) { have[g.btf.id] = 1; });
+    adTmo(adHttp(b.base + '/catalog/' + b.type + '/' + encodeURIComponent(b.cid) + '/skip=' + w.list.length + '.json'), 15000).then(function (t) {
+      var add = ((JSON.parse(t) || {}).metas || []).filter(function (m) { return m && m.id && m.name && !have[m.id]; });
+      if (!add.length) w.more = false;                    // the catalog has no more (or repeats itself)
+      add.forEach(function (m) { have[m.id] = 1; w.list.push(btfTitle(m, b)); });
+    }, function () { w.more = false; }).then(function () {
+      w.busy = false;
+      if (btfW === w && odOpen && odView === 'wall') { odRender(); if (w.more && w.i >= w.list.length - BTF_COLS * 2) btfWallMore(); }
+    });
+  }
+  function btfWallRender() {
+    var w = btfW; if (!w) return;
+    var g = w.list[w.i];
+    odSetBg(g || null);
+    $('owh').textContent = w.row.name;
+    $('ows').textContent = w.row.btf.addon + '  \u00b7  ' + (w.list.length ? (w.i + 1) + ' of ' + w.list.length + (w.more ? '+' : '') : 'Loading\u2026');
+    $('owt').textContent = g ? g.name : '';
+    $('owm').textContent = g ? odInfoLine(g) : '';
+    var gg = $('owg'); gg.textContent = '';
+    var r0 = Math.max(0, Math.min(Math.floor(w.i / BTF_COLS), Math.ceil(w.list.length / BTF_COLS) - BTF_ROWS));
+    for (var j = r0 * BTF_COLS; j < Math.min(w.list.length, (r0 + BTF_ROWS) * BTF_COLS); j++) gg.appendChild(odCard(w.list[j], j === w.i));
+    if (w.busy && w.list.length <= (r0 + BTF_ROWS) * BTF_COLS) for (var q = 0; q < BTF_COLS && gg.children.length < BTF_COLS * BTF_ROWS; q++) gg.appendChild(odEl('div', 'odc odsk'));
+  }
+  function btfWallKey(k) {
+    var w = btfW, n = w ? w.list.length : 0, back = k === 'GoBack' || k === 'Escape' || k === 'Backspace', ok = k === 'Enter' || k === ' ';
+    if (!w || back) { btfW = null; odSetView('home'); odZn = 'rows'; odRender(); return true; }
+    if (k === 'ArrowRight' && w.i < n - 1) w.i++;
+    else if (k === 'ArrowLeft' && w.i % BTF_COLS) w.i--;
+    else if (k === 'ArrowDown' && w.i + BTF_COLS < n) w.i += BTF_COLS;
+    else if (k === 'ArrowDown' && Math.floor(w.i / BTF_COLS) < Math.floor((n - 1) / BTF_COLS)) w.i = n - 1;
+    else if (k === 'ArrowUp' && w.i >= BTF_COLS) w.i -= BTF_COLS;
+    else if (ok && w.list[w.i]) {
+      var g = w.list[w.i];
+      odJumpTo(g);
+      odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function () { toast('Could not open that title', 2500); });
+      return true;
+    }
+    if (w.more && w.i >= n - BTF_COLS * 2) btfWallMore();
+    odRender(); return true;
   }
   /** A title's page: its details and (series) episodes from its addon when it gives them, else from Cinemeta. */
   function btfHydrate(g) {
@@ -8532,7 +8586,7 @@
     var pool = [], have = {}, kind = odKind();          // Home: TV shows; a tab: its own kind of title
     odHero.forEach(function (g) { have[g.name] = 1; });
     if (kind === 'btf') {                               // Back to the Future: what its catalogs list, with a background
-      btfRows().forEach(function (r) { (odShowsOf(r) || []).forEach(function (g) { if (!have[g.name] && g._btfk.back) { have[g.name] = 1; pool.push(g); } }); });
+      btfRows().forEach(function (r) { (odShowsOf(r) || []).forEach(function (g) { if (!g.more && !have[g.name] && g._btfk.back) { have[g.name] = 1; pool.push(g); } }); });
       while (odHero.length < 5 && pool.length) odHero.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
       return;
     }
@@ -8568,7 +8622,7 @@
     setTimeout(function () { odRowsMemo = null; }, 0);
     odCh = {}; odChannels().forEach(function (c) { odCh[c.id] = c; });
     var kind = odKind();
-    if (kind === 'btf') return (odRowsMemo = btfRows());      // Back to the Future: the catalog addons' rows, nothing else
+    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
     var out = [];
     if (odJumpRow) out.push(odJumpRow);
     if (odData._sr && odData._sr.shows.length) out.push(srPseudo);
@@ -8656,6 +8710,7 @@
   function odKnown(g) {
     if (!g) return null;
     if (g.btf) return g._btfk;                         // a catalog addon's title: its own poster and background
+    if (g.more) return null;
     if (g.shorts) return g.th ? { poster: g.th, back: '' } : null;         // a short's card: a frame from one of the shorts, never a series' art (else the generated title card)
     if (g.onnow && g.prog && g.prog.filmKey) return knownArt(g.prog);      // a film on a film channel: the film's own picture, not the channel's name
     if (g._k && g._kg === odKGen) return g._k;
@@ -8759,7 +8814,7 @@
     $('od').classList.toggle('railfocus', odZn === 'rail' && (odView === 'home' || odView === 'fav' || odView === 'grid'));
     odRenderBar();
     $('odbar').style.display = odView === 'home' || (!window.PHONE && (odView === 'grid' || odView === 'fav')) ? '' : 'none'; $('odside').style.display = odView === 'home' || odView === 'fav' || odView === 'grid' ? '' : 'none';
-    if (odView === 'show') odRenderShow(); else if (odView === 'grid') odRenderGrid(); else if (odView === 'fav') odRenderFav(); else odRenderHome();
+    if (odView === 'show') odRenderShow(); else if (odView === 'grid') odRenderGrid(); else if (odView === 'fav') odRenderFav(); else if (odView === 'wall') btfWallRender(); else odRenderHome();
     posterLook(odView === 'show' || (odView === 'home' && odZn === 'rows') ? odSel().g : odView === 'grid' && odGz === 'grid' ? (odGShows() || [])[odGp] : null);
     var nm = odView === 'home' && odNone;
     $('odnomatch').className = nm ? '' : 'hidden'; $('odrows').style.visibility = $('odhero').style.visibility = nm ? 'hidden' : '';
@@ -8785,6 +8840,12 @@
   /** One poster element per show, kept and reused: moving along a row re-attaches the ones already built (and decoded)
    *  instead of making new ones, which is what made browsing stutter on the TV. */
   function odCard(g, sel) {
+    if (g.more) {                                      // the last card of a Back to the Future row: opens the whole catalog as a wall
+      var mc = g._el || (g._el = odEl('div', 'odc odmore'));
+      if (!mc.firstChild) { mc.appendChild(odEl('div', 'odmi', '\u203a')); mc.appendChild(odEl('b', '', 'See more')); mc.appendChild(odEl('small', '', g.more.name)); }
+      mc.className = 'odc odmore' + (sel ? ' sel' : '');
+      return mc;
+    }
     var key = (rowIsCw ? '_elc' : '_el') + odCardRid, dec = odDecOn && !window.PHONE, d = g[key], gen = odKGen + ':' + cwGen + (dec ? 'd' : '');
     if (!d) { d = g[key] = odEl('div', 'odc'); d._g = ''; }
     if (d._g !== gen) {
@@ -8823,7 +8884,12 @@
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   /** What sits after a row's name: where you are in it on the highlighted row, how many it holds on the others. */
-  function odCount(x) { var f = odKind() === 'film' || !!(x.c && x.c.btf && x.c.btf.type === 'movie'); return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (f ? (x.n === 1 ? ' film' : ' films') : (x.n === 1 ? ' show' : ' shows')); }
+  function odCount(x) {
+    if (x.c && x.c.btf && x.n && x.sh && x.sh[x.n - 1] && x.sh[x.n - 1].more) {       // a Back to the Future row: the See more card is not a title
+      var bf = x.c.btf.type === 'movie', nn = x.n - 1;
+      return x.ri === odRi ? (x.pos < nn ? (x.pos + 1) + ' of ' + nn : 'See all of them') : nn + '+ ' + (bf ? 'films' : 'series');
+    }
+    var f = odKind() === 'film' || !!(x.c && x.c.btf && x.c.btf.type === 'movie'); return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (f ? (x.n === 1 ? ' film' : ' films') : (x.n === 1 ? ' show' : ' shows')); }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
   var odGuideEl = null;
   function odRenderBar() {
@@ -8945,7 +9011,7 @@
     if (top && g && !g.onnow) { hb.appendChild(odEl('div', 'odb' + (odZn === 'hero' ? ' sel' : ''), odPip ? '\u25b6  Back to the video (full screen)' : '\u25b6  Play')); hb.appendChild(odEl('div', 'odb', '\u24d8  More info   (hold OK)')); }
     if (top && g && !g.onnow) { var cert = odCertOf(g), mm = $('odm'); mm.textContent = ''; if (g.art && g.art.n && !g.film) mm.appendChild(odEl('span', 'odbug', g.art.n)); if (cert) mm.appendChild(odEl('span', 'odcert', cert)); mm.appendChild(document.createTextNode(odHeroMeta(g))); }
     else $('odm').textContent = g ? (g.onnow ? 'Live now on ' + g.chan.name : (odInfoLine(g) || (g.chan ? g.chan.name : (s.c && s.c.name) || ''))) : '';
-    $('odp').textContent = g ? (odDesc(g) || (g.film || g.onnow || g.btf ? '' : (g.stub ? g.nEps : g.eps.length) + ((g.stub ? g.nEps : g.eps.length) === 1 ? ' video' : ' videos'))) : '';
+    $('odp').textContent = g ? (g.more ? g.btfDesc : odDesc(g) || (g.film || g.onnow || g.btf ? '' : (g.stub ? g.nEps : g.eps.length) + ((g.stub ? g.nEps : g.eps.length) === 1 ? ' video' : ' videos'))) : '';
     if (odKind() === 'btf' && !rows.length) {        // Back to the Future with no catalog addon yet: where to add one
       $('odh1').textContent = 'Back to the Future'; $('odm').textContent = 'Films and series from Stremio catalog addons';
       $('odp').textContent = btfAddons.length ? 'Your catalog addons are turned off (Options > Back to the Future).' : 'Add a Stremio catalog addon in Options > Back to the Future: scan the QR code with your phone, or type its link. Its catalogs show here as rows, and play through your addons.';
@@ -9239,6 +9305,7 @@
     $('odshow').className = v === 'show' ? '' : 'hidden';
     $('odgrid').className = v === 'grid' ? '' : 'hidden';
     $('odfav').className = v === 'fav' ? '' : 'hidden';
+    $('odwall').className = v === 'wall' ? '' : 'hidden';
   }
   /** Going onto a show's page remembers where it came from (hero, Browse); Back there puts it all back. */
   function odShowView(on) {
@@ -9249,7 +9316,7 @@
     else odSetView('home');
   }
   function odJumpTo(g) {
-    odRet = { rc: odRc, ri: odRi, zn: odZn, view: odView === 'grid' || odView === 'fav' ? odView : 'home' };
+    odRet = { rc: odRc, ri: odRi, zn: odZn, view: odView === 'grid' || odView === 'fav' || odView === 'wall' ? odView : 'home' };
     odJumpHere(g);
   }
   function odOpenHero() {
@@ -9260,6 +9327,7 @@
   function odOpenShow() {
     var s0 = odSel(), g = s0.g;
     if (!g) return;
+    if (g.more) { btfWallOpen(g.more); return; }
     if (g.stub) {                                  // only the index row so far: this show's episodes are put together now, for it alone
       odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function (e) { dlog('ONDEMAND: could not open ' + g.name + ': ' + e.message); toast('Could not open that show', 2500); });
       return;
@@ -9531,6 +9599,7 @@
     if (odView === 'show') return odKeyShow(k);
     if (odView === 'grid') return odKeyGrid(k);
     if (odView === 'fav') return odKeyFav(k);
+    if (odView === 'wall') return btfWallKey(k);
     var back = k === 'GoBack' || k === 'Escape' || k === 'Backspace', ok = k === 'Enter' || k === ' ';
     if (odNone) {
       if (k === 'ArrowUp' || k === 'ArrowDown') odNoneI = 1 - odNoneI;

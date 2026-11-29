@@ -10,8 +10,11 @@ android {
         applicationId = "app.britishtv"
         minSdk = 22
         targetSdk = 34
-        versionCode = 5611
-        versionName = "0.56.11"
+        versionCode = 5612
+        versionName = "0.56.12"
+        // ARM only: the TVs are ARM (SHIELD arm64, Google TV Streamer 32-bit armeabi-v7a). The x86 copies of the FFmpeg
+        // decoder were only for the Android emulator, which is not used.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Two builds from the one codebase: "tv" (the TV app, exactly as before) and "mobile" (for phones). They have different

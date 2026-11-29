@@ -744,7 +744,9 @@
   // Shows hidden on this TV from the hold-OK menus (Options > TV Guide > Hidden shows brings them back).
   var hid = store.get('hid1') || {}, hidCount = Object.keys(hid).length;
   function hidKey(p) { return LIBROUTE.norm(p.filmKey ? (p.title || '') : (p.show || p.group || '')); }
-  function hidSave() { store.set('hid1', hid); hidCount = Object.keys(hid).length; }
+  // when each was hidden and whether it is a film (hidt1), for Debug > Hidden shows report: the list to take out of the library later
+  var hidT = store.get('hidt1') || {};
+  function hidSave() { store.set('hid1', hid); hidCount = Object.keys(hid).length; Object.keys(hidT).forEach(function (k) { if (!hid[k]) delete hidT[k]; }); store.set('hidt1', hidT); }
   function dropHidden(list) { return hidCount ? list.filter(function (p) { var k = hidKey(p); return !(k && hid[k]); }) : list; }
   var BAD_SALT = E.hash(Object.keys(BAD_ITEMS).join(','));       // stored lineups and plans are rebuilt whenever this block list changes
   // The American Price Is Right (Barker/Carey, Buzzr, TPIR ids); only Bruce's Price Is Right is the UK one.
@@ -4786,7 +4788,7 @@
   function hideShow(name, film) {
     var k = LIBROUTE.norm(name || '');
     if (!k) { toast('Nothing to hide', 2000); return; }
-    hid[k] = name; hidSave();
+    hid[k] = name; hidT[k] = { t: Date.now(), film: film ? 1 : 0 }; hidSave();
     Object.keys(odData).forEach(function (id) { var r = odData[id]; if (r && r.shows) r.shows = r.shows.filter(function (x) { return LIBROUTE.norm(x.name) !== k; }); });
     odRowsMemo = null;
     dlog('HIDDEN on this TV: ' + name);
@@ -6690,6 +6692,34 @@
       note: 'have/missing are season -> episode ranges. missing_seasons are seasons with nothing on the TV; missing_episodes are gaps inside a season we do have. Ranges are comma-separated and inclusive, like "1-6,9". Counts only episodes aired 1999 or earlier.',
       shows: shows }, null, 1);
   }
+  /** The hidden shows as the scraper will read them: name, film or show, and when (0: hidden before this was tracked). */
+  function hidListText() {
+    var l = Object.keys(hid).map(function (k) { var t = hidT[k] || {}; return { name: hid[k], key: k, film: !!t.film, hidden: t.t ? new Date(t.t).toISOString() : '' }; });
+    l.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    return JSON.stringify({ format: 'telly-addicts-hidden', v: 1, t: new Date().toISOString(), count: l.length, shows: l }, null, 1);
+  }
+  function buildHidList() {
+    var body = $('rbody');
+    body.textContent = '';
+    $('rkick').textContent = 'Hidden shows';
+    $('rver').textContent = 'To take out of the library later';
+    $('rdate').textContent = hidCount + ' hidden on this TV';
+    var h1 = document.createElement('h3'); h1.textContent = 'Send this to the scraper';
+    body.appendChild(h1);
+    var where = '';
+    try { where = hidCount && window.NativeHttp && NativeHttp.shareLog ? NativeHttp.shareLog(hidListText()) : ''; } catch (e) { where = ''; }
+    body.appendChild(relList(!hidCount ? ['Nothing is hidden. Hide a show from its hold-OK menu (More > Hide this show) and it is listed here.'] : where
+      ? ['On a phone or computer on the same Wi-Fi, open this exactly as shown, starting with http://', where, 'Copy everything on that page and send it to the scraper. (It replaces the debug log at that address until the log is opened again.) Nothing is removed from the library yet.']
+      : ['This can be opened from a phone or computer when the TV is on the home network.']));
+    if (!hidCount) return;
+    var h2 = document.createElement('h3'); h2.textContent = 'Hidden';
+    body.appendChild(h2);
+    var keys = Object.keys(hid).sort(function (a, b) { return String(hid[a]).toLowerCase() < String(hid[b]).toLowerCase() ? -1 : 1; });
+    body.appendChild(relList(keys.map(function (k) {
+      var t = hidT[k];
+      return hid[k] + (t && t.film ? '  (film)' : '') + '  \u00b7  ' + (t && t.t ? 'hidden ' + new Date(t.t).toLocaleDateString() : 'hidden before this list was kept');
+    })));
+  }
   function buildGaps() {
     var body = $('rbody'), top = body.scrollTop;
     body.textContent = '';
@@ -6820,8 +6850,8 @@
   var relRow = 'rel';
   function openRel(which) {
     closeOpts();
-    relRow = which === 'about' || which === 'log' || which === 'gaps' || which === 'epg' ? which : 'rel';
-    if (relRow === 'about') buildAbout(); else if (relRow === 'log') buildLog(); else if (relRow === 'gaps') { buildGaps(); gapStart(false); } else if (relRow === 'epg') { buildEpgDebug.where = ''; buildEpgDebug(); } else buildRel();
+    relRow = which === 'about' || which === 'log' || which === 'gaps' || which === 'epg' || which === 'hidlist' ? which : 'rel';
+    if (relRow === 'hidlist') buildHidList(); else if (relRow === 'about') buildAbout(); else if (relRow === 'log') buildLog(); else if (relRow === 'gaps') { buildGaps(); gapStart(false); } else if (relRow === 'epg') { buildEpgDebug.where = ''; buildEpgDebug(); } else buildRel();
     relOpen = true;
     $('rel').className = '';
     $('rbody').scrollTop = 0;
@@ -6870,7 +6900,7 @@
     { id: 'help', rows: ['rel', 'about'] },
     { id: 'exp', rows: ['exp', 'startup', 'ldscr', 'uisize', 'mc', 'rw', 'uk', 'addons', 'ammain', 'depg', 'join', 'adlang', 'adrec', 'adcut', 'dbgopen'] },
     { id: 'btf', rows: ['btfcat'] },
-    { id: 'debug', rows: ['live', 'log', 'epg', 'gaps'] }
+    { id: 'debug', rows: ['live', 'log', 'epg', 'gaps', 'hidlist'] }
   ];
   var OPTS = [];
   OCATS.forEach(function (c) { OPTS = OPTS.concat(c.rows); });
@@ -6916,6 +6946,7 @@
     if (id === 'rel') return relName();
     if (id === 'mkeep') return META_KEEP[metaIdx].label;
     if (id === 'mclear') return metaSizeText || '\u2026';
+    if (id === 'hidlist') return hidCount ? hidCount + ' hidden  \u00b7  OK to see the list' : 'None';
     if (id === 'gaps') return gapState.report ? gapState.report.summary.gaps + ' shows with gaps' : '';
     if (id === 'live') return liveAddr ? 'On' : 'Off';
     if (id === 'about' || id === 'log' || id === 'od' || id === 'epg' || id === 'sched') return '';
@@ -6996,7 +7027,7 @@
   }
 
   var NEEDS_EXP = { startup: 1, ldscr: 1, uisize: 1, addons: 1, ammain: 1, depg: 1, join: 1 };           // greyed out while Experimental is off
-  var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, addons: 1 };   // rows that do something on OK, so they show no left/right arrows
+  var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1 };   // rows that do something on OK, so they show no left/right arrows
   // one line under the list saying what the highlighted row is for
   var OPT_HELP = {
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
@@ -7042,7 +7073,8 @@
     epg: 'What each channel\u2019s guide is built from and what it will show for the next 24 hours, with any problems such as the same show three times in a row.',
     log: 'What failed to play and why, ready to send when something goes wrong.',
     live: 'On: the debug log, the screen and a remote can be opened from a browser on the same Wi-Fi at the address shown here (no code), so a problem can be looked at without sending anything. Once it is on it stays on: it starts again by itself each time the app launches, until you switch it off here.',
-    gaps: 'Shows with episodes or seasons missing, set against the episode guide.'
+    gaps: 'Shows with episodes or seasons missing, set against the episode guide.',
+    hidlist: 'Every show and film hidden on this TV and when, ready to send to the scraper so they can be taken out of the library. Nothing is removed from here.'
   };
   var optsShown = {};     // what each row last said, so a key press only touches the rows that changed
   function setIf(el, prop, val) { if (el[prop] !== val) el[prop] = val; }
@@ -7298,6 +7330,7 @@
     else if (id === 'log') openRel('log');
     else if (id === 'live') liveToggle();
     else if (id === 'gaps') openRel('gaps');
+    else if (id === 'hidlist') openRel('hidlist');
     else if (id === 'epg') openRel('epg');
     else if (id === 'about') openRel('about');
   }

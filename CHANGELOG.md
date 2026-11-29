@@ -9,6 +9,7 @@ hurry gets a third number, `Alpha 0.1.1`.
 
 ## Alpha 0.56.9 — 2026-11-29
 - **Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only.
+- **Hidden shows report (Options > Debug).** Lists every show and film hidden on this TV, with the date each was hidden (shows hidden before this version say so), and gives an address to open on a phone or computer on the same Wi-Fi with the list ready to send to the scraper, so they can be taken out of the library later. Nothing is removed yet.
 
 ## Alpha 0.56.8 — 2026-11-29
 - **Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back "TVmaze has nothing". On TMDB, a TV special that's filed as a film is found too. JavaScript only.

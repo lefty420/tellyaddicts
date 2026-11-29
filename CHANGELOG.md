@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.2 — 2026-11-29
+- **Every row stops at 150, with See more at the end.** A row with more titles than that (Films, the decades and genres, the channels' rows, on every tab) shows the first 150, then a See more card that opens the whole row as a wall of posters, as Back to the Future does. Rows used to stop at 150 with no way to the rest, or (on the Films tab) hold every film in one very long row. JavaScript only.
+
 ## Alpha 0.56.1 — 2026-11-29
 - **See more in Back to the Future.** Each row ends with a See more card; it opens the whole catalog as a wall of posters, eight across, under the highlighted title's backdrop with its name and details at the top. More titles are asked of the addon as you move down (a catalog hands them out a page at a time: 20 or 50), so the wall runs as far as the catalog goes. OK opens a title, and Back from it returns to the same place on the wall; Back from the wall returns to the row. JavaScript only.
 

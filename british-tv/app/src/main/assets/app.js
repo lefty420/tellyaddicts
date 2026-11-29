@@ -5433,13 +5433,13 @@
   }
   // ---- the wall: a Back to the Future catalog in full, as rows of posters; more are asked for (skip=) as the highlight nears the end
   var BTF_COLS = 8, BTF_ROWS = 2, btfW = null;          // btfW: { row, list, i, more, busy }
-  function btfWallOpen(row) {
-    btfW = { row: row, list: (row.page || []).slice(), i: 0, more: true, busy: false };
+  function btfWallOpen(row, full) {
+    btfW = { row: row, list: (full || row.page || []).slice(), i: 0, more: !!row.btf, busy: false };
     odSetView('wall'); odRender(); btfWallMore();
   }
   function btfWallMore() {
     var w = btfW;
-    if (!w || !w.more || w.busy) return;
+    if (!w || !w.more || w.busy || !w.row.btf) return;
     w.busy = true;
     var b = w.row.btf, have = {};
     w.list.forEach(function (g) { have[g.btf.id] = 1; });
@@ -5457,7 +5457,7 @@
     var g = w.list[w.i];
     odSetBg(g || null);
     $('owh').textContent = w.row.name;
-    $('ows').textContent = w.row.btf.addon + '  \u00b7  ' + (w.list.length ? (w.i + 1) + ' of ' + w.list.length + (w.more ? '+' : '') : 'Loading\u2026');
+    $('ows').textContent = (w.row.btf ? w.row.btf.addon + '  \u00b7  ' : '') + (w.list.length ? (w.i + 1) + ' of ' + w.list.length + (w.more ? '+' : '') : 'Loading\u2026');
     $('owt').textContent = g ? g.name : '';
     $('owm').textContent = g ? odInfoLine(g) : '';
     var gg = $('owg'); gg.textContent = '';
@@ -8475,7 +8475,7 @@
     if (loaded < total) return (odData[row.id] = { shows: null, sig: sig });       // a row is drawn once, when every channel in it is in: blocks stand in until then, so nothing moves along it as channels land
     var tRow = performance.now();
     var seen = {}, out = [], i = 0, more = true;
-    while (more && out.length < (row.mix ? 600 : row.tab || row.all ? 5000 : 150)) {      // the Films tab's own rows: every film (a decade or genre row looks through them all before it picks)
+    while (more && out.length < (row.mix ? 600 : 5000)) {      // every title: a row shows the first 150 and a See more card opens the rest (odRowShows)      // the Films tab's own rows: every film (a decade or genre row looks through them all before it picks)
       more = false;
       lists.forEach(function (l) {
         if (i >= l.length) return;
@@ -8633,7 +8633,7 @@
       if (row.tab && row.tab !== kind) return;                          // a tab's own rows (the Films tab's decades and genres)
       if (!row.ch.some(function (id) { return odCh[id]; })) return;
       var r = odGenreSync(row);
-      if (r.shows && !(kind ? odRowShows(row) : r.shows).length && r.sig.split('/')[0] === r.sig.split('/')[1]) return;       // every channel loaded and nothing in it (for this tab)
+      if (r.shows && !odRowShows(row).length && r.sig.split('/')[0] === r.sig.split('/')[1]) return;       // every channel loaded and nothing in it (for this tab)
       out.push(row);
     });
     return (odRowsMemo = out);
@@ -8667,14 +8667,20 @@
     return !!odKids()[LIBROUTE.norm(g.name)] && (!g.film || /^(U|Uc|PG|G|)$/i.test(odCertOf(g)));
   }
   /** A row's titles as drawn on the current tab (the same list each time it is asked, so a redraw can tell nothing changed). */
+  var OD_ROW_MAX = 150;                                 // a row shows this many; the last card opens the whole row as a wall
   function odRowShows(c) {
     var sh = odShowsOf(c), kind = odKind();
     if (kind === 'btf') return sh;
-    if (!sh || !kind || !c || c.id === '_on' || c === srPseudo || c === odJumpRow) return sh;
+    if (!sh || !c || c.id === '_on' || c === srPseudo || c === odJumpRow || !c.ch) return sh;
     if (kind === 'kids') odKids();
     var m = c._tabMemo;
     if (m && m.src === sh && m.kind === kind && m.kg === odKidsGen) return m.out;
-    var out = sh.filter(function (g) { return odKindOk(g, kind); });
+    var all = kind ? sh.filter(function (g) { return odKindOk(g, kind); }) : sh, out = all;
+    if (all.length > OD_ROW_MAX) {
+      var films = all.every(function (g) { return g.film; });
+      out = all.slice(0, OD_ROW_MAX).concat([{ name: 'See more', more: c, full: all, stub: false, eps: [], sea: [], flat: [],
+        btfDesc: 'All ' + all.length + ' ' + (films ? 'films' : 'titles') + ' in ' + c.name + ', as a wall of posters.' }]);
+    }
     c._tabMemo = { src: sh, kind: kind, kg: odKidsGen, out: out };
     return out;
   }
@@ -8885,9 +8891,11 @@
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   /** What sits after a row's name: where you are in it on the highlighted row, how many it holds on the others. */
   function odCount(x) {
-    if (x.c && x.c.btf && x.n && x.sh && x.sh[x.n - 1] && x.sh[x.n - 1].more) {       // a Back to the Future row: the See more card is not a title
-      var bf = x.c.btf.type === 'movie', nn = x.n - 1;
-      return x.ri === odRi ? (x.pos < nn ? (x.pos + 1) + ' of ' + nn : 'See all of them') : nn + '+ ' + (bf ? 'films' : 'series');
+    var mc = x.n && x.sh && x.sh[x.n - 1] && x.sh[x.n - 1].more ? x.sh[x.n - 1] : null;
+    if (mc) {                                         // a row that ends in a See more card: the card is not a title
+      var nn = x.n - 1, total = mc.full ? mc.full.length : 0;
+      var bf = x.c.btf ? x.c.btf.type === 'movie' : (mc.full || []).every(function (g) { return g.film; });
+      return x.ri === odRi ? (x.pos < nn ? (x.pos + 1) + ' of ' + (total || nn + '+') : 'See all of them') : (total || nn + '+') + ' ' + (bf ? 'films' : x.c.btf ? 'series' : 'shows');
     }
     var f = odKind() === 'film' || !!(x.c && x.c.btf && x.c.btf.type === 'movie'); return x.ri === odRi ? (x.pos + 1) + ' of ' + x.n : x.n + (f ? (x.n === 1 ? ' film' : ' films') : (x.n === 1 ? ' show' : ' shows')); }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
@@ -9327,7 +9335,7 @@
   function odOpenShow() {
     var s0 = odSel(), g = s0.g;
     if (!g) return;
-    if (g.more) { btfWallOpen(g.more); return; }
+    if (g.more) { btfWallOpen(g.more, g.full); return; }
     if (g.stub) {                                  // only the index row so far: this show's episodes are put together now, for it alone
       odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function (e) { dlog('ONDEMAND: could not open ' + g.name + ': ' + e.message); toast('Could not open that show', 2500); });
       return;

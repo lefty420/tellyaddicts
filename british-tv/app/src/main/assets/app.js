@@ -5431,6 +5431,35 @@
              stub: true, eps: [], sea: [], flat: [], yr: y, cert: '', nEps: 0, nSea: 0, _btfk: { poster: https(m.poster || ''), back: https(m.background || '') },
              btfLogo: https(m.logo || ''), btfDesc: m.description || '', btfGen: (m.genres || []).join(', '), btfRun: m.runtime || '' };
   }
+  // ---- Back to the Future's own Continue watching, kept apart from the main one: each title is saved as its catalog card plus where it
+  // was left (every 10 s while it plays), and playing it again from the tab starts there. A film watched to its last 2 minutes leaves the row.
+  var btfCwList = store.get('btfcw1') || [], btfCwLast = 0, btfCwSig = '';
+  var btfCwPseudo = { id: '_btfcw', name: 'Continue watching', k: 'btf', ch: [] };
+  function btfCwKey(g) { return g.btf.base + '|' + g.btf.id; }
+  function btfCwSnap(g) { return { name: g.name, film: g.film, btf: g.btf, imdb: g.imdb, yr: g.yr, _btfk: g._btfk, btfLogo: g.btfLogo, btfDesc: g.btfDesc, btfGen: g.btfGen, btfRun: g.btfRun }; }
+  function btfCwPut(b, pos, dur) {
+    var k = btfCwKey(b.g), l = btfCwList.filter(function (e) { return e.k !== k; });
+    if (!(b.g.film && dur > 600 && pos > dur - 120)) l.unshift({ k: k, g: b.g, s: b.s, e: b.e, pos: Math.round(pos), dur: Math.round(dur || 0), t: Date.now() });
+    btfCwList = l.slice(0, 20); store.set('btfcw1', btfCwList); odRowsMemo = null;      // the tab's rows are worked out again, so the row appears
+  }
+  function btfCwDrop(g) { var k = btfCwKey(g); btfCwList = btfCwList.filter(function (e) { return e.k !== k; }); store.set('btfcw1', btfCwList); btfCwSig = ''; }
+  /** The row (first in the tab), or null when nothing is part-watched. Its cards reuse the main row's progress bar (_cw). */
+  function btfCwRow() {
+    if (!btfCwList.length) return null;
+    var sig = btfCwList.map(function (e) { return e.k + e.s + e.e + e.pos; }).join(',');
+    if (sig !== btfCwSig || !odData._btfcw) {
+      btfCwSig = sig;
+      odData._btfcw = { shows: btfCwList.map(function (e) {
+        return Object.assign({ stub: true, eps: [], sea: [], flat: [], cert: '', nEps: 0, nSea: 0 }, e.g, { _cw: { pos: e.pos, dur: e.dur }, _btfcw: e });
+      }) };
+    }
+    return btfCwPseudo;
+  }
+  /** Where to start a Back to the Future title: where it was left (the same episode, for a series), unless that was the first half-minute or the last minute. */
+  function btfResumeAt(g, ep) {
+    var k = btfCwKey(g), e = btfCwList.filter(function (x) { return x.k === k; })[0];
+    return e && (g.film || (e.s === (ep.s || 0) && e.e === (ep.e || 0))) && e.pos > 30 && (!e.dur || e.pos < e.dur - 60) ? e.pos : 0;
+  }
   // ---- going into Back to the Future: a jump through time, under 3 s. A stainless gull-wing car (pixel art drawn here, like the guide's
   // plough) races across a night road, the speedometer climbs to 88, a flash, and it is gone, leaving two lines of fire burning where its
   // tyres were. It never holds the keys: the tab loads behind it.
@@ -5470,6 +5499,7 @@
     [75,23,2,1,'#0b0d11'], [77,23,4,1,'#a9b2bc'], [81,23,2,1,'#0b0d11'], [17,24,8,1,'#0b0d11'], [76,24,6,1,'#0b0d11'], [8,25,10,1,'rgba(120,200,255,.5)'], [18,25,6,1,'#0b0d11'], [24,25,53,1,'rgba(120,200,255,.5)'],
     [77,25,4,1,'#0b0d11'], [81,25,11,1,'rgba(120,200,255,.5)']
   ];
+  var BTF_SNOW_CAR = { rects: BTF_CAR, w: 96, h: 26, front: 95 };
   function btfWarp() {
     if (btfWarpOn || !$('od')) return;
     btfWarpOn = true;
@@ -5478,6 +5508,9 @@
     var W = cv.width = 480, H = cv.height = 270, x = cv.getContext('2d'), PX = 1.6, CW = 96 * PX, road = Math.round(H * 0.72);
     var car = document.createElement('canvas'); car.width = 96; car.height = 26;
     var cx = car.getContext('2d'); BTF_CAR.forEach(function (r) { cx.fillStyle = r[4]; cx.fillRect(r[0], r[1], r[2], r[3]); });
+    // the same car in pure light, faded in over it as it charges, so the glow keeps the car's shape (no box)
+    var glow = document.createElement('canvas'); glow.width = 96; glow.height = 26;
+    var gx = glow.getContext('2d'); gx.drawImage(car, 0, 0); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = '#d8f0ff'; gx.fillRect(0, 0, 96, 26);
     x.imageSmoothingEnabled = false;
     var T = 2800, GO = 1700, t0 = performance.now(), lastX = -CW, gone = -1, fire = [];
     var stars = []; for (var i = 0; i < 60; i++) stars.push([Math.random() * W, Math.random() * road * 0.9, Math.random()]);
@@ -5499,8 +5532,15 @@
       if (t < GO) {
         for (var sl = 0; sl < 4; sl++) { x.fillStyle = 'rgba(160,210,255,' + (p * 0.35) + ')'; x.fillRect(carX - 40 - sl * 22 * p, road - 30 + sl * 7, 30 * p + 6, 1); }
         x.drawImage(car, 0, 0, 96, 26, Math.round(carX), road - 26 * PX + 3, CW, 26 * PX);
-        if (p > 0.8) { x.fillStyle = 'rgba(150,210,255,' + (p - 0.8) * 3 + ')'; x.fillRect(carX, road - 26 * PX + 3, CW, 26 * PX); }
+        if (p > 0.8) { x.globalAlpha = Math.min(1, (p - 0.8) * 5); x.drawImage(glow, 0, 0, 96, 26, Math.round(carX), road - 26 * PX + 3, CW, 26 * PX); x.globalAlpha = 1; }
       } else if (gone < 0) gone = t;
+      if (t >= GO && t < GO + 400) {   // the flash where the car was: a burst of light and a streak along the road
+        var ft = (t - GO) / 400, fcx = carX + CW / 2, fcy = road - 13 * PX, rad = 30 + ft * 170;
+        var g = x.createRadialGradient(fcx, fcy, 0, fcx, fcy, rad);
+        g.addColorStop(0, 'rgba(255,255,255,' + (1 - ft) + ')'); g.addColorStop(0.35, 'rgba(160,215,255,' + (0.8 * (1 - ft)) + ')'); g.addColorStop(1, 'rgba(60,140,255,0)');
+        x.fillStyle = g; x.fillRect(fcx - rad, fcy - rad, rad * 2, rad * 2);
+        x.fillStyle = 'rgba(220,240,255,' + (1 - ft) + ')'; x.fillRect(0, fcy - 1.5 * (1 - ft) - 0.5, W, 3 * (1 - ft) + 1);
+      }
       mph.textContent = (t < GO ? speed : 88) + ' MPH';
       mph.style.opacity = t < 2300 ? 1 : Math.max(0, 1 - (t - 2300) / 300);
       fl.style.opacity = t < GO ? 0 : t < GO + 120 ? (t - GO) / 120 : Math.max(0, 1 - (t - GO - 120) / 500);
@@ -5844,6 +5884,7 @@
     });
   }
   function adPlay(ch, g, ep, x, offset) {
+    if (!offset && g.btf) offset = btfResumeAt(g, ep);
     var s = x.s, url = s.ytId ? 'yt:' + s.ytId : s.url;
     var fk = g.fk || (g.film && g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey) || '';   // the library's own film record: Info and artwork come from it, not from a TV show search
     var prog = { id: 'addon/' + x.addon + '/' + (g.name || ''), item: 'addon', url: url, title: g.name + (g.film ? '' : ' S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1)), sub: x.addon, dur: 0, lenKnown: 0, show: g.name, group: g.name, addon: 1, afilm: !!g.film, q: x.q || adQuality(s) };
@@ -5865,6 +5906,7 @@
     if (odOpen) odClose(false);                               // the picture must not stay hidden behind On Demand
     dlog('ADDON PLAY ' + x.addon + ' | ' + x.label + ' | ' + url);
     odStart(ch, [{ p: prog, s: 0, e: 0 }], 0, offset || 0, '');
+    if (g.btf && cur && cur.od) { cur.od.btf = { g: btfCwSnap(g), s: ep.s || 0, e: ep.e || 0 }; btfCwPut(cur.od.btf, offset || 0, 0); }
   }
   // ---- Use addons as a main source (Options > Experimental): every programme with an episode number, and every film,
   // is first looked up with the addons and played from the best link; the library's own link is the fallback.
@@ -8285,6 +8327,7 @@
   function odLoadChannel(ch) {
     if (ch.id === '_sr') return Promise.resolve(odData._sr || { shows: [] });       // the search row, like Continue watching, is made from the others
     if (ch.id === '_cw') return Promise.resolve(odData._cw || { shows: [] });     // the Continue watching row is made from the others
+    if (ch.id === '_btfcw') return Promise.resolve(odData._btfcw || { shows: [] });   // Back to the Future's Continue watching: from its own list
     var rec = odData[ch.id];
     if (rec) return rec.p;
     rec = odData[ch.id] = { shows: null };
@@ -8383,6 +8426,14 @@
     if (now - cwLast < 10000) return;
     cwLast = now;
     cwPut(o.name, cur.ch.id, cur.prog.url, v.currentTime, isFinite(v.duration) ? v.duration : 0);
+  });
+  v.addEventListener('timeupdate', function () {         // a Back to the Future title: every 10 s, remember where you are (its own list)
+    var b = cur && cur.od && cur.od.btf;
+    if (!b || cur.ad || v.paused || !(v.currentTime > 5)) return;
+    var now = Date.now();
+    if (now - btfCwLast < 10000) return;
+    btfCwLast = now;
+    btfCwPut(b, v.currentTime, isFinite(v.duration) ? v.duration : 0);
   });
   var cwPseudo = { id: '_cw', n: '', name: 'Continue watching' }, cwSig = '', cwMissed = {};
   /** The Continue watching row, or null when there is nothing in it. It reuses the shows of the channel lists
@@ -8700,7 +8751,7 @@
     setTimeout(function () { odRowsMemo = null; }, 0);
     odCh = {}; odChannels().forEach(function (c) { odCh[c.id] = c; });
     var kind = odKind();
-    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
+    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfCwRow() || [], btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
     var out = [];
     if (odJumpRow) out.push(odJumpRow);
     if (odData._sr && odData._sr.shows.length) out.push(srPseudo);
@@ -8895,6 +8946,7 @@
   var odBusy = false;     // opening straight onto the show that is playing: nothing to show until it is found
   var odT1 = 0, odT0 = 0, odT0Warm = false;      // when On Demand was pressed, and whether its rows were already saved (for the debug line)
   function odRender() {
+    if (odSeasonOv) odSeasonOv.vehicle(odKind() === 'btf' ? BTF_SNOW_CAR : null);     // Back to the Future: the DeLorean clears the snow, not Santa
     jm('draw On Demand');
     $('odload').className = odOpen && odBusy ? '' : 'hidden';      // never for the home page: it draws at once and the rows fill in
     $('od').classList.toggle('railfocus', odZn === 'rail' && (odView === 'home' || odView === 'fav' || odView === 'grid'));
@@ -10091,6 +10143,8 @@
     if (b0) top.push({ t: b0.t.indexOf('Resume') >= 0 ? 'Resume' : 'Play', sub: b0.t.replace(/^[^A-Za-z]+/, ''), f: function () { odmClose(); b0.f(); } });
     if (odView === 'home' && s.c === cwPseudo && g._cw) top.push({ t: 'Remove from Continue watching', sub: g.name, f: function () {
       odmClose(); cwDrop(g.name); cwSig = ''; odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
+    if (odView === 'home' && s.c === btfCwPseudo && g._btfcw) top.push({ t: 'Remove from Continue watching', sub: g.name, f: function () {
+      odmClose(); btfCwDrop(g); odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
     top.push({ t: mlHas(g) ? 'Remove from favourites' : 'Add to favourites', sub: g.name, f: function () { odmClose(); mlToggle(g); odRender(); } });
     top.push(infoItem);
     var more = { mode: 'menu', g: g, i: 0, sub: 1, title: 'More', items: rare };

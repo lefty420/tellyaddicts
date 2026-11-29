@@ -145,9 +145,10 @@
       [30,16,3,1,'#ffc83d'], [30,20,3,1,'#ffc83d'], [30,24,2,1,'#ffc83d'], [33,12,1,1,'#fff'], [32,10,1,1,'#fff'], [33,8,1,1,'#fff']
     ];
     var PLOUGH_W = 34, PLOUGH_H = 26, PLOUGH_FRONT = 33;
+    var alt = null;      // something else in the plough's place, e.g. { rects, w, h, front }: set with vehicle()
     function paintPlough() {
-      var c = mk('sn-plough', PLOUGH_W, PLOUGH_H), x = c.getContext('2d');
-      PLOUGH.forEach(function (r) { x.fillStyle = r[4]; x.fillRect(r[0], r[1], r[2], r[3]); });
+      var c = mk('sn-plough', alt ? alt.w : PLOUGH_W, alt ? alt.h : PLOUGH_H), x = c.getContext('2d');
+      (alt ? alt.rects : PLOUGH).forEach(function (r) { x.fillStyle = r[4]; x.fillRect(r[0], r[1], r[2], r[3]); });
       return c;
     }
 
@@ -183,7 +184,7 @@
       var cyc = Math.max(20000, CFG.CYCLE_MS), run = Math.min(CFG.PLOUGH_MS, cyc / 4), grow = 1 - run / cyc,
           startY = Math.round(d[2] * (1 - Math.max(0, Math.min(1, CFG.START)))),
           pp = px * 0.75,    // three quarters of the flakes' pixel size (3 device pixels on a 2x screen): big enough to be Santa, small enough to sit mostly in the strip under the guide
-          pw = PLOUGH_W * pp, front = PLOUGH_FRONT * pp, endX = sw + front, opt = { duration: cyc, iterations: Infinity, delay: -((Date.now() - T0) % cyc) };
+          VH = alt ? alt.h : PLOUGH_H, pw = (alt ? alt.w : PLOUGH_W) * pp, front = (alt ? alt.front : PLOUGH_FRONT) * pp, endX = sw + front, opt = { duration: cyc, iterations: Infinity, delay: -((Date.now() - T0) % cyc) };
       var rise = [
         { offset: 0,    transform: 'translateY(' + startY + 'px)', easing: 'steps(' + Math.max(1, Math.round(startY / px)) + ')' },
         { offset: grow, transform: 'translateY(0)' },
@@ -201,11 +202,11 @@
       }
       {
         var pl = paintPlough();
-        pl.style.cssText = 'position:absolute;left:0;image-rendering:pixelated;will-change:transform;top:auto;bottom:0;width:' + pw + 'px;height:' + (PLOUGH_H * pp) + 'px';
+        pl.style.cssText = 'position:absolute;left:0;image-rendering:pixelated;will-change:transform;top:auto;bottom:0;width:' + pw + 'px;height:' + (VH * pp) + 'px';
         // above the guide's rows (the snow itself is behind them): its own layer in the guide, taken away again when the snow stops
         if (ploughBox && ploughBox.parentNode) ploughBox.parentNode.removeChild(ploughBox);
         ploughBox = document.createElement('div');
-        ploughBox.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:' + Math.ceil(PLOUGH_H * pp + 2) + 'px;z-index:3;pointer-events:none;overflow:hidden';
+        ploughBox.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:' + Math.ceil(VH * pp + 2) + 'px;z-index:3;pointer-events:none;overflow:hidden';
         ploughBox.appendChild(pl);
         (box.parentNode || box).appendChild(ploughBox);
         anims.push(pl.animate([                                                    // waits off the left edge, then crosses at the same speed as the cut
@@ -222,6 +223,8 @@
       start: function () { if (running) return; running = true; build(); box.className = ''; },
       // a menu is over the guide: hold the snow still, carry on when it closes
       hold: function (on) { if (running) setPlay(!on); },
+      /** Drive something else across in the plough's place ({ rects, w, h, front } in canvas pixels), or null for Santa again. */
+      vehicle: function (v) { if (v === alt) return; alt = v || null; if (running) build(); },
       on: function () { return running; },
       /** Milliseconds until the plough sets off, and how long it drives: so its crossing can be measured. */
       plough: function () { var cyc = Math.max(20000, CFG.CYCLE_MS), run = Math.min(CFG.PLOUGH_MS, cyc / 4), grow = 1 - run / cyc; return { due: ((grow * cyc - ((Date.now() - T0) % cyc)) % cyc + cyc) % cyc, run: run }; },

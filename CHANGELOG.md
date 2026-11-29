@@ -7,6 +7,11 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.7 — 2026-11-29
+- **The DeLorean leaves in a flash.** As it nears 88 mph the car glows in its own shape (no more see-through box around it), then vanishes in a burst of light with a bright streak along the road, leaving the fire trails behind.
+- **Continue watching in Back to the Future.** The tab has its own Continue watching row at the top, kept apart from the main one: anything you start from a catalog addon goes in it, with a progress bar, and playing it again picks up where you left off (the same episode, for a series). A film watched to the end leaves the row; hold OK on a card to remove it by hand.
+- **The DeLorean clears the snow in Back to the Future.** With Seasonal effects on, the pixel DeLorean drives across the bottom of the Back to the Future tab in place of Santa's snow plough. Everywhere else it's still Santa. JavaScript only.
+
 ## Alpha 0.56.6 — 2026-11-29
 - **A truer DeLorean in the 88 mph jump.** The car is redrawn on a finer grid so it reads as the DMC-12: a low wedge nose, a short flat roof set well back, the side window behind the windscreen, louvres over the rear glass, stainless sides with the waist crease and gull-wing door line, black wrap-around bumpers, a bigger rear wheel than front, and glowing vents on the rear deck. JavaScript only.
 

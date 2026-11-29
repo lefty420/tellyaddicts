@@ -1,16 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.7",
-  "version": "0.56.7",
-  "code": 5607,
+  "name": "Alpha 0.56.8",
+  "version": "0.56.8",
+  "code": 5608,
   "date": "2026-11-29",
   "notes": [
-    "**The DeLorean leaves in a flash.** As it nears 88 mph the car glows in its own shape (no more see-through box around it), then vanishes in a burst of light with a bright streak along the road, leaving the fire trails behind.",
-    "**Continue watching in Back to the Future.** The tab has its own Continue watching row at the top, kept apart from the main one: anything you start from a catalog addon goes in it, with a progress bar, and playing it again picks up where you left off (the same episode, for a series). A film watched to the end leaves the row; hold OK on a card to remove it by hand.",
-    "**The DeLorean clears the snow in Back to the Future.** With Seasonal effects on, the pixel DeLorean drives across the bottom of the Back to the Future tab in place of Santa's snow plough. Everywhere else it's still Santa. JavaScript only."
+    "**Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back \"TVmaze has nothing\". On TMDB, a TV special that's filed as a film is found too. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.7",
+      "date": "2026-11-29",
+      "notes": [
+        "**The DeLorean leaves in a flash.** As it nears 88 mph the car glows in its own shape (no more see-through box around it), then vanishes in a burst of light with a bright streak along the road, leaving the fire trails behind.",
+        "**Continue watching in Back to the Future.** The tab has its own Continue watching row at the top, kept apart from the main one: anything you start from a catalog addon goes in it, with a progress bar, and playing it again picks up where you left off (the same episode, for a series). A film watched to the end leaves the row; hold OK on a card to remove it by hand.",
+        "**The DeLorean clears the snow in Back to the Future.** With Seasonal effects on, the pixel DeLorean drives across the bottom of the Back to the Future tab in place of Santa's snow plough. Everywhere else it's still Santa. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.56.6",
       "date": "2026-11-29",
@@ -59,13 +66,6 @@ window.RELEASE = {
       "date": "2026-11-29",
       "notes": [
         "**Back to the Future**, a new tab after Favourites, for Stremio catalog addons. Add one in **Options > Back to the Future > Catalog addons**, from your phone with the QR code (same as the stream addons) or by typing its link. Each of its film and series catalogs becomes a row in the tab, with the addon's own posters, backgrounds and logos, and any year: \"Only before 2000\" does not apply there. Opening a title shows its details and, for a series, every season and episode (from the addon, else Cinemeta); playing one asks your stream addons for it by its IMDb number, so it plays through debrid, like any addon source. With no catalog addon added, the tab says where to add one. Catalog addons can be turned off, moved up or down, or removed in the same list."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.10",
-      "date": "2026-11-28",
-      "notes": [
-        "**Logos are sized by their shape.** A logo was drawn at a fixed height, so a stacked one (A Bug's Life) came out small next to a long one (A Bridge Too Far). Each now gets about the same area, the way the streaming apps size them: a long title runs wide and low, a stacked one stands taller, within the room the top of the page has. JavaScript only."
       ]
     }
   ]

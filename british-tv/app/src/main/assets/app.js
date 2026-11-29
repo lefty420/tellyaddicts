@@ -7875,7 +7875,16 @@
     return guideList().filter(function (c) { return c.status === 'ready' && !OD_SKIP[c.id]; });
   }
   function odPad(n) { return n < 10 ? '0' + n : String(n); }
+  /** A Disney short's own name, without the uploader's catalogue number, the character's name in front, or "Print", "HD" and the like. */
+  function disneyTitle(t) {
+    t = String(t || '').replace(/(?:\.ia)?\.(?:mp4|m4v|avi|mkv)$/i, '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s*\((?:HD|SD|ic|[^)]*intro[^)]*)\)/ig, '').replace(/_/g, ' ');
+    t = t.replace(/^\s*\d+[A-Za-z]?\s*[-.):]?\s+/, '');
+    t = t.replace(/^(?:Walt Disney(?:'s)?|Disney|Mickey Mouse|Minnie Mouse|Donald Duck|Daisy Duck|Goofy|Pluto|Chip (?:'?n'?|and) Dale|Silly Symphon(?:y|ies))\s*[-:\u2013]\s*/i, '');
+    for (var i = 0; i < 4; i++) t = t.replace(/[\s,-]*\b(?:Print|Colou?ri[sz]ed|HD|SD|\d{3,4}p|Remastered|Restored|Uncut|DVD|VHS|Rip|Mrc)\s*$/i, '');
+    return t.replace(/\s+/g, ' ').trim() || String(t);
+  }
   function odEpLabel(p, ref) {
+    if (p.dsec) return disneyTitle(p.title);
     var m = /^(.*?)\s+S\d{1,4}[ED]\d{1,3}\b\s*(.*)$/i.exec(p.title || '');
     if (!p.shorts && ref && m) return 'E' + odPad(ref.e) + (m[2] ? '   ' + m[2] : '');
     return p.title || '';
@@ -8046,8 +8055,11 @@
   window.__ytNote = function (t) { dlog('YOUTUBE stream: ' + t); };
   function odSeasons(g) {
     var by = {}, other = [], list = [];
-    var otherYt = [];
-    g.eps.forEach(function (ep) {
+    var otherYt = [], sec = {};
+    if (g.eps.length && g.eps[0].p.dsec) {           // Disney Shorts: a section per character, each in date order
+      g.eps.forEach(function (ep) { (sec[ep.p.dsec] = sec[ep.p.dsec] || []).push(ep); });
+      DISNEY_SECTIONS.forEach(function (n) { if (sec[n]) list.push({ name: n, eps: sec[n] }); });
+    } else g.eps.forEach(function (ep) {
       if (ep.s > 0) { (by[ep.s] = by[ep.s] || []).push(ep); return; }
       if (ep.p.yt) {                          // an upload with no season number but a year: it sits in that year with the rest of the show, not in a list of its own
         var yr = /^(?:19|20)\d\d/.exec(String(ep.p.aired || '')) || /\b(19[5-9]\d|200\d)\b/.exec(ep.p.ytTitle || '');
@@ -8084,13 +8096,24 @@
     return progs.map(function (p) {
       if (p.filmKey) return p;
       var n = p.show || p.group || parseTitle(p.title || '').show; if (!n) return p;
+      if (DISNEY_GROUP[LIBROUTE.norm(n)]) return p;        // a Disney character's cartoons stay in Disney Shorts, whatever show was picked for them
       var r = memo[n] || (memo[n] = odRenamed(n));
       return r === n ? p : Object.assign({}, p, { show: r, group: r });
     });
   }
   /** The title a programme is listed under in On Demand: a film is its own title, and two spellings of one show are one show. */
+  // The classic Disney cartoons, filed in the library under each character, are one show: Disney Shorts, with a section per character
+  // (in this order) instead of seasons. Their few episode numbers are each character's own, so they are not used to match copies.
+  var DISNEY_GROUP = { 'mickey mouse': 'Mickey Mouse', 'minnie mouse': 'Minnie Mouse', 'donald duck': 'Donald Duck', 'daisy duck': 'Daisy Duck', 'goofy': 'Goofy',
+    'pluto': 'Pluto', 'chip n dale': "Chip 'n' Dale", 'huey dewey and louie': 'Huey, Dewey and Louie', 'scrooge mcduck': 'Scrooge McDuck', 'ludwig von drake': 'Ludwig Von Drake',
+    'figaro': 'Figaro', 'humphrey the bear': 'Humphrey the Bear', 'silly symphonies': 'Silly Symphonies', 'silly symphony': 'Silly Symphonies',
+    'walt disney cartoon': 'More Disney cartoons', 'disney cartoon': 'More Disney cartoons', 'disney cartoons': 'More Disney cartoons', 'disney classic': 'More Disney cartoons',
+    'disney short': 'More Disney cartoons', 'disney shorts': 'More Disney cartoons', 'disney animated shorts': 'More Disney cartoons' };
+  var DISNEY_SECTIONS = ['Mickey Mouse', 'Minnie Mouse', 'Donald Duck', 'Daisy Duck', 'Goofy', 'Pluto', "Chip 'n' Dale", 'Huey, Dewey and Louie', 'Scrooge McDuck',
+    'Ludwig Von Drake', 'Figaro', 'Humphrey the Bear', 'Silly Symphonies', 'More Disney cartoons'];
   function odShowName(p, films) {
     var name = (p.filmKey || films) ? (p.title || 'Film') : (p.show || p.group || (parseTitle(p.title || '').show) || 'Other');
+    if (!films && !p.filmKey && DISNEY_GROUP[LIBROUTE.norm(name)]) { p.dsec = DISNEY_GROUP[LIBROUTE.norm(name)]; return 'Disney Shorts'; }
     if (!films && !p.filmKey && SHOW_ALIAS[LIBROUTE.norm(name)]) name = SHOW_ALIAS[LIBROUTE.norm(name)];
     return name;
   }
@@ -8114,13 +8137,13 @@
       var k = 'k' + LIBROUTE.norm(name);
       var g = by[k];
       if (!g) { g = by[k] = { name: name, eps: [], seen: {} }; shows.push(g); }
-      var ref = window.LINKS && LINKS.parseEp(p.title), dlab = '';
+      var ref = !p.dsec && window.LINKS && LINKS.parseEp(p.title), dlab = '';
       if (odDated(name)) {
         var dt = odDateOf(p);
         if (dt) { ref = { s: +dt.slice(0, 4), e: odMd(dt) }; dlab = odDateText(dt); }
         else if (ref && ref.s < 1900) ref = null;      // an old-style season number with no date: with the other videos, not a season of its own
       }
-      var key = ref ? ref.s + 'x' + ref.e : '';
+      var key = ref ? ref.s + 'x' + ref.e : p.dsec ? 'd' + p.dsec + '|' + LIBROUTE.norm(disneyTitle(p.title)) : '';      // a Disney short: copies are found by name within its character
       if (key && g.seen[key]) { g.seen[key].cands.push(p); return; }       // another copy of the same episode
       var ent = { p: p, s: ref ? ref.s : 0, e: ref ? ref.e : 0, label: dlab || odEpLabel(p, ref), dlab: dlab, year: p.aired ? String(p.aired).slice(0, 4) : '', cands: [p], ref: ref };
       if (key) g.seen[key] = ent;
@@ -8165,7 +8188,7 @@
   function odRevOf(id) { return (libRevs && libRevs[id]) || (dataRevs && dataRevs[id]) || ''; }
   // The artwork revision is not part of the key: new artwork changes only a row's pictures, which are put right when the rows are read
   // (odiArtFix). It used to be, so every Send to TV app that touched art.json had every TV rebuild every channel (a minute and more).
-  function odiSig() { return E.hash(['7',      // 7: artwork no longer in the key (0.55.5); 6: a fallback picture for shows with no poster (0.54.50)
+  function odiSig() { return E.hash(['8d' + Object.keys(DISNEY_GROUP).length,      // 8: the Disney cartoons as one show, Disney Shorts (0.56.8); 7: artwork no longer in the key (0.55.5); 6: a fallback picture for shows with no poster (0.54.50)
  depgActive() ? 'm' : '', adCut ? 'c' : '', ukOn ? ukRev : '', removedRev, filmdbRev, BAD_SALT, E.hash(Object.keys(hid).sort().join(','))].join('.')).toString(36); }
   function odiKey(id) { var r = odRevOf(id); return r ? 'odi1:' + id + ':' + r + ':' + odiSig() + ytRevOf(id) + (OD_FILMS[id] ? 'f' + filmxSig : '') : ''; }      // filmxSig: the hand-added films (filmdb-extra.json), for the film channels only      // f: film channels built without YouTube (0.54.47)
   /** Whether a channel's rows are saved for this library revision (without reading them). */
@@ -8848,6 +8871,7 @@
     if (!g) return null;
     if (g.btf) return g._btfk;                         // a catalog addon's title: its own poster and background
     if (g.more) return null;
+    if (g.name === 'Disney Shorts' && !store.get('artfix:' + normShow(g.name))) return { poster: 'https://artworks.thetvdb.com/banners/posters/78988-2.jpg', back: '' };   // TheTVDB's Disney Animated Shorts
     if (g.shorts) return g.th ? { poster: g.th, back: '' } : null;         // a short's card: a frame from one of the shorts, never a series' art (else the generated title card)
     if (g.onnow && g.prog && g.prog.filmKey) return knownArt(g.prog);      // a film on a film channel: the film's own picture, not the channel's name
     if (g._k && g._kg === odKGen) return g._k;
@@ -10097,7 +10121,7 @@
     }
     if (!g.film) { try { kv.removeItem('eps1:' + odSlug(g.name)); } catch (e) { /* ignore */ } }
     g.art = entry; g.metaP = null; g.meta = null; odArtFor = ''; odBgFor = ''; odKGen++;
-    dlog('ARTWORK picked for ' + g.name + ': ' + (entry.name || '') + (entry.tvdb ? ' (TheTVDB ' + entry.tvdb + ')' : ' (TVmaze ' + (entry.i || '?') + ')') + (entry.p ? ' poster ' + entry.p : '') + (entry.b ? ' background ' + entry.b : ''));
+    dlog('ARTWORK picked for ' + g.name + ': ' + (entry.name || '') + (entry.tvdb ? ' (TheTVDB ' + entry.tvdb + ')' : entry.tmdb ? ' (TMDB ' + entry.tmdb + ')' : ' (TVmaze ' + (entry.i || '?') + ')') + (entry.p ? ' poster ' + entry.p : '') + (entry.b ? ' background ' + entry.b : ''));
     odmClose(); toast(msg, 3500);
     if (odView === 'show') odMeta(g).then(function () { if (odOpen && odView === 'show' && odSel().g === g) odRender(); });
     odRender();
@@ -10235,19 +10259,54 @@
       });
     }).then(null, odmFilmFail);
   }
+  /** A show (or a TV special TMDB files as a film) on TMDB, as an artwork entry, or null when nothing has exactly this name. */
+  function tmdbFindShow(name) {
+    var w = normShow(name), q = encodeURIComponent(name);
+    var pick = function (l, k) { for (var i = 0; i < l.length; i++) if (normShow(l[i][k] || '') === w || normShow(l[i]['original_' + k] || '') === w) return l[i]; return null; };
+    var mk = function (h, film) {
+      return { name: film ? h.title : h.name, i: 0, tmdb: (film ? 'movie:' : 'tv:') + h.id, p: h.poster_path ? TMDB_ART + 'w500' + h.poster_path : '',
+               b: h.backdrop_path ? TMDB_ART + 'w1280' + h.backdrop_path : '', n: '', y: String((film ? h.release_date : h.first_air_date) || '').slice(0, 4), e: '', g: '', s: h.overview || '' };
+    };
+    return tmdbGet('/search/tv?query=' + q).then(function (r) {
+      var h = pick((r && r.results) || [], 'name');
+      if (h) return mk(h, false);
+      return tmdbGet('/search/movie?query=' + q).then(function (r2) { var m = pick((r2 && r2.results) || [], 'title'); return m ? mk(m, true) : null; });
+    });
+  }
+  /** Scrape artwork: the source chosen in Options > Artwork first, then the other keyed one, then TVmaze (which needs no key). */
   function odmScrape(g) {
-    if (tvdbReady()) {
+    var first = artSrcId();
+    if (first === 'tvmaze') { odmScrapeMaze(g); return; }
+    var order = [first, first === 'tmdb' ? 'tvdb' : 'tmdb'];
+    (function next(i) {
+      if (!odm) return;
+      var id = order[i];
+      if (!id) { odmScrapeMaze(g); return; }
+      if (id === 'tmdb') {
+        if (!tmdbKey) { next(i + 1); return; }
+        odmWait('Looking for ' + g.name + ' on TMDB\u2026');
+        tmdbFindShow(g.name).then(function (e) {
+          if (!odm) return;
+          if (e && (e.p || e.b)) { tmdbStat.found++; dlog('TMDB scrape found ' + e.name + ' (' + e.tmdb + ') for ' + g.name); odFixDone(g, e, 'Found ' + e.name + (e.y ? ' (' + e.y + ')' : '') + ' on TMDB'); }
+          else { tmdbStat.none++; dlog('TMDB scrape: no match for ' + g.name); next(i + 1); }
+        }, function (err) { tmdbStat.fail++; dlog('TMDB scrape failed for ' + g.name + ': ' + (err && err.message)); next(i + 1); });
+        return;
+      }
+      if (!tvdbReady()) { next(i + 1); return; }
+      odmTvdbScrape(g, function () { next(i + 1); });
+    })(0);
+  }
+  function odmTvdbScrape(g, orElse) {
+    {
       odmWait('Looking for ' + g.name + ' on TheTVDB\u2026');
       tvdbQueue(function () { return tvdbFind(g.name); }).then(function (hit) { return hit ? tvdbExtended(hit) : null; }).then(function (d) {
         if (!odm) return;
         if (d && (d.poster || d.background)) {
           tvdbStat.found++; dlog('TVDB scrape found ' + d.name + ' (' + d.tvdb + ') for ' + g.name + (d.background ? ' with a backdrop' : ' with no backdrop'));
           odFixDone(g, tvdbEntry(d), 'Found ' + d.name + (d.year ? ' (' + d.year + ')' : '') + ' on TheTVDB');
-        } else { tvdbStat.none++; dlog('TVDB scrape: no match for ' + g.name + ', trying TVmaze'); odmScrapeMaze(g); }
-      }, function (e) { tvdbStat.fail++; dlog('TVDB scrape failed for ' + g.name + ': ' + e.message + ', trying TVmaze'); if (odm) odmScrapeMaze(g); });
-      return;
+        } else { tvdbStat.none++; dlog('TVDB scrape: no match for ' + g.name); orElse(); }
+      }, function (e) { tvdbStat.fail++; dlog('TVDB scrape failed for ' + g.name + ': ' + e.message); if (odm) orElse(); });
     }
-    odmScrapeMaze(g);
   }
   function odmScrapeMaze(g) {
     odmWait('Looking for ' + g.name + '…');

@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.5 — 2026-11-29
+- **A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only.
+
 ## Alpha 0.56.4 — 2026-11-29
 - **Rows show their name only**, with no count beside it ("1990s films", "Action and adventure"), on every row and tab. A long row still ends with See more after 150. JavaScript only.
 

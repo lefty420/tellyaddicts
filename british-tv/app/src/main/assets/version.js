@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.4",
-  "version": "0.56.4",
-  "code": 5604,
+  "name": "Alpha 0.56.5",
+  "version": "0.56.5",
+  "code": 5605,
   "date": "2026-11-29",
   "notes": [
-    "**Rows show their name only**, with no count beside it (\"1990s films\", \"Action and adventure\"), on every row and tab. A long row still ends with See more after 150. JavaScript only."
+    "**A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.4",
+      "date": "2026-11-29",
+      "notes": [
+        "**Rows show their name only**, with no count beside it (\"1990s films\", \"Action and adventure\"), on every row and tab. A long row still ends with See more after 150. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.56.3",
       "date": "2026-11-29",
@@ -62,14 +69,6 @@ window.RELEASE = {
       "notes": [
         "**284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.",
         "The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.7",
-      "date": "2026-11-28",
-      "notes": [
-        "**24 more Christmas films**, from the Christmas list on mdblist (hdlists/christmas-movies): every film before 2000 that Christmas Movies didn't have, among them It's a Wonderful Life, Miracle on 34th Street, White Christmas, Holiday Inn, Meet Me in St. Louis, The Bishop's Wife, Scrooge (1951), Christmas in Connecticut, The Apartment, The Shop Around the Corner, Little Women (1994), and the Grinch, Charlie Brown, Rudolph, Frosty and Little Drummer Boy specials, each with its certificate, genres, running time, summary, poster, logo and cast from TMDb. Gremlins, Edward Scissorhands and Black Christmas (already in the Video Shop) are on Christmas Movies too. They have no file of their own, so they play through your addons (Magic EPG), like the other films without one.",
-        "**Films can be added by hand** in `data/filmdb-extra.json`, which the app merges into the film database. The scraper never writes it, so nothing in it is lost when the scraper sends. JavaScript only."
       ]
     }
   ]

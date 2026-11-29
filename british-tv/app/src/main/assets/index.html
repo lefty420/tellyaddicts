@@ -1033,6 +1033,12 @@
   .ode em.rs { color: #ffcb6b; }
   /* Browse: the channels down the left, the shows as a grid of posters, and Sort / Decade / Hide watched across the top */
   #odgrid { position: absolute; inset: 0; }
+  /* Back to the Future: a short time jump as the tab opens (btfWarp): the car reaching 88 mph */
+  #btfwarp { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #05070e; }
+  #btfwarp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #btfwarp .bwy { position: absolute; right: calc(6 * var(--uw)); top: calc(8 * var(--u)); text-align: right; font-size: calc(9 * var(--u)); font-weight: 800;
+    font-stretch: 68%; letter-spacing: .08em; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) #ffc83d, 0 0 calc(5 * var(--u)) #ff7a2f; font-variant-numeric: tabular-nums; }
+  #btfwarp .bwf { position: absolute; inset: 0; background: #fff; opacity: 0; }
   /* Back to the Future: a catalog in full, a wall of posters under the highlighted title's backdrop */
   #odwall { position: absolute; inset: 0; z-index: 1; }
   #owhd { position: absolute; left: calc(5 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: baseline; gap: calc(1.6 * var(--uw)); }

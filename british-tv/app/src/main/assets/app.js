@@ -5431,6 +5431,67 @@
              stub: true, eps: [], sea: [], flat: [], yr: y, cert: '', nEps: 0, nSea: 0, _btfk: { poster: https(m.poster || ''), back: https(m.background || '') },
              btfLogo: https(m.logo || ''), btfDesc: m.description || '', btfGen: (m.genres || []).join(', '), btfRun: m.runtime || '' };
   }
+  // ---- going into Back to the Future: a jump through time, under 3 s. A stainless gull-wing car (pixel art drawn here, like the guide's
+  // plough) races across a night road, the speedometer climbs to 88, a flash, and it is gone, leaving two lines of fire burning where its
+  // tyres were. It never holds the keys: the tab loads behind it.
+  var btfWarpOn = false;
+  // the car, side on, facing right, after the DeLorean DMC-12: wedge nose, flat roof, gull-wing door window, louvred rear
+  // window, brushed stainless sides with a black lower strip and bumpers. [x, y, w, h, colour] in a 64 x 20 grid
+  var BTF_CAR = [
+    [22,1,15,1,'#dfe4ea'], [20,2,18,1,'#dfe4ea'], [38,2,1,1,'#b8c0c9'], [18,3,1,1,'#3a4250'], [19,3,1,1,'#dfe4ea'], [20,3,20,1,'#121722'],
+    [40,3,1,1,'#b8c0c9'], [16,4,2,1,'#3a4250'], [18,4,1,1,'#dfe4ea'], [19,4,1,1,'#3a4250'], [20,4,11,1,'#121722'], [31,4,1,1,'#dfe4ea'],
+    [32,4,9,1,'#121722'], [41,4,1,1,'#b8c0c9'], [14,5,2,1,'#3a4250'], [16,5,1,1,'#dfe4ea'], [17,5,1,1,'#3a4250'], [18,5,1,1,'#dfe4ea'],
+    [19,5,1,1,'#3a4250'], [20,5,11,1,'#121722'], [31,5,1,1,'#dfe4ea'], [32,5,10,1,'#121722'], [42,5,1,1,'#b8c0c9'], [12,6,2,1,'#3a4250'],
+    [14,6,1,1,'#dfe4ea'], [15,6,1,1,'#3a4250'], [16,6,1,1,'#dfe4ea'], [17,6,1,1,'#3a4250'], [18,6,1,1,'#dfe4ea'], [19,6,1,1,'#3a4250'],
+    [20,6,11,1,'#121722'], [31,6,1,1,'#dfe4ea'], [32,6,11,1,'#121722'], [43,6,7,1,'#dfe4ea'], [10,7,47,1,'#dfe4ea'], [57,7,1,1,'#b8c0c9'],
+    [7,8,53,1,'#dfe4ea'], [60,8,1,1,'#b8c0c9'], [5,9,2,1,'#ff3b30'], [7,9,54,1,'#dfe4ea'], [61,9,1,1,'#fff3c4'], [5,10,2,1,'#ff3b30'],
+    [7,10,54,1,'#b8c0c9'], [61,10,1,1,'#fff3c4'], [5,11,2,1,'#1b1f27'], [7,11,53,1,'#b8c0c9'], [60,11,3,1,'#1b1f27'], [5,12,2,1,'#1b1f27'],
+    [7,12,6,1,'#b8c0c9'], [22,12,23,1,'#b8c0c9'], [54,12,5,1,'#b8c0c9'], [59,12,3,1,'#1b1f27'], [6,13,1,1,'#1b1f27'], [7,13,4,1,'#8b949e'],
+    [13,13,7,1,'#0e1116'], [23,13,21,1,'#8b949e'], [46,13,7,1,'#0e1116'], [56,13,3,1,'#8b949e'], [59,13,2,1,'#1b1f27'], [6,14,4,1,'#121722'],
+    [12,14,9,1,'#0e1116'], [23,14,21,1,'#121722'], [45,14,9,1,'#0e1116'], [56,14,3,1,'#121722'], [11,15,3,1,'#0e1116'], [14,15,4,1,'#9aa3ad'],
+    [18,15,3,1,'#0e1116'], [44,15,3,1,'#0e1116'], [47,15,4,1,'#9aa3ad'], [51,15,3,1,'#0e1116'], [11,16,3,1,'#0e1116'], [14,16,4,1,'#9aa3ad'],
+    [18,16,3,1,'#0e1116'], [44,16,3,1,'#0e1116'], [47,16,4,1,'#9aa3ad'], [51,16,3,1,'#0e1116'], [12,17,8,1,'#0e1116'], [45,17,8,1,'#0e1116'],
+    [13,18,6,1,'#0e1116'], [46,18,6,1,'#0e1116'], [6,19,53,1,'rgba(120,200,255,.5)']
+  ];
+  function btfWarp() {
+    if (btfWarpOn || !$('od')) return;
+    btfWarpOn = true;
+    var box = odEl('div', ''), cv = document.createElement('canvas'), mph = odEl('div', 'bwy'), fl = odEl('div', 'bwf');
+    box.id = 'btfwarp'; box.appendChild(cv); box.appendChild(mph); box.appendChild(fl); $('od').appendChild(box);
+    var W = cv.width = 480, H = cv.height = 270, x = cv.getContext('2d'), PX = 2.4, CW = 64 * PX, road = Math.round(H * 0.72);
+    var car = document.createElement('canvas'); car.width = 64; car.height = 20;
+    var cx = car.getContext('2d'); BTF_CAR.forEach(function (r) { cx.fillStyle = r[4]; cx.fillRect(r[0], r[1], r[2], r[3]); });
+    x.imageSmoothingEnabled = false;
+    var T = 2800, GO = 1700, t0 = performance.now(), lastX = -CW, gone = -1, fire = [];
+    var stars = []; for (var i = 0; i < 60; i++) stars.push([Math.random() * W, Math.random() * road * 0.9, Math.random()]);
+    (function frame() {
+      var t = performance.now() - t0, p = Math.min(1, t / GO), speed = Math.min(88, Math.floor(88 * Math.pow(p, 1.15)));
+      var carX = -CW + (W * 0.78 + CW) * Math.pow(p, 2.1), wheelY = road - 2;
+      x.fillStyle = '#05070e'; x.fillRect(0, 0, W, H);
+      stars.forEach(function (st) { var len = 1 + p * p * 30 * st[2]; x.fillStyle = 'rgba(200,220,255,' + (0.3 + st[2] * 0.5) + ')'; x.fillRect((((st[0] - t * 0.05 * st[2] * (1 + p * 6)) % W) + W) % W, st[1], len, 1); });
+      x.fillStyle = '#121826'; x.fillRect(0, road, W, H - road);
+      x.fillStyle = 'rgba(255,200,61,.5)'; for (var d = 0; d < W; d += 40) x.fillRect((d - (t * (0.05 + p * 0.6)) % 40 + 40) % W, road + 20, 18, 2);
+      if (gone < 0 && t < GO) { for (var fx = Math.max(0, lastX); fx < carX + 12 * PX && p > 0.55; fx += 2) fire.push([fx, t]); lastX = carX + 12 * PX; }
+      fire.forEach(function (f) {
+        var age = (t - f[1]) / 900, hot = Math.max(0, 1 - age * 0.6), h = 3 + Math.random() * 7 * hot;
+        [wheelY, wheelY + 6].forEach(function (y) {
+          x.fillStyle = 'rgba(255,' + Math.round(120 + 100 * hot) + ',40,' + (0.35 + hot * 0.6) + ')'; x.fillRect(f[0], y - h, 2, h);
+          x.fillStyle = 'rgba(255,245,200,' + hot * 0.8 + ')'; x.fillRect(f[0], y - 2, 2, 2);
+        });
+      });
+      if (t < GO) {
+        for (var sl = 0; sl < 4; sl++) { x.fillStyle = 'rgba(160,210,255,' + (p * 0.35) + ')'; x.fillRect(carX - 40 - sl * 22 * p, road - 30 + sl * 7, 30 * p + 6, 1); }
+        x.drawImage(car, 0, 0, 64, 20, Math.round(carX), road - 20 * PX + 3, CW, 20 * PX);
+        if (p > 0.8) { x.fillStyle = 'rgba(150,210,255,' + (p - 0.8) * 3 + ')'; x.fillRect(carX, road - 20 * PX, CW, 20 * PX); }
+      } else if (gone < 0) gone = t;
+      mph.textContent = (t < GO ? speed : 88) + ' MPH';
+      mph.style.opacity = t < 2300 ? 1 : Math.max(0, 1 - (t - 2300) / 300);
+      fl.style.opacity = t < GO ? 0 : t < GO + 120 ? (t - GO) / 120 : Math.max(0, 1 - (t - GO - 120) / 500);
+      box.style.opacity = t < 2300 ? 1 : Math.max(0, 1 - (t - 2300) / 500);
+      if (t < T && box.parentNode) requestAnimationFrame(frame);
+      else { if (box.parentNode) box.parentNode.removeChild(box); btfWarpOn = false; }
+    })();
+  }
   // ---- the wall: a Back to the Future catalog in full, as rows of posters; more are asked for (skip=) as the highlight nears the end
   var BTF_COLS = 8, BTF_ROWS = 2, btfW = null;          // btfW: { row, list, i, more, busy }
   function btfWallOpen(row, full) {
@@ -9552,6 +9613,7 @@
       else { odZn = odHero.length ? 'hero' : 'rows'; if (odZn === 'rows') odEnter(); }
     } else if (ok) {
       var i = odCi;
+      if (i === BTF_CHIP && !(odView === 'home' && odChip === BTF_CHIP)) btfWarp();      // going into Back to the Future (from anywhere else): a short jump through time
       if (i < 4 || i === BTF_CHIP) { if (odView !== 'home') { odSetView('home'); odGz = 'list'; odFz = 'cards'; odHeroI = 0; } odZn = 'chips'; odSetChip(i); return true; }
       if (i === 4) { if (odView === 'grid') { odGz = 'list'; odRender(); return true; } odZn = 'rows'; odFz = 'cards'; odGridOpen(); odGz = 'bar'; odRender(); return true; }
       if (i === 5) { if (odView === 'fav') { odFz = 'cards'; odRender(); return true; } odZn = 'rows'; odFavOpen(); odFz = 'bar'; odRender(); return true; }

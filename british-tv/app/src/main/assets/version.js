@@ -1,14 +1,22 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.9",
-  "version": "0.56.9",
-  "code": 5609,
+  "name": "Alpha 0.56.10",
+  "version": "0.56.10",
+  "code": 5610,
   "date": "2026-11-29",
   "notes": [
-    "**Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only."
+    "**Sources on the bar knows which film is playing.** Something played from an addon (Back to the Future, Find sources) now keeps its IMDb number, so pressing Sources on the playback bar asks the addons for exactly that title. Before, it searched by name with the year taken off, which could find nothing or the wrong film. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.9",
+      "date": "2026-11-29",
+      "notes": [
+        "**Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only.",
+        "**Hidden shows report (Options > Debug).** Lists every show and film hidden on this TV, with the date each was hidden (shows hidden before this version say so), and gives an address to open on a phone or computer on the same Wi-Fi with the list ready to send to the scraper, so they can be taken out of the library later. Nothing is removed yet."
+      ]
+    },
     {
       "name": "Alpha 0.56.8",
       "date": "2026-11-29",
@@ -61,13 +69,6 @@ window.RELEASE = {
       "date": "2026-11-29",
       "notes": [
         "**Every row stops at 150, with See more at the end.** A row with more titles than that (Films, the decades and genres, the channels' rows, on every tab) shows the first 150, then a See more card that opens the whole row as a wall of posters, as Back to the Future does. Rows used to stop at 150 with no way to the rest, or (on the Films tab) hold every film in one very long row. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.1",
-      "date": "2026-11-29",
-      "notes": [
-        "**See more in Back to the Future.** Each row ends with a See more card; it opens the whole catalog as a wall of posters, eight across, under the highlighted title's backdrop with its name and details at the top. More titles are asked of the addon as you move down (a catalog hands them out a page at a time: 20 or 50), so the wall runs as far as the catalog goes. OK opens a title, and Back from it returns to the same place on the wall; Back from the wall returns to the row. JavaScript only."
       ]
     }
   ]

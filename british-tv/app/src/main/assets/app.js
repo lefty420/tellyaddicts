@@ -5889,7 +5889,8 @@
     if (!offset && g.btf) offset = btfResumeAt(g, ep);
     var s = x.s, url = s.ytId ? 'yt:' + s.ytId : s.url;
     var fk = g.fk || (g.film && g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey) || '';   // the library's own film record: Info and artwork come from it, not from a TV show search
-    var prog = { id: 'addon/' + x.addon + '/' + (g.name || ''), item: 'addon', url: url, title: g.name + (g.film ? '' : ' S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1)), sub: x.addon, dur: 0, lenKnown: 0, show: g.name, group: g.name, addon: 1, afilm: !!g.film, q: x.q || adQuality(s) };
+    var prog = { id: 'addon/' + x.addon + '/' + (g.name || ''), item: 'addon', url: url, title: g.name + (g.film ? '' : ' S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1)), sub: x.addon, dur: 0, lenKnown: 0, show: g.name, group: g.name, addon: 1, afilm: !!g.film, q: x.q || adQuality(s),
+                 imdb: g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb) || '' };      // so Sources on the bar asks by IMDb number, not by name
     if (g.film && fk) { prog.filmKey = fk; prog.cert = (filmFor(prog) || {}).cert || ''; }
     var bgp = s.behaviorHints && s.behaviorHints.bingeGroup;
     if (bgp) { adBg[normShow(g.name)] = bgp; store.set('adbg1', adBg); }
@@ -6120,7 +6121,7 @@
     var ref = window.LINKS && LINKS.parseEp(p.title), film = !!(p.filmKey || p.afilm);
     if (!film && !ref) { toast('This needs an episode number or a film', 3500); return; }
     var name = film && p.filmKey ? (filmFor(p) || {}).title || gmName(p) : gmName(p);
-    adSources({ name: String(name).replace(/\s*\(\d{4}\)\s*$/, ''), film: film, fk: film ? p.filmKey || '' : '', year: film ? filmYear(p) : 0 }, ref ? { s: ref.s, e: ref.e } : {}, !!p.addon, ch, !!auto, adLibCopies(p));
+    adSources({ name: String(name).replace(/\s*\(\d{4}\)\s*$/, ''), film: film, fk: film ? p.filmKey || '' : '', year: film ? filmYear(p) : 0, imdb: p.imdb || '' }, ref ? { s: ref.s, e: ref.e } : {}, !!p.addon, ch, !!auto, adLibCopies(p));
   }
   /** On Demand's hold-OK menu: add "Find sources" when Experimental is on and an addon is on. */
   function adOdm(g) {

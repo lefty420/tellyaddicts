@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.6 — 2026-11-29
+- **A truer DeLorean in the 88 mph jump.** The car is redrawn on a finer grid so it reads as the DMC-12: a low wedge nose, a short flat roof set well back, the side window behind the windscreen, louvres over the rear glass, stainless sides with the waist crease and gull-wing door line, black wrap-around bumpers, a bigger rear wheel than front, and glowing vents on the rear deck. JavaScript only.
+
 ## Alpha 0.56.5 — 2026-11-29
 - **A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only.
 

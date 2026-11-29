@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.5",
-  "version": "0.56.5",
-  "code": 5605,
+  "name": "Alpha 0.56.6",
+  "version": "0.56.6",
+  "code": 5606,
   "date": "2026-11-29",
   "notes": [
-    "**A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only."
+    "**A truer DeLorean in the 88 mph jump.** The car is redrawn on a finer grid so it reads as the DMC-12: a low wedge nose, a short flat roof set well back, the side window behind the windscreen, louvres over the rear glass, stainless sides with the waist crease and gull-wing door line, black wrap-around bumpers, a bigger rear wheel than front, and glowing vents on the rear deck. JavaScript only."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.5",
+      "date": "2026-11-29",
+      "notes": [
+        "**A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only."
+      ]
+    },
     {
       "name": "Alpha 0.56.4",
       "date": "2026-11-29",
@@ -61,14 +68,6 @@ window.RELEASE = {
         "**Film series stay together, in order**, in every film row and on the Channels page: A Nightmare on Elm Street, then Freddy's Revenge, then Dream Warriors and so on, where the first of them falls in the row. A film's series comes from TMDb (read once in the background and remembered); one TMDb doesn't put in a series is grouped by its title (Police Academy 2, Halloween III).",
         "**Films show their background at the top, never their poster.** Every film now has its TMDb backdrop (1,130 of 1,136, in data/filmdb-extra.json), and the big picture uses it; with none, the colour stands in. Picking the Films tab's big pictures no longer reads every film's details, which held the screen for three seconds when the tab opened. The film list (with the hand-added films and backdrops) loads a few seconds after start, so a TV with saved film channels gets them too.",
         "**Films show their clear logo** (the title as a picture) at the top when highlighted, not just when their page is open: 1,093 films have one in the film list, and for the rest the app fetches one from TMDb the first time the film is highlighted (with the TV's TMDb key) and remembers it. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.55.8",
-      "date": "2026-11-28",
-      "notes": [
-        "**284 more films from the 70s, 80s and 90s**, from the decade lists on mdblist (nobnobz/decades-70s, -80s and -90s-movies): every film the film database didn't have, with its certificate, genres, running time, summary, poster, logo and cast from TMDb, on The Video Shop (and Kids Films for U and PG family and animated films). They show in the Films tab's decade and genre rows and the film channels, and play through your addons. Explicit and erotic films on those lists were left out (Caligula, Emmanuelle, Salò, The Voyeur and the like), and a few with no certificate on TMDb don't show until they have one.",
-        "The hand-added film list is kept in a file of its own on the TV (it's grown to hundreds of films). JavaScript only."
       ]
     }
   ]

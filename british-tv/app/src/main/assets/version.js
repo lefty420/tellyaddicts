@@ -6,7 +6,8 @@ window.RELEASE = {
   "code": 5612,
   "date": "2026-11-29",
   "notes": [
-    "**A smaller APK.** The app now carries the FFmpeg audio decoder for ARM TVs only (arm64-v8a and armeabi-v7a), dropping the two x86 copies that were only there for the Android emulator. The APK is about 2 MB smaller (11.6 to 9.8 MB); nothing changes on the TV."
+    "**A smaller APK.** The app now carries the FFmpeg audio decoder for ARM TVs only (arm64-v8a and armeabi-v7a), dropping the two x86 copies that were only there for the Android emulator. The APK is about 2 MB smaller (11.6 to 9.8 MB); nothing changes on the TV.",
+    "**The loading screens just say Tuning.** The start-up screen no longer counts the channels as they load (\"TUNING 3 / 66\", \"Loading channels 3 of 66\"); it says TUNING while the needle moves. With Use addons as a main source on, the loading screen says Tuning… instead of \"Scraping your debrid…\"."
   ],
   "history": [
     {

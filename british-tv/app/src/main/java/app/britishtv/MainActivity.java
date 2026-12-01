@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
     private static final String WEATHER_PREFIX = "https://api.open-meteo.com/v1/forecast?";
     private static final String OTD_PREFIX = "https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/";
     private static final String TVDB_PREFIX = "https://api4.thetvdb.com/";
+    // Simkl (Options > Back to the Future): the sign-in, your lists and marking things watched. Only this host, only through httpx.
+    private static final String SIMKL_PREFIX = "https://api.simkl.com/";
     private static final int MAX_BODY_BYTES = 48 * 1024 * 1024;  // searches and episode lists; item metadata is trimmed as it is read
     private static final int HTTP_THREADS = 8;                  // archive.org is happier with a few connections than with hundreds
 
@@ -582,7 +584,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** A request with a method, headers and a body, for TheTVDB only (login is a POST; the rest send a bearer token). */
+        /** A request with a method, headers and a body, for TheTVDB and Simkl only (logins are a POST; the rest send a bearer token). */
         @JavascriptInterface
         public void httpx(final int id, final String method, final String url, final String headers, final String reqBody) {
             http.execute(new Runnable() {
@@ -592,7 +594,7 @@ public class MainActivity extends Activity {
                     String body = "";
                     HttpURLConnection c = null;
                     try {
-                        if (url == null || !url.startsWith(TVDB_PREFIX)) {
+                        if (url == null || !(url.startsWith(TVDB_PREFIX) || url.startsWith(SIMKL_PREFIX))) {
                             throw new SecurityException("blocked url");
                         }
                         c = (HttpURLConnection) new URL(url).openConnection();

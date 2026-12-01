@@ -1,18 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.13",
-  "version": "0.56.13",
-  "code": 5613,
+  "name": "Alpha 0.56.14",
+  "version": "0.56.14",
+  "code": 5614,
   "date": "2026-12-01",
   "notes": [
-    "**Find sources and Auto play with debrid up front.** In every hold-OK menu (On Demand, the TV guide, On now) they now sit on the first screen, right under Play, instead of under More. On now's menu has them for the programme that's on, and the Info page has a Find sources button.",
-    "**On now and the guide keep following the schedule with addons.** With Use addons as a main source on, a live programme that played from an addon was treated as On Demand, so when it ended it stopped (\"That was the last episode\") instead of going on to the next programme in the channel's schedule. It now carries on like the guide.",
-    "**Film pages: Find sources and Cast & more like this.** A film's page has a Find sources button, and Cast & more like this opens its Info page, with the cast (OK on a name for what else they are in) and similar films.",
-    "**Back to the Future has a hold-OK menu**, on its rows and in the wall view: Play or Resume, Play from the start, Find sources, Remove from Continue watching, Open, Options.",
-    "**Find sources shows each link's addon first and lists them by resolution**, 4K first, then 1080p, 720p and the rest, with links that can't play at the bottom. Auto play still prefers 1080p."
+    "**Simkl in Back to the Future.** Options > Back to the Future has Simkl: sign in by scanning a QR code with your phone (no password on the TV), and your Simkl Watching, Plan to watch and Watched lists appear as rows in Back to the Future, newest first. A film or episode you play there to 85% is marked watched on Simkl, so your lists keep up. Simkl only lets registered apps sign in, so it needs the Client ID of your own free Simkl app first (Simkl app ID, entered from your phone): create one at simkl.com/settings/developer with the type TV, devices & command line. New APK (the app may now talk to api.simkl.com)."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.13",
+      "date": "2026-12-01",
+      "notes": [
+        "**Find sources and Auto play with debrid up front.** In every hold-OK menu (On Demand, the TV guide, On now) they now sit on the first screen, right under Play, instead of under More. On now's menu has them for the programme that's on, and the Info page has a Find sources button.",
+        "**On now and the guide keep following the schedule with addons.** With Use addons as a main source on, a live programme that played from an addon was treated as On Demand, so when it ended it stopped (\"That was the last episode\") instead of going on to the next programme in the channel's schedule. It now carries on like the guide.",
+        "**Film pages: Find sources and Cast & more like this.** A film's page has a Find sources button, and Cast & more like this opens its Info page, with the cast (OK on a name for what else they are in) and similar films.",
+        "**Back to the Future has a hold-OK menu**, on its rows and in the wall view: Play or Resume, Play from the start, Find sources, Remove from Continue watching, Open, Options.",
+        "**Find sources shows each link's addon first and lists them by resolution**, 4K first, then 1080p, 720p and the rest, with links that can't play at the bottom. Auto play still prefers 1080p. A 1080p copy with UHD in its name (\"UHD-BDRip 1080p\") now counts as 1080p, not 4K."
+      ]
+    },
     {
       "name": "Alpha 0.56.12",
       "date": "2026-11-29",
@@ -67,13 +74,6 @@ window.RELEASE = {
       "date": "2026-11-29",
       "notes": [
         "**A truer DeLorean in the 88 mph jump.** The car is redrawn on a finer grid so it reads as the DMC-12: a low wedge nose, a short flat roof set well back, the side window behind the windscreen, louvres over the rear glass, stainless sides with the waist crease and gull-wing door line, black wrap-around bumpers, a bigger rear wheel than front, and glowing vents on the rear deck. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.5",
-      "date": "2026-11-29",
-      "notes": [
-        "**A jump through time into Back to the Future.** Opening the tab plays a short animation (under 3 seconds): a stainless gull-wing car (a pixel-art DeLorean DMC-12: wedge nose, flat roof, louvred rear window, black lower strip) races across a night road while the speedometer climbs to 88 mph, a flash, and it's gone, leaving two lines of fire burning where its tyres were. It doesn't hold up the remote, and the tab loads behind it. JavaScript only."
       ]
     }
   ]

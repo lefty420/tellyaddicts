@@ -132,9 +132,10 @@ final class AddonInbox {
             + "<textarea name=url placeholder='Paste the addon link here' autocapitalize=off autocorrect=off spellcheck=false></textarea>"
             + "<button>Send to TV</button></form><div id=m></div><script>"
             + "var c=location.search.match(/c=(\\d+)/),k=(location.search.match(/k=(\\w+)/)||[])[1]||'';if(c){f.code.value=c[1]}"
-            + "var K={tmdb:['TMDB','https://www.themoviedb.org/settings/api'],tvdb:['TheTVDB','https://www.thetvdb.com/api-information/signup']};"
+            + "var K={tmdb:['TMDB','https://www.themoviedb.org/settings/api'],tvdb:['TheTVDB','https://www.thetvdb.com/api-information/signup'],simkl:['Simkl','https://simkl.com/settings/developer/']};"
             + "if(K[k]){h.textContent='Add your '+K[k][0]+' key to your TV';p.textContent='Get a free key on '+K[k][0]+' (sign in, then copy the API key), come back here and paste it.';"
-            + "l.href=K[k][1];l.textContent='Get your '+K[k][0]+' key';l.style.display='block';f.url.placeholder='Paste your '+K[k][0]+' API key here'}"
+            + "l.href=K[k][1];l.textContent='Get your '+K[k][0]+' key';l.style.display='block';f.url.placeholder='Paste your '+K[k][0]+' API key here';"
+            + "if(k=='simkl'){h.textContent='Add your Simkl app to your TV';p.textContent='On Simkl, create an app (type: TV, devices & command line), copy its Client ID, come back here and paste it.';l.textContent='Open Simkl developer settings';f.url.placeholder='Paste the Client ID here'}}"
             + "f.onsubmit=function(e){e.preventDefault();var b='code='+encodeURIComponent(f.code.value)+'&url='+encodeURIComponent((K[k]?k+':':'')+f.url.value.trim());"
             + "fetch('/add',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b}).then(function(r){return r.text()}).then(function(t){m.textContent=t;if(t.indexOf('Sent')==0)f.url.value=''})"
             + ".catch(function(){m.textContent='Could not reach the TV'})}</script></body></html>";

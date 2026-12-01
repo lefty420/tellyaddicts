@@ -5316,7 +5316,8 @@
   }
   /** An API key is long, so the phone route comes first: scan the code, tap "Get your key", paste it, Send. The remote keyboard is the second row. */
   var KEYS = { tvdb: { name: 'TheTVDB', row: 'tvdb', set: function (k) { tvdbSetKey(k); }, cur: function () { return tvdbKey; } },
-               tmdb: { name: 'TMDB', row: 'tmdb', set: function (k) { tmdbSetKey(k); }, cur: function () { return tmdbKey; } } };
+               tmdb: { name: 'TMDB', row: 'tmdb', set: function (k) { tmdbSetKey(k); }, cur: function () { return tmdbKey; } },
+               simkl: { name: 'Simkl', row: 'simkl', set: function (k) { simklId = String(k || '').trim(); store.set('simklid', simklId); if (simklId && !simkl) setTimeout(simklConnect, 600); }, cur: function () { return simklId; } } };
   function keyBack(kind) {
     adPhoneStop(); adClose(); openOpts();
     optsCat = catOfRow(KEYS[kind].row); optsZone = 1; optsSel = OPTS.indexOf(KEYS[kind].row); renderOpts();
@@ -5337,7 +5338,7 @@
     adPoll = setInterval(function () {
       var l = ''; try { l = NativeHttp.addonTake() || ''; } catch (e) { l = ''; }
       if (!l) return;
-      var key = l.replace(/^(tvdb|tmdb):/, '').trim();
+      var key = l.replace(/^(tvdb|tmdb|simkl):/, '').trim();
       keyBack(kind);
       K.set(key);
     }, 1500);
@@ -5443,6 +5444,7 @@
   function btfCwKey(g) { return g.btf.base + '|' + g.btf.id; }
   function btfCwSnap(g) { return { name: g.name, film: g.film, btf: g.btf, imdb: g.imdb, yr: g.yr, _btfk: g._btfk, btfLogo: g.btfLogo, btfDesc: g.btfDesc, btfGen: g.btfGen, btfRun: g.btfRun }; }
   function btfCwPut(b, pos, dur) {
+    simklWatched(b, pos, dur);
     var k = btfCwKey(b.g), l = btfCwList.filter(function (e) { return e.k !== k; });
     if (!(b.g.film && dur > 600 && pos > dur - 120)) l.unshift({ k: k, g: b.g, s: b.s, e: b.e, pos: Math.round(pos), dur: Math.round(dur || 0), t: Date.now() });
     btfCwList = l.slice(0, 20); store.set('btfcw1', btfCwList); odRowsMemo = null;      // the tab's rows are worked out again, so the row appears
@@ -5464,6 +5466,117 @@
   function btfResumeAt(g, ep) {
     var k = btfCwKey(g), e = btfCwList.filter(function (x) { return x.k === k; })[0];
     return e && (g.film || (e.s === (ep.s || 0) && e.e === (ep.e || 0))) && e.pos > 30 && (!e.dur || e.pos < e.dur - 60) ? e.pos : 0;
+  }
+  // ---- Simkl (Options > Back to the Future). Sign in with a QR code (Simkl's device flow: no password on the TV), then your Watching,
+  // Plan to watch and Watched lists are rows in Back to the Future, and a film or episode played there to 85% is marked watched on Simkl.
+  // Simkl only signs in a registered app, so it needs the Client ID of the person's own app (Simkl app ID).
+  // Telly Addicts' own Simkl app (AUTH V2, PIN sign-in). A client ID is public by design (Simkl: "safe on GitHub"); a different one can be set from the Simkl menu.
+  var SIMKL_APP = 'ebbcd62771c5f4c0e283da54238a6c97af7dbe7b8b1d67442e15bc6252a3f249';
+  var SIMKL = 'https://api.simkl.com', simklId = store.get('simklid') || SIMKL_APP, simkl = store.get('simkl1') || null;     // simkl: { at, rt, exp, name }
+  function simklQ(path) { return SIMKL + path + (path.indexOf('?') < 0 ? '?' : '&') + 'client_id=' + encodeURIComponent(simklId) + '&app-name=telly-addicts&app-version=1'; }
+  function simklForm(path, o) {
+    return httpx('POST', simklQ(path), { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': 'TellyAddicts/1' },
+      Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&')).then(JSON.parse);
+  }
+  function simklSave(j) {
+    simkl = Object.assign({}, simkl, { at: j.access_token, rt: j.refresh_token || (simkl && simkl.rt) || '', exp: Date.now() + (j.expires_in || 604800) * 1000 });
+    store.set('simkl1', simkl);
+  }
+  /** A working access token: the saved one, or a fresh one from the refresh token (they last 7 days). Signed out when Simkl refuses. */
+  function simklTok() {
+    if (!simkl || !simklId) return Promise.reject(new Error('not signed in to Simkl'));
+    if (Date.now() < simkl.exp - 3600000) return Promise.resolve(simkl.at);
+    return simklForm('/oauth2/token', { grant_type: 'refresh_token', client_id: simklId, refresh_token: simkl.rt }).then(function (j) { simklSave(j); return simkl.at; }, function (e) {
+      if (/HTTP 40[01]/.test(e.message)) { dlog('SIMKL signed out: the refresh was refused (' + e.message + ')'); simkl = null; store.set('simkl1', null); simklReset(); }
+      throw e;
+    });
+  }
+  function simklApi(method, path, body) {
+    return simklTok().then(function (t) {
+      return httpx(method, simklQ(path), { Authorization: 'Bearer ' + t, Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'TellyAddicts/1' }, body ? JSON.stringify(body) : undefined)
+        .then(function (x) { return x ? JSON.parse(x) : {}; });
+    });
+  }
+  /** Sign in: a QR code for simkl.com/pin with the code filled in, and the code itself; the TV asks every few seconds until it is approved. */
+  function simklConnect() {
+    toast('Asking Simkl for a sign-in code\u2026', 3000);
+    var ask = function () { return simklForm('/oauth2/device', { client_id: simklId, scope: 'media:read media:write' }); };
+    ask().then(null, function (e) { if (/timeout/.test(e.message)) return ask(); throw e; }).then(function (d) {     // the TV's first request to Simkl can be slow: one more try
+      if (!d || !d.device_code) throw new Error('no code');
+      var until = Date.now() + (d.expires_in || 900) * 1000, busy = false;
+      var back = function () { clearInterval(adPoll); adClose(); openOpts(); };
+      adOpen({ title: 'Sign in to Simkl', sub: 'with your phone', back: back, foot: ['Back'], qr: d.verification_uri_complete || 'https://simkl.com/pin', i: 0, rows: [
+        { t: '1', n: 'Scan the code with your phone', dim: true, f: function () {} },
+        { t: '', n: 'or go to simkl.com/pin', dim: true, f: function () {} },
+        { t: '', n: 'Code  ' + d.user_code, dim: true, f: function () {} },
+        { t: '2', n: 'Approve Telly Addicts', dim: true, f: function () {} }] });
+      clearInterval(adPoll);
+      adPoll = setInterval(function () {
+        if (busy) return;
+        if (Date.now() > until) { back(); toast('The Simkl code ran out. Try again.', 4000); return; }
+        busy = true;
+        simklForm('/oauth2/token', { grant_type: 'urn:ietf:params:oauth:grant-type:device_code', client_id: simklId, device_code: d.device_code }).then(function (j) {
+          clearInterval(adPoll); simkl = null; simklSave(j);
+          if (!/media:write/.test(j.scope || '')) dlog('SIMKL signed in read-only (scope ' + (j.scope || '?') + '): watched marks will not save');
+          return simklApi('GET', '/users/settings').then(function (u) { simkl.name = (u && u.user && u.user.name) || ''; store.set('simkl1', simkl); }, function () { /* the name is only for show */ });
+        }).then(function () {
+          dlog('SIMKL connected' + (simkl.name ? ' as ' + simkl.name : ''));
+          simklReset(); back(); toast('Simkl connected' + (simkl.name ? ' as ' + simkl.name : '') + '. Your lists are in Back to the Future.', 5000);
+        }, function (e) {
+          busy = false;
+          if (/HTTP 401/.test(e.message)) { back(); toast('Simkl did not accept the app ID. Check it in Options > Back to the Future.', 6000); }     // 400: not approved yet, ask again
+        });
+      }, (d.interval || 5) * 1000);
+    }).then(null, function (e) { toast('Could not get a Simkl sign-in code (' + e.message + '). Check the Simkl app ID.', 5000); dlog('SIMKL sign-in code failed: ' + e.message); });
+  }
+  function simklMenu() {
+    adOpen({ title: 'Simkl', sub: simkl && simkl.name ? 'signed in as ' + simkl.name : 'signed in', back: function () { adClose(); openOpts(); }, foot: ['OK Select', 'Back'], i: 0, rows: [
+      { t: '\u21bb', n: 'Refresh your lists', f: function () { simklReset(); adClose(); openOpts(); toast('Your Simkl lists will load again in Back to the Future', 3500); } },
+      { t: '\u270e', n: 'Change the Simkl app ID', f: function () { keyAsk('simkl'); } },
+      { t: '\u2715', n: 'Sign out of Simkl on this TV', f: function () { simkl = null; store.set('simkl1', null); simklReset(); adClose(); openOpts(); toast('Signed out of Simkl', 3000); } }] });
+  }
+  var SIMKL_ROWS = [['watching', 'Simkl \u00b7 Watching'], ['plantowatch', 'Simkl \u00b7 Plan to watch'], ['completed', 'Simkl \u00b7 Watched']], simklRowMemo = {};
+  function simklRows() {
+    return simkl ? SIMKL_ROWS.map(function (r) { return simklRowMemo[r[0]] || (simklRowMemo[r[0]] = { id: '_simkl_' + r[0], name: r[1], k: 'btf', ch: [], simkl: r[0] }); }) : [];
+  }
+  function simklReset() { simklRowMemo = {}; Object.keys(odData).forEach(function (id) { if (id.indexOf('_simkl_') === 0) delete odData[id]; }); odRowsMemo = null; }
+  /** One list as Back to the Future titles (their details and episodes come from Cinemeta by IMDb number), newest first. */
+  function simklLoad(row) {
+    if (odData[row.id] || row._busy) return;
+    row._busy = true;
+    simklApi('GET', '/sync/all-items/all/' + row.simkl /* the plain list has titles, posters and IMDb numbers; extended=ids_only drops the titles */).then(function (j) {
+      var l = [];
+      ['movies', 'shows', 'anime'].forEach(function (k) {
+        ((j && j[k]) || []).forEach(function (it) {
+          var m = it.movie || it.show || it.anime || {}, ids = m.ids || {}, film = k === 'movies';
+          if (!ids.imdb || !m.title) return;                     // Cinemeta and the stream addons find titles by IMDb number
+          l.push({ name: film && m.year ? m.title + ' (' + m.year + ')' : m.title, film: film, btf: { base: 'simkl', type: film ? 'movie' : 'series', id: ids.imdb, addon: 'Simkl' },
+                   imdb: ids.imdb, stub: true, eps: [], sea: [], flat: [], yr: m.year || 0, cert: '', nEps: 0, nSea: 0, btfLogo: '', btfDesc: '', btfGen: '', btfRun: '',
+                   _btfk: { poster: m.poster ? 'https://wsrv.nl/?url=https://simkl.in/posters/' + m.poster + '_m.webp' : '', back: '' }, _sk: it.last_watched_at || it.added_to_watchlist_at || '' });
+        });
+      });
+      l.sort(function (a, b) { return a._sk < b._sk ? 1 : a._sk > b._sk ? -1 : 0; });
+      row.page = l.slice();
+      if (l.length > OD_ROW_MAX) { l = l.slice(0, OD_ROW_MAX); l.push({ name: 'See more', more: row, stub: false, eps: [], sea: [], flat: [], btfDesc: 'Everything in ' + row.name + ', as a wall of posters.' }); }
+      odData[row.id] = { shows: l };
+      dlog('SIMKL ' + row.simkl + ': ' + row.page.length + ' titles');
+    }, function (e) { odData[row.id] = { shows: [] }; dlog('SIMKL ' + row.simkl + ' did not load: ' + e.message); }).then(function () {
+      row._busy = false; odRowsMemo = null; odHeroPick();
+      if (odOpen && odView === 'home') odRender();
+    });
+  }
+  /** Played to 85% in Back to the Future: mark it watched on Simkl, once. */
+  function simklWatched(b, pos, dur) {
+    if (!simkl || !dur || pos / dur < 0.85 || !b || !b.g || !b.g.imdb) return;
+    var k = b.g.imdb + (b.g.film ? '' : ':' + b.s + 'x' + b.e), done = store.get('simklmk1') || {};
+    if (done[k]) return;
+    done[k] = Date.now(); var ks = Object.keys(done); if (ks.length > 500) delete done[ks[0]]; store.set('simklmk1', done);
+    var body = b.g.film ? { movies: [{ ids: { imdb: b.g.imdb } }] } : { shows: [{ ids: { imdb: b.g.imdb }, seasons: [{ number: b.s, episodes: [{ number: b.e }] }] }] };
+    simklApi('POST', '/sync/history', body).then(function (r) {
+      var nf = r && r.not_found, miss = nf && ((nf.movies || []).length + (nf.shows || []).length + (nf.episodes || []).length);
+      dlog('SIMKL marked watched: ' + b.g.name + (b.g.film ? '' : ' S' + b.s + 'E' + b.e) + (miss ? ' (but Simkl did not find it)' : ''));
+      simklReset();
+    }, function (e) { delete done[k]; store.set('simklmk1', done); dlog('SIMKL could not mark ' + b.g.name + ' watched: ' + e.message); });
   }
   // ---- going into Back to the Future: a jump through time, under 3 s. A stainless gull-wing car (pixel art drawn here, like the guide's
   // plough) races across a night road, the speedometer climbs to 88, a flash, and it is gone, leaving two lines of fire burning where its
@@ -5621,8 +5734,30 @@
     odRender(); return true;
   }
   /** A title's page: its details and (series) episodes from its addon when it gives them, else from Cinemeta. */
+  /** A Back to the Future film's cast (with photos) and similar films, from TMDB by its IMDb number; needs the TMDB key. */
+  function btfTmdb(g) {
+    if (!g.film || !tmdbKey || g._tm) return Promise.resolve();
+    g._tm = 1;
+    var id = g._tmdb ? Promise.resolve(g._tmdb) : g.imdb ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) { var m = r && r.movie_results && r.movie_results[0]; return m ? m.id : 0; }) : Promise.resolve(0);
+    return id.then(function (tid) {
+      if (!tid) return;
+      return Promise.all([tmdbGet('/movie/' + tid + '/credits'), tmdbGet('/movie/' + tid + '/recommendations')]).then(function (a) {
+        g._cast = ((a[0] && a[0].cast) || []).slice(0, 10).map(function (c) { return { n: c.name, c: c.character || '', p: c.profile_path ? TMDB_ART + 'w185' + c.profile_path : '' }; });
+        g._recs = ((a[1] && a[1].results) || []).filter(function (r) { return r.title && r.poster_path; }).slice(0, 8).map(function (r) {
+          var y = +String(r.release_date || '').slice(0, 4) || 0;
+          return { name: r.title + (y ? ' (' + y + ')' : ''), film: true, btf: { base: 'tmdb', type: 'movie', id: 'tmdb:' + r.id, addon: 'TMDB' }, imdb: '', _tmdb: r.id, yr: y,
+                   stub: true, eps: [], sea: [], flat: [], cert: '', nEps: 0, nSea: 0, btfLogo: '', btfDesc: r.overview || '', btfGen: '', btfRun: '',
+                   _btfk: { poster: TMDB_ART + 'w342' + r.poster_path, back: r.backdrop_path ? TMDB_ART + 'w780' + r.backdrop_path : '' } };
+        });
+        g._relB = null;
+      });
+    }).then(null, function (e) { dlog('TMDB cast and similar films for ' + g.name + ' failed: ' + (e && e.message)); });
+  }
   function btfHydrate(g) {
     if (g._hp) return g._hp;
+    if (!g.imdb && g._tmdb && tmdbKey) {                 // a similar film from TMDB: its IMDb number first, for its details and the stream addons
+      return (g._hp = tmdbGet('/movie/' + g._tmdb + '/external_ids').then(function (x) { g._hp = null; g.imdb = (x && x.imdb_id) || ''; if (!g.imdb) throw new Error('no IMDb number'); return btfHydrate(g); }, function (e) { g._hp = null; throw e; }));
+    }
     var b = g.btf, a = btfAddons.filter(function (x) { return x.base === b.base; })[0], mr = a && a.meta;
     var own = mr && mr.types.indexOf(b.type) >= 0 && (!mr.pre || mr.pre.some(function (p) { return b.id.indexOf(p) === 0; }));
     var url = own ? b.base + '/meta/' + b.type + '/' + encodeURIComponent(b.id) + '.json' : g.imdb ? 'https://v3-cinemeta.strem.io/meta/' + b.type + '/' + g.imdb + '.json' : '';
@@ -5654,6 +5789,7 @@
         if (!g.eps.length) throw new Error('no episodes listed for ' + g.name);
       }
       g.flat = g.eps.slice(); g.stub = false; g.nSea = g.film ? 0 : g.sea.length; g.metaP = Promise.resolve();
+      if (g.film) btfTmdb(g).then(function () { if (odOpen && odView === 'show' && odSel().g === g) odRender(); });     // cast and More like this arrive a moment later
       return g;
     }));
   }
@@ -5769,6 +5905,18 @@
     };
     return pool(adLive(), 3, viaAddon).then(function (l) { return (l || []).filter(Boolean)[0] || viaCinemeta(); }).then(done);
   }
+  /** A link whose name or file names a different episode (S11E01 or 1x06 for S01E01): some addons (Easynews++) send the whole show. Season packs with no episode number pass. */
+  function adOtherEp(s, ep, film) {
+    if (film || !ep || !(ep.s > 0) || !(ep.e > 0)) return false;
+    var t = [s.name, s.title, s.description, s.behaviorHints && s.behaviorHints.filename].join(' ').replace(/[\s._-]+/g, ' '), m, seen = false;
+    var re = /\bS(\d{1,2}) ?E(\d{1,3})(?:(?: ?-? ?E| ?- ?)(\d{1,3}))?\b|\b(\d{1,2})x(\d{2,3})\b/gi;
+    while ((m = re.exec(t))) {
+      var sn = +(m[1] || m[4]), e1 = +(m[2] || m[5]), e2 = m[3] ? +m[3] : e1;
+      seen = true;
+      if (sn === ep.s && ep.e >= e1 && ep.e <= Math.max(e1, e2)) return false;      // this episode (or a range holding it)
+    }
+    return seen;
+  }
   function adQuality(s) { var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || ''); return /2160p|\b4k\b/i.test(t) ? 2160 : /1080/.test(t) ? 1080 : /720/.test(t) ? 720 : /uhd/i.test(t) ? 2160 : /480|\bsd\b/i.test(t) ? 480 : 0; }
   function adSize(s) {
     var t = (s.title || '') + ' ' + (s.description || ''), m = /(\d+(?:\.\d+)?)\s*(GB|MB)/i.exec(t);
@@ -5874,8 +6022,10 @@
       var show = function (final) {
         if (!ad) return;
         var list = adRank(all, g).filter(function (x) { return !libUrls[libKey(x.s.ytId ? 'yt:' + x.s.ytId : x.s.url)]; });     // the same file as a library copy: listed once, as the library's
-        // the list you choose from: highest resolution first (links with a problem still last); Auto play keeps adRank's own pick (1080p first)
-        if (!auto) list = list.slice().sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.q || 0) - (a.q || 0); });
+        // the list you choose from: your addons in the order set in Options, each one's links highest resolution first (links with a problem
+        // still last); Auto play keeps adRank's own pick (1080p first)
+        var aOrd = function (x) { for (var i = 0; i < addons.length; i++) if (addons[i].name === x.addon) return i; return addons.length; };
+        if (!auto) list = list.slice().sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || aOrd(a) - aOrd(b) || (b.q || 0) - (a.q || 0); });
         ad.rows = list.map(function (x) {
           // where it comes from on the left (the built-in addon, a debrid service, another addon), the quality and size on the right
           var kind = x.addon === (window.TELLYADDON && TELLYADDON.NAME) ? 'Telly Addicts' : adIsDebrid(x.s) ? 'Debrid' : 'Addon';
@@ -5895,8 +6045,10 @@
       };
       targets.forEach(function (a) {
         adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), adWait(a)).then(function (t) {
-          var ss = (JSON.parse(t).streams || []);
+          var ss = (JSON.parse(t).streams || []), n0 = ss.length;
           a.bad = false;
+          ss = ss.filter(function (s) { return !adOtherEp(s, ep, film); });
+          if (ss.length < n0) dlog('SOURCES ' + a.name + ': ' + (n0 - ss.length) + ' of ' + n0 + ' links were other episodes, left out');
           ss.slice(0, 40).forEach(function (s) {
             var label = String(s.title || s.description || s.name || 'Stream').split('\n')[0].slice(0, 90);
             all.push({ s: s, q: adQuality(s), size: adSize(s), why: adWhy(s), label: label, addon: a.name });
@@ -5993,7 +6145,7 @@
         var all = [], answered = 0;
         targets.forEach(function (a) {
           adTmo(adHttp(a.base + '/stream/' + type + '/' + encodeURIComponent(id).replace(/%3A/g, ':') + '.json'), adWait(a)).then(function (t) {
-            (JSON.parse(t).streams || []).slice(0, 40).forEach(function (s) {
+            (JSON.parse(t).streams || []).filter(function (s) { return !adOtherEp(s, ep, film); }).slice(0, 40).forEach(function (s) {
               all.push({ s: s, q: adQuality(s), size: adSize(s), why: adWhy(s), label: String(s.title || s.description || s.name || 'Stream').split('\n')[0].slice(0, 90), addon: a.name });
             });
           }).catch(function () { /* this addon did not answer */ }).then(function () {
@@ -6922,7 +7074,7 @@
     { id: 'play', rows: ['player', 'buf', 'ads', 'yt'] },
     { id: 'help', rows: ['rel', 'about'] },
     { id: 'exp', rows: ['exp', 'startup', 'ldscr', 'uisize', 'mc', 'rw', 'uk', 'addons', 'ammain', 'depg', 'join', 'adlang', 'adrec', 'adcut', 'dbgopen'] },
-    { id: 'btf', rows: ['btfcat'] },
+    { id: 'btf', rows: ['btfcat', 'simkl'] },
     { id: 'debug', rows: ['live', 'log', 'epg', 'gaps', 'hidlist'] }
   ];
   var OPTS = [];
@@ -6936,6 +7088,7 @@
     if (id === 'ldscr') return expOn ? LD[ldIdx].label : 'Turn Experimental on first';
     if (id === 'startup') return !expOn ? 'Turn Experimental on first' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
     if (id === 'addons') return addons.length ? addons.length + ' installed  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
+    if (id === 'simkl') return !simklId ? 'Not connected  \u00b7  OK to sign in' : simkl ? 'Connected' + (simkl.name ? ' as ' + simkl.name : '') + '  \u00b7  OK for options' : 'Not connected  \u00b7  OK to sign in with a QR code';
     if (id === 'btfcat') return btfAddons.length ? btfAddons.length + ' added  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
     if (id === 'ammain') return amOn ? 'On  \u00b7  library links are the fallback' : 'Off';
     if (id === 'depg') return depgOn ? 'On  \u00b7  ' + (veStat.virtual ? veStat.virtual + ' extra episodes in the guides' : 'building episode lists') : 'Off';
@@ -7050,7 +7203,7 @@
   }
 
   var NEEDS_EXP = { startup: 1, ldscr: 1, uisize: 1, addons: 1, ammain: 1, depg: 1, join: 1 };           // greyed out while Experimental is off
-  var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1 };   // rows that do something on OK, so they show no left/right arrows
+  var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1, simkl: 1 };   // rows that do something on OK, so they show no left/right arrows
   // one line under the list saying what the highlighted row is for
   var OPT_HELP = {
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
@@ -7097,6 +7250,7 @@
     log: 'What failed to play and why, ready to send when something goes wrong.',
     live: 'On: the debug log, the screen and a remote can be opened from a browser on the same Wi-Fi at the address shown here (no code), so a problem can be looked at without sending anything. Once it is on it stays on: it starts again by itself each time the app launches, until you switch it off here.',
     gaps: 'Shows with episodes or seasons missing, set against the episode guide.',
+    simkl: 'Your Simkl lists (Watching, Plan to watch, Watched) as rows in Back to the Future, and what you finish there marked watched on Simkl. Sign in by scanning a QR code with your phone.',
     hidlist: 'Every show and film hidden on this TV and when, ready to send to the scraper so they can be taken out of the library. Nothing is removed from here.'
   };
   var optsShown = {};     // what each row last said, so a key press only touches the rows that changed
@@ -7327,6 +7481,7 @@
     else if (id === 'dbgopen') { if (!expOn) toast('Turn Experimental on first', 3000); else changeDbgOpen(); }
     else if (id === 'addons') { if (!expOn) toast('Turn Experimental on first', 3000); else { adList(0); } }
     else if (id === 'btfcat') btfList(0);
+    else if (id === 'simkl') { if (!simklId) keyAsk('simkl'); else if (simkl) simklMenu(); else simklConnect(); }
     else if (id === 'sched') csOpen((cur && cur.ch) || gChan, 'opts');
     else if (id === 'ar') changeAr(d);
     else if (id === 'fx') changeFx(d);
@@ -8776,6 +8931,7 @@
   }
   /** Load the channels of a genre row, one at a time with a breath between, and redraw as each arrives. */
   function odEnsureRow(row) {
+    if (row && row.simkl) { simklLoad(row); return; }
     if (row && row.btf) { btfLoad(row); return; }
     if (!row || !row.ch || row._busy) return;
     var todo = row.ch.map(function (id) { return odCh[id]; }).filter(function (c) { return c && !odData[c.id]; });
@@ -8833,7 +8989,7 @@
     setTimeout(function () { odRowsMemo = null; }, 0);
     odCh = {}; odChannels().forEach(function (c) { odCh[c.id] = c; });
     var kind = odKind();
-    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfCwRow() || [], btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
+    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfCwRow() || [], simklRows(), btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
     var out = [];
     if (odJumpRow) out.push(odJumpRow);
     if (odData._sr && odData._sr.shows.length) out.push(srPseudo);
@@ -9343,6 +9499,7 @@
   }
   /** What the film page's row holds: { head, items, cur } or null when there is nothing worth a row. */
   function odRelFor(g) {
+    if (g && g.btf) return g._recs && g._recs.length ? g._relB || (g._relB = { head: 'More like this', items: g._recs.map(function (x) { return { g: x, k: LIBROUTE.norm(x.name), y: x.yr }; }), cur: -1 }) : null;
     if (!g || !g.film || !g.eps[0]) return null;
     var f = filmFor(g.eps[0].p); if (!f) return null;
     var pool = odFilmPool(), key = LIBROUTE.norm(g.name), sk = key + '|' + odPoolSig + '|' + (f.col || '');
@@ -9377,7 +9534,7 @@
   function odRenderFilm(g) {
     var sh = $('odshow'), rel = null, f = null;
     if (g.film && g.eps[0]) { f = filmFor(g.eps[0].p); rel = odRelFor(g); }
-    var cast = f && f.cast ? f.cast.filter(function (m) { return m.n; }) : [];
+    var cast = g.btf ? g._cast || [] : f && f.cast ? f.cast.filter(function (m) { return m.n; }) : [];
     var mode = !g.film ? '' : rel ? 'fr' : cast.length ? 'fc' : 'fb';
     if (sh.getAttribute('data-fm') !== mode) { if (mode) sh.setAttribute('data-fm', mode); else sh.removeAttribute('data-fm'); }
     var cl = $('odcast');

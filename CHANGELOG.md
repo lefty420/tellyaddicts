@@ -7,6 +7,11 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.17 — 2026-12-01
+- **Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.
+- **Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.
+- **Remove from favourites in Favourites always works**: hold OK on a title there and Remove from favourites is in the menu even if the title will not open.
+
 ## Alpha 0.56.16 — 2026-12-01
 - **Mark as watched and Mark as unwatched in Back to the Future.** Hold OK on a title: on a film it marks the film, on a series the episode you were last on (or the whole show). It is kept on the TV and, when you are signed in to Simkl, on Simkl too.
 - **Nicer pop-up messages.** Every message (Removed from favourites, Marked as watched, Could not reach…) is now a card in the top-right corner, just under the On Demand bar, sliding in from the edge, instead of a box that moved between the top and bottom of the screen.

@@ -1,14 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.16",
-  "version": "0.56.16",
-  "code": 5616,
+  "name": "Alpha 0.56.17",
+  "version": "0.56.17",
+  "code": 5617,
   "date": "2026-12-01",
   "notes": [
-    "**Mark as watched and Mark as unwatched** in the hold-OK menus of On Demand and Back to the Future. On a film it marks the film; on an episode (hold OK on it in the show's page) that episode; on a show's card the whole show. It is kept on the TV (the tick, Hide watched) and, when you are signed in to Simkl, on Simkl too."
+    "**Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.",
+    "**Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.",
+    "**Remove from favourites in Favourites always works**: hold OK on a title there and Remove from favourites is in the menu even if the title will not open."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.16",
+      "date": "2026-12-01",
+      "notes": [
+        "**Mark as watched and Mark as unwatched in Back to the Future.** Hold OK on a title: on a film it marks the film, on a series the episode you were last on (or the whole show). It is kept on the TV and, when you are signed in to Simkl, on Simkl too.",
+        "**Nicer pop-up messages.** Every message (Removed from favourites, Marked as watched, Could not reach…) is now a card in the top-right corner, just under the On Demand bar, sliding in from the edge, instead of a box that moved between the top and bottom of the screen."
+      ]
+    },
     {
       "name": "Alpha 0.56.15",
       "date": "2026-12-01",
@@ -66,15 +76,6 @@ window.RELEASE = {
       "notes": [
         "**Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only.",
         "**Hidden shows report (Options > Debug).** Lists every show and film hidden on this TV, with the date each was hidden (shows hidden before this version say so), and gives an address to open on a phone or computer on the same Wi-Fi with the list ready to send to the scraper, so they can be taken out of the library later. Nothing is removed yet."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.8",
-      "date": "2026-11-29",
-      "notes": [
-        "**Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back \"TVmaze has nothing\". On TMDB, a TV special that's filed as a film is found too. JavaScript only.",
-        "**Game On is off the Kids tab.** It was on the teen channel's list, but the Game On in the library is the 1995 BBC sitcom, not a children's show. It stays on Comedy and 90s Sitcoms. A list change: it reaches the TV once pushed, no new APK needed.",
-        "**Disney Shorts.** The classic Disney cartoons are one show now, Disney Shorts, instead of a dozen (Mickey Mouse, Donald Duck, Goofy, Pluto, Silly Symphonies and the rest). Inside it each character has its own section in place of seasons, with the cartoons in date order. The YouTube uploads filed as Disney Animated Shorts join it too. The Disney TV series (Gummi Bears, DuckTales, TaleSpin, Darkwing Duck, Goof Troop, Rescue Rangers, Gargoyles) stay shows of their own, and are now on the Disney channel as well as CITV and the cartoon channels (a list change: it reaches the TV once pushed). The cartoons' names are tidied too: no uploader's catalogue number in front (\"03B The Barn Dance Print\" is The Barn Dance) and no \"Print\", \"Colorized\", \"HD\" or file ending after. A character picked as another show on this TV with Choose the right show (Donald Duck as Disney Animated Shorts, say) still goes in Disney Shorts, and Disney Shorts has its own poster. On Demand's saved show lists are rebuilt once to pick this up."
       ]
     }
   ]

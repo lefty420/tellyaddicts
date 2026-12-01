@@ -5075,6 +5075,8 @@
       items.push({ t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { gmClose(); csClose(); adFromProg(p, c, true); } });
       items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { gmClose(); csClose(); adFromProg(p, c, false); } });
     }
+    var shw = { name: gmName(p), chan: c };
+    items.push({ t: mlHas(shw) ? 'Remove show from favourites' : 'Add show to favourites', sub: shw.name, f: function () { gmClose(); mlToggle(shw); } });
     items.push({ t: 'Options', sub: 'Settings, help and debug', f: function () { gmClose(); csClose(); openOpts(); } });
     gm = { items: items, i: 0, title: gmName(p), sub: fmtTime(b.startMs) + '  ' + c.n + '  ' + c.name };
     gmRender();
@@ -5736,6 +5738,7 @@
     if (resume) items.push({ t: 'Play from the start', sub: g.name, f: play(true, true) });
     if (adLive().length) items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: play(false, false) });
     Array.prototype.push.apply(items, markItems(g, g.film ? null : be ? ep : null, odmClose));
+    items.push({ t: mlHas(g) ? 'Remove from favourites' : 'Add to favourites', sub: g.name, f: function () { odmClose(); mlToggle(g); odRender(); } });
     if (be) items.push({ t: 'Remove from Continue watching', sub: g.name, f: function () { odmClose(); btfCwDrop(g); odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
     items.push({ t: 'Open', sub: 'Details' + (g.film ? '' : ' and episodes'), f: function () { odmClose(); odJumpTo(g); odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function () { toast('Could not open that title', 2500); }); } });
     optsLast(items);
@@ -8817,16 +8820,23 @@
   function mlToggle(g) {
     var l = mlGet().slice(), k = LIBROUTE.norm(g.name), at = -1;
     l.forEach(function (e, n) { if (e.k === k) at = n; });
-    if (at >= 0) l.splice(at, 1); else l.unshift({ k: k, n: g.name, ch: g.chan ? g.chan.id : '' });
+    var rc = odSel().c, ch = g.chan ? g.chan.id : rc && odCh[rc.id] ? rc.id : '';      // a genre or Continue watching row's show still knows its channel
+    if (at >= 0) l.splice(at, 1); else l.unshift(g.btf ? { k: k, n: g.name, ch: '', b: btfCwSnap(g) } : { k: k, n: g.name, ch: ch });
     mlList = l.slice(0, 40); store.set('mylist1', mlList); mlSig = ''; odRowsMemo = null;
     toast(at >= 0 ? 'Removed ' + g.name + ' from Favourites' : 'Added ' + g.name + ' to Favourites', 2200);
   }
   /** My list: the shows added from a show page, from the channels that are loaded. */
+  var mlBtf = {};
   function odMyRow() {
     var l = mlGet(), out = [], sig = '';
+    var find = function (r, k) { if (r && r.shows) for (var i = 0; i < r.shows.length; i++) if (LIBROUTE.norm(r.shows[i].name) === k) return r.shows[i]; return null; };
     l.forEach(function (e) {
-      var r = odData[e.ch], g = null;
-      if (r && r.shows) for (var i = 0; i < r.shows.length; i++) if (LIBROUTE.norm(r.shows[i].name) === e.k) { g = r.shows[i]; break; }
+      var g = null;
+      if (e.b) g = mlBtf[e.k] || (mlBtf[e.k] = Object.assign({ stub: true, eps: [], sea: [], flat: [], cert: '', nEps: 0, nSea: 0 }, e.b));
+      else if (e.ch) {
+        if (!odData[e.ch] && odCh[e.ch]) odLoadChannel(odCh[e.ch]).then(function () { mlSig = ''; odRowsMemo = null; if (odOpen) odRender(); });     // its channel is not loaded yet: load it, then draw again
+        g = find(odData[e.ch], e.k);
+      } else for (var id in odData) if (id.charAt(0) !== '_' && (g = find(odData[id], e.k))) break;     // saved before the channel was kept: any loaded channel
       if (g) { out.push(g); sig += e.k + ','; }
     });
     if (!out.length) return null;
@@ -8907,15 +8917,15 @@
   // What the film rows need to know about a film without reading its details each time: its genres (lower case, for the Films tab's
   // genre rows), its TMDb film series and its release date (so a series stays together, in order). From the film database when it is
   // loaded, else from the film's own details, read in the background a few at a time and remembered (filmmeta1).
-  var odFm = null, odFgGen = 0, odFgQ = [], odFgBusy = false, odFgSave = 0;
+  var odFmeta = null, odFgGen = 0, odFgQ = [], odFgBusy = false, odFgSave = 0;
   function odFilmMeta(g) {
-    if (!odFm) {
-      odFm = store.get('filmmeta1') || {};
-      if (filmdb) filmdb.forEach(function (f) { if (f && f.tm && !odFm[f.tm]) odFm[f.tm] = { g: String(f.g || '').toLowerCase(), c: +f.col || 0, a: String(f.a || f.y || '') }; });
+    if (!odFmeta) {
+      odFmeta = store.get('filmmeta1') || {};
+      if (filmdb) filmdb.forEach(function (f) { if (f && f.tm && !odFmeta[f.tm]) odFmeta[f.tm] = { g: String(f.g || '').toLowerCase(), c: +f.col || 0, a: String(f.a || f.y || '') }; });
     }
     var k = g && (g.k || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.filmKey)) || '';
     if (!k) return null;
-    if (odFm[k] !== undefined) return odFm[k];
+    if (odFmeta[k] !== undefined) return odFmeta[k];
     if (odFgQ.indexOf(k) < 0) { odFgQ.push(k); odFgRun(); }
     return null;
   }
@@ -8926,13 +8936,13 @@
     var batch = odFgQ.splice(0, 6);
     Promise.all(batch.map(function (k) {
       return storeRead('film1:' + k).then(function (f) {
-        odFm[k] = f ? { g: String(f.genres || '').toLowerCase(), c: +f.col || 0, a: String(f.released || '') } : { g: '', c: 0, a: '' };
-      }, function () { odFm[k] = { g: '', c: 0, a: '' }; });
+        odFmeta[k] = f ? { g: String(f.genres || '').toLowerCase(), c: +f.col || 0, a: String(f.released || '') } : { g: '', c: 0, a: '' };
+      }, function () { odFmeta[k] = { g: '', c: 0, a: '' }; });
     })).then(function () {
       odFgBusy = false;
       if (odFgQ.length) { setTimeout(odFgRun, 30); return; }
       odFgGen++; odRowsMemo = null; odGKey = '';                // every film asked for is in: the film rows are made again, once
-      clearTimeout(odFgSave); odFgSave = setTimeout(function () { try { store.set('filmmeta1', odFm); } catch (e) { /* read again next time */ } }, 2000);
+      clearTimeout(odFgSave); odFgSave = setTimeout(function () { try { store.set('filmmeta1', odFmeta); } catch (e) { /* read again next time */ } }, 2000);
       if (odOpen && odView === 'home') odRenderSoon(); else if (odOpen && odView === 'grid') odRender();
     });
   }
@@ -9704,7 +9714,7 @@
     b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
     if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] : null, false, adLibCopies(e0.p)); } });
     if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & more like this', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
-    if (!g.btf) b.push({ t: mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });
+    b.push({ t: mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });
     return b;
   }
   var odRailSig = '', odEpSig = '', odEpBase = '', odEpTop = 0;
@@ -10262,14 +10272,15 @@
   }
   /** Hold OK on a show in Favourites: play it, or take it off / put it on the list. */
   function odFavTitleMenu(g) {
-    odHydrate(g).then(function () {
-      var b0 = odBtns(g)[0];
-      odm = { mode: 'menu', g: g, i: 0, title: g.name, items: [
-        { t: 'Open', sub: 'Its page in On Demand', f: function () { odmClose(); odJumpTo(g); odOpenShow(); } },
-        { t: mlHas(g) ? 'Remove from favourites' : 'Add to favourites', sub: g.name, f: function () { odmClose(); mlToggle(g); odRender(); } }] };
-      if (b0) odm.items.unshift({ t: b0.t.indexOf('Resume') >= 0 ? 'Resume' : 'Play', sub: b0.t.replace(/^[^A-Za-z]+/, ''), f: function () { odmClose(); odJumpTo(g); b0.f(); } });
+    var rm = { t: 'Remove from favourites', sub: g.name, f: function () { odmClose(); if (mlHas(g)) mlToggle(g); odFm = Math.max(0, Math.min(odFm, odFavShows().length - 1)); odRender(); } };
+    var show = function (ok) {
+      var b0 = ok ? odBtns(g)[0] : null, items = [rm];
+      if (ok) items.unshift({ t: 'Open', sub: 'Its page', f: function () { odmClose(); odJumpTo(g); odOpenShow(); } });
+      if (b0) items.unshift({ t: b0.t.indexOf('Resume') >= 0 ? 'Resume' : 'Play', sub: b0.t.replace(/^[^A-Za-z]+/, ''), f: function () { odmClose(); odJumpTo(g); b0.f(); } });
+      odm = { mode: 'menu', g: g, i: 0, title: g.name, items: items };
       odmRender();
-    }, function () { toast('Could not open that show', 2500); });
+    };
+    odHydrate(g).then(function () { show(true); }, function () { show(false); });     // a title that will not open can still be removed
   }
   function odmFavCard(c) {
     odm = { mode: 'menu', g: null, i: 0, title: c.name, items: [
@@ -10444,6 +10455,8 @@
     if (expOn && adLive().length && g.prog && !g.prog.ad) items.push(
       { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adFromProg(g.prog, c, true); } },
       { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adFromProg(g.prog, c, false); } });
+    var shw = { name: g.prog ? gmName(g.prog) || g.name : g.name, chan: c };      // the show that is on, as the guide's menu adds it
+    items.push({ t: mlHas(shw) ? 'Remove show from favourites' : 'Add show to favourites', sub: shw.name, f: function () { odmClose(); mlToggle(shw); odRowsMemo = null; odRender(); } });
     items.push(
       { t: isFav(c) ? 'Remove channel from favourites' : 'Add channel to favourites', sub: c.n + '  ' + c.name, f: function () { odmClose(); favToggle(c); odRowsMemo = null; odRender(); } },
       { t: 'Options', sub: 'Settings, help and debug', f: function () { odmClose(); openOpts(); } });

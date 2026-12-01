@@ -2876,6 +2876,7 @@
     if (live) b.push({ t: 'Keep watching', play: 1, f: function () { closeInfo(); } });
     else b.push({ t: 'Watch now', play: 1, f: function () { infoPlay(cp.ch, p, 0); } });
     if (ref && !p.ad) b.push({ t: 'Next episode', f: function () { infoPlay(cp.ch, p, 1); } });
+    if ((ref || film) && !p.ad && expOn && adLive().length) b.push({ t: 'Find sources', f: function () { closeInfo(); adFromProg(p, cp.ch, false); } });
     if (!p.ad && !live) b.push({ t: film ? 'Hide this film' : 'Hide this show', f: function () {
       var name = film ? p.title : gmName(p);
       closeInfo(); hideShow(name, film);
@@ -4856,9 +4857,9 @@
       toast('Noted in the debug log', 2500);
     } });
     // five items at most on the first screen; everything else sits under More...
-    var TOPS = /^(Watch from the start|Episodes|Add show to|Remove show from|Add channel to|Remove channel from)/;
+    var TOPS = /^(Watch from the start|Episodes|Auto play with debrid|Find sources|Add show to|Remove show from|Add channel to|Remove channel from)/;
     var first = items.filter(function (x) { return TOPS.test(x.t); }), rest = items.filter(function (x) { return !TOPS.test(x.t); });
-    first.sort(function (x, y) { function r(t) { return /^Watch/.test(t) ? 0 : /^Episodes/.test(t) ? 1 : /show/.test(t) ? 2 : 3; } return r(x.t) - r(y.t); });
+    first.sort(function (x, y) { function r(t) { return /^Watch/.test(t) ? 0 : /^Episodes/.test(t) ? 1 : /^Auto play/.test(t) ? 2 : /^Find sources/.test(t) ? 3 : /show/.test(t) ? 4 : 5; } return r(x.t) - r(y.t); });
     var top = { title: name, sub: c.n + '  ' + c.name };
     optsLast(rest);
     items = first;
@@ -5238,8 +5239,9 @@
       var r = document.createElement('div');
       r.className = 'csr' + (b.dim ? ' past' : '') + (i === ad.i ? ' sel' : '');
       var t = document.createElement('span'); t.className = 't'; t.textContent = b.t || ''; r.appendChild(t);
-      var nm = document.createElement('span'); nm.className = 'n'; nm.textContent = b.n || '';
-      if (b.s) { var s = document.createElement('i'); s.textContent = b.s; nm.appendChild(s); }
+      var nm = document.createElement('span'); nm.className = 'n';
+      if (b.s) { var s = document.createElement('i'); s.textContent = b.s; s.style.margin = '0 calc(1.2 * var(--uw)) 0 0'; nm.appendChild(s); }     // the addon first: a long stream name would cut it off
+      nm.appendChild(document.createTextNode(b.n || ''));
       r.appendChild(nm);
       var dd = document.createElement('span'); dd.className = 'd'; dd.textContent = b.d || ''; r.appendChild(dd);
       r.addEventListener('click', function () { if (ad.i === i) adAct(); else { ad.i = i; adRender(); } });
@@ -5586,6 +5588,21 @@
     for (var j = r0 * BTF_COLS; j < Math.min(w.list.length, (r0 + BTF_ROWS) * BTF_COLS); j++) gg.appendChild(odCard(w.list[j], j === w.i));
     if (w.busy && w.list.length <= (r0 + BTF_ROWS) * BTF_COLS) for (var q = 0; q < BTF_COLS && gg.children.length < BTF_COLS * BTF_ROWS; q++) gg.appendChild(odEl('div', 'odc odsk'));
   }
+  /** Hold OK on a Back to the Future title (a row or the wall): play or resume it, the addons, Continue watching, Options. */
+  function btfTitleMenu(g) {
+    var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
+    var ep = be && !g.film ? { s: be.s, e: be.e } : { s: g.film ? 0 : 1, e: g.film ? 0 : 1 }, ch = (cur && cur.ch) || ready()[0];
+    var resume = be && be.pos > 30 && (!be.dur || be.pos < be.dur - 60);
+    var play = function (fromStart, auto) { return function () { odmClose(); g._fromStart = fromStart; adSources(g, ep, false, ch, auto); }; };
+    var items = [{ t: resume ? 'Resume' : 'Play', sub: resume ? (g.film ? '' : 'S' + odPad(ep.s) + 'E' + odPad(ep.e) + '  \u00b7  ') + 'from ' + fmtPos(be.pos) : 'Find the best source and play it', f: play(false, true) }];
+    if (resume) items.push({ t: 'Play from the start', sub: g.name, f: play(true, true) });
+    if (adLive().length) items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: play(false, false) });
+    if (be) items.push({ t: 'Remove from Continue watching', sub: g.name, f: function () { odmClose(); btfCwDrop(g); odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
+    items.push({ t: 'Open', sub: 'Details' + (g.film ? '' : ' and episodes'), f: function () { odmClose(); odJumpTo(g); odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function () { toast('Could not open that title', 2500); }); } });
+    optsLast(items);
+    odm = { mode: 'menu', g: g, i: 0, items: items, title: g.name };
+    odmRender();
+  }
   function btfWallKey(k) {
     var w = btfW, n = w ? w.list.length : 0, back = k === 'GoBack' || k === 'Escape' || k === 'Backspace', ok = k === 'Enter' || k === ' ';
     if (!w || back) { btfW = null; odSetView('home'); odZn = 'rows'; odRender(); return true; }
@@ -5752,7 +5769,7 @@
     };
     return pool(adLive(), 3, viaAddon).then(function (l) { return (l || []).filter(Boolean)[0] || viaCinemeta(); }).then(done);
   }
-  function adQuality(s) { var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || ''); return /2160p|\b4k\b|uhd/i.test(t) ? 2160 : /1080/.test(t) ? 1080 : /720/.test(t) ? 720 : /480|\bsd\b/i.test(t) ? 480 : 0; }
+  function adQuality(s) { var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || ''); return /2160p|\b4k\b/i.test(t) ? 2160 : /1080/.test(t) ? 1080 : /720/.test(t) ? 720 : /uhd/i.test(t) ? 2160 : /480|\bsd\b/i.test(t) ? 480 : 0; }
   function adSize(s) {
     var t = (s.title || '') + ' ' + (s.description || ''), m = /(\d+(?:\.\d+)?)\s*(GB|MB)/i.exec(t);
     if (m) return m[2].toUpperCase() === 'GB' ? +m[1] * 1024 : +m[1];
@@ -5857,6 +5874,8 @@
       var show = function (final) {
         if (!ad) return;
         var list = adRank(all, g).filter(function (x) { return !libUrls[libKey(x.s.ytId ? 'yt:' + x.s.ytId : x.s.url)]; });     // the same file as a library copy: listed once, as the library's
+        // the list you choose from: highest resolution first (links with a problem still last); Auto play keeps adRank's own pick (1080p first)
+        if (!auto) list = list.slice().sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.q || 0) - (a.q || 0); });
         ad.rows = list.map(function (x) {
           // where it comes from on the left (the built-in addon, a debrid service, another addon), the quality and size on the right
           var kind = x.addon === (window.TELLYADDON && TELLYADDON.NAME) ? 'Telly Addicts' : adIsDebrid(x.s) ? 'Debrid' : 'Addon';
@@ -5911,6 +5930,8 @@
     if (odOpen) odClose(false);                               // the picture must not stay hidden behind On Demand
     dlog('ADDON PLAY ' + x.addon + ' | ' + x.label + ' | ' + url);
     odStart(ch, [{ p: prog, s: 0, e: 0 }], 0, offset || 0, '');
+    // addons as a main source (adFall.lib): a guide programme stays a guide programme, so the schedule carries on after it
+    if (adFall && adFall.lib && cur) { var lm = adFall.lib.me; cur.od = (lm && lm.od) || null; if (!cur.od) cur.am = { ch: adFall.lib.ch, index: adFall.lib.index }; }
     if (g.btf && cur && cur.od) { cur.od.btf = { g: btfCwSnap(g), s: ep.s || 0, e: ep.e || 0 }; btfCwPut(cur.od.btf, offset || 0, 0); }
   }
   // ---- Use addons as a main source (Options > Experimental): every programme with an episode number, and every film,
@@ -6109,7 +6130,6 @@
       var jo = joinOn && offset > 30 ? Math.round(offset) : 0;                // Join in progress: where the clock says the programme has got to
       if (jo) dlog('ADDONS MAIN SOURCE: joining ' + rq.g.name + ' at ' + jo + 's');
       adPlay(ch, rq.g, rq.ep, list[0], jo);
-      if (cur && cur.prog && cur.prog.addon) { if (me.od) cur.od = me.od; else cur.am = { ch: ch, index: index }; }
     };
     if (pre) { go(pre.list); return true; }
     amNote('Tuning\u2026');
@@ -6126,12 +6146,12 @@
     adSources({ name: String(name).replace(/\s*\(\d{4}\)\s*$/, ''), film: film, fk: film ? p.filmKey || '' : '', year: film ? filmYear(p) : 0, imdb: p.imdb || '' }, ref ? { s: ref.s, e: ref.e } : {}, !!p.addon, ch, !!auto, adLibCopies(p));
   }
   /** On Demand's hold-OK menu: add "Find sources" when Experimental is on and an addon is on. */
-  function adOdm(g) {
-    if (!odm || !adLive().length) return;
+  function adOdm(g, items) {
+    if (!expOn || !adLive().length) return;
     // the season and episode numbers are on the list entry, not on its programme (the programme's own were read as S01E01)
     var en = (odView === 'show' && g.sea && g.sea[odSea] && g.sea[odSea].eps[odEi]) || (g.flat && g.flat[0]) || {}, ep = en.p || {};
     var se = { s: en.s || ep.s, e: en.e || ep.e };
-    odm.items.splice(2, 0,
+    items.splice(items[0] && /^(Play|Resume)$/.test(items[0].t) ? 1 : 0, 0,
       { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adSources(g, se, false, null, true); } },
       { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adSources(g, se, false, null, false, adLibCopies(ep)); } });
   }
@@ -9498,6 +9518,8 @@
     if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? (odDated(g.name) ? ' ' + odMdText(rs.e) + ' ' + rs.s : ' S' + odPad(rs.s) + 'E' + odPad(rs.e)) : ''), f: function () { odPlay(rs); } });
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;
     b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
+    if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] : null, false, adLibCopies(e0.p)); } });
+    if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & more like this', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
     if (!g.btf) b.push({ t: mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });
     return b;
   }
@@ -9796,6 +9818,7 @@
         else if (odFz === 'mine') { var fg = odFavShows()[odFm]; if (fg) odFavTitleMenu(fg); }
       }
       else if (odView === 'grid' && odGz === 'list') { var gc = odGridChans()[odGl]; if (gc) odmChan(gc); }
+      else if (odView === 'wall' && btfW && btfW.list[btfW.i] && btfW.list[btfW.i].btf) btfTitleMenu(btfW.list[btfW.i]);
       return true;
     }
     if (k === 'Guide' || k === 'Red') { odClose(false); openGuide(); return true; }
@@ -10178,6 +10201,7 @@
   function odmOpen(g0) {
     var g = g0 || odSel().g;
     if (!g) return;
+    if (g.btf && !g.more) { btfTitleMenu(g); return; }
     if (g.stub) { odHydrate(g).then(function () { if (odOpen && !odm) odmOpen(g); }, function () { /* no menu for a show that will not open */ }); return; }
     var optsItem = { t: 'Options', sub: 'Settings, help and debug', f: function () { odmClose(); openOpts(); } };
     var searchItem = { t: 'Search', sub: odQuery ? 'Find a show or film by name (now: ' + odQuery + ')' : 'Find a show or film by name', f: function () { odmClose(); odSearchAsk(); } };
@@ -10218,10 +10242,11 @@
       odmClose(); cwDrop(g.name); cwSig = ''; odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
     if (odView === 'home' && s.c === btfCwPseudo && g._btfcw) top.push({ t: 'Remove from Continue watching', sub: g.name, f: function () {
       odmClose(); btfCwDrop(g); odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
+    adOdm(g, top);
     top.push({ t: mlHas(g) ? 'Remove from favourites' : 'Add to favourites', sub: g.name, f: function () { odmClose(); mlToggle(g); odRender(); } });
     top.push(infoItem);
     var more = { mode: 'menu', g: g, i: 0, sub: 1, title: 'More', items: rare };
-    odm = more; adOdm(g); optsLast(more.items);
+    optsLast(more.items);
     top.push({ t: 'More\u2026', sub: 'Search, fix artwork, options, hide', f: function () { odm = more; odmRender(); } });
     odm = { mode: 'menu', g: g, i: 0, items: top, title: g.name };
     odmRender();
@@ -10231,9 +10256,13 @@
   function odmOnNow(g) {
     var c = g.chan; if (!c) return;
     var items = [
-      { t: 'Watch live', sub: c.n + '  ' + c.name, f: function () { odmClose(); odWatchLive(c); } },
+      { t: 'Watch live', sub: c.n + '  ' + c.name, f: function () { odmClose(); odWatchLive(c); } }];
+    if (expOn && adLive().length && g.prog && !g.prog.ad) items.push(
+      { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adFromProg(g.prog, c, true); } },
+      { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adFromProg(g.prog, c, false); } });
+    items.push(
       { t: isFav(c) ? 'Remove channel from favourites' : 'Add channel to favourites', sub: c.n + '  ' + c.name, f: function () { odmClose(); favToggle(c); odRowsMemo = null; odRender(); } },
-      { t: 'Options', sub: 'Settings, help and debug', f: function () { odmClose(); openOpts(); } }];
+      { t: 'Options', sub: 'Settings, help and debug', f: function () { odmClose(); openOpts(); } });
     odm = { mode: 'menu', g: null, i: 0, items: items, title: g.name };
     odmRender();
   }

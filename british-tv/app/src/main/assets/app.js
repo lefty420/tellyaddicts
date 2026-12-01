@@ -3312,13 +3312,12 @@
   var bannerTimer = null;
   var toastTimer = null;
 
-  function toast(msg, ms, low) {
-    if (guideOpen || odOpen) low = true;          // low: bottom of the screen, so it never covers the guide's header or clock
-    var t = $('toast'), lo = low ? 'low ' : '';
+  function toast(msg, ms) {                       // every message the same: a card in the top right (index.html #toast)
+    var t = $('toast');
     t.textContent = msg;
-    t.className = lo.trim();
+    t.className = msg ? '' : 'off';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = lo + 'off'; }, ms || 2000);
+    toastTimer = setTimeout(function () { t.className = 'off'; }, ms || 2000);
   }
 
   function fmtTime(ms) {
@@ -5565,6 +5564,32 @@
       if (odOpen && odView === 'home') odRender();
     });
   }
+  /** Mark as watched / unwatched from a hold-OK menu: on this TV (the tick and Hide watched) and on Simkl when signed in.
+   *  ep: an episode ({s, e}); without one a show is marked as a whole. */
+  function simklMark(g, ep, on) {
+    var film = !!g.film, k = LIBROUTE.norm(g.name || ''), seen = odSeenSet();
+    if (on) odSeen(g.name); else if (seen[k]) { delete seen[k]; store.set('seen1', seen); }
+    odRowsMemo = null; if (odOpen) odRender();
+    var what = film ? '' : ep && ep.s > 0 ? ' S' + odPad(ep.s) + 'E' + odPad(ep.e) : ' (the whole show)', done = on ? 'Marked as watched' : 'Marked as unwatched';
+    if (!simkl) { toast(done + ' on this TV. Sign in to Simkl (Options > Back to the Future) to keep it there too.', 5000); return; }
+    var e0 = (g.flat && g.flat[0]) || (g.eps && g.eps[0]) || {}, p = e0.p || {};
+    adResolve(g.btf ? g.name : odArtName(g), film, film ? (g.yr || g.year || filmYear(p) || 0) : 0, g.imdb || p.imdb).then(function (r) {
+      if (!r || !r.imdb) throw new Error('no IMDb number for it');
+      var ids = { imdb: r.imdb };
+      var body = film ? { movies: [{ ids: ids }] } : { shows: [ep && ep.s > 0 ? { ids: ids, seasons: [{ number: ep.s, episodes: [{ number: ep.e }] }] } : on ? { ids: ids, status: 'completed' } : { ids: ids }] };
+      return simklApi('POST', on ? '/sync/history' : '/sync/history/remove', body);
+    }).then(function (res) {
+      var nf = res && res.not_found, miss = nf && ((nf.movies || []).length + (nf.shows || []).length + (nf.episodes || []).length);
+      dlog('SIMKL ' + (on ? 'watched' : 'unwatched') + ' from the menu: ' + g.name + what + (miss ? ' (Simkl did not find it)' : ''));
+      toast(miss ? 'Simkl could not find ' + g.name + what + '. Marked on this TV only.' : done + ' on Simkl: ' + g.name + what, 4500);
+      simklReset();
+    }, function (e) { dlog('SIMKL mark failed for ' + g.name + what + ': ' + e.message); toast('Marked on this TV, but Simkl could not be reached (' + e.message + ')', 5000); });
+  }
+  function markItems(g, ep, close) {
+    var what = g.film ? 'This film' : ep && ep.s > 0 ? 'S' + odPad(ep.s) + 'E' + odPad(ep.e) : 'The whole show', where = simkl ? ', here and on Simkl' : ', on this TV';
+    return [{ t: 'Mark as watched', sub: what + where, f: function () { close(); simklMark(g, ep, true); } },
+            { t: 'Mark as unwatched', sub: what + where, f: function () { close(); simklMark(g, ep, false); } }];
+  }
   /** Played to 85% in Back to the Future: mark it watched on Simkl, once. */
   function simklWatched(b, pos, dur) {
     if (!simkl || !dur || pos / dur < 0.85 || !b || !b.g || !b.g.imdb) return;
@@ -5710,6 +5735,7 @@
     var items = [{ t: resume ? 'Resume' : 'Play', sub: resume ? (g.film ? '' : 'S' + odPad(ep.s) + 'E' + odPad(ep.e) + '  \u00b7  ') + 'from ' + fmtPos(be.pos) : 'Find the best source and play it', f: play(false, true) }];
     if (resume) items.push({ t: 'Play from the start', sub: g.name, f: play(true, true) });
     if (adLive().length) items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: play(false, false) });
+    Array.prototype.push.apply(items, markItems(g, g.film ? null : be ? ep : null, odmClose));
     if (be) items.push({ t: 'Remove from Continue watching', sub: g.name, f: function () { odmClose(); btfCwDrop(g); odRowsMemo = null; toast('Removed from Continue watching', 2500); odRender(); } });
     items.push({ t: 'Open', sub: 'Details' + (g.film ? '' : ' and episodes'), f: function () { odmClose(); odJumpTo(g); odHydrate(g).then(function () { if (odOpen && odSel().g === g) odOpenShow(); }, function () { toast('Could not open that title', 2500); }); } });
     optsLast(items);

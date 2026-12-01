@@ -375,12 +375,15 @@
   #bnext { padding: calc(2 * var(--u)) calc(2 * var(--uw)); font-size: calc(2.3 * var(--u)); color: rgba(255,255,255,.7); max-width: calc(30 * var(--uw)); align-self: center; }
   #bnext b { display: block; color: #fff; font-weight: 600; margin-top: calc(.4 * var(--u)); }
 
+  /* every pop-up message: a card in the top right, just under the On Demand bar, sliding in from the edge */
   #toast {
-    position: fixed; top: calc(4 * var(--u)); right: calc(4 * var(--uw)); z-index: 120; background: rgba(7,29,102,.95); padding: calc(1.4 * var(--u)) calc(2 * var(--uw));
-    border-radius: calc(1 * var(--u)); font-size: calc(3 * var(--u)); transition: opacity .3s; border: calc(.3 * var(--u)) solid #d7e6ff;
+    position: fixed; top: calc(11 * var(--u)); right: calc(3 * var(--uw)); z-index: 120; max-width: calc(36 * var(--uw));
+    background: linear-gradient(135deg, rgba(12,20,46,.97), rgba(30,18,60,.97)); color: #fff; font-size: calc(2.6 * var(--u)); font-weight: 600; line-height: 1.35;
+    padding: calc(1.6 * var(--u)) calc(2.2 * var(--uw)) calc(1.6 * var(--u)) calc(1.8 * var(--uw)); border-radius: calc(1.6 * var(--u));
+    border: 1px solid rgba(255,255,255,.14); border-left: calc(.7 * var(--u)) solid var(--hi1, #ffc83d);
+    box-shadow: 0 calc(1.2 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.55); transition: opacity .3s, transform .3s;
   }
-  #toast.off { opacity: 0; }
-  #toast.low { top: auto; bottom: calc(.5 * var(--u)); font-size: calc(2.4 * var(--u)); padding: calc(.8 * var(--u)) calc(1.6 * var(--uw)); right: calc(4.4 * var(--uw)); left: auto; white-space: nowrap; }   /* bottom right: clear of the Options hints (left) and the guide above */
+  #toast.off { opacity: 0; transform: translateX(calc(4 * var(--uw))); pointer-events: none; }
 
   #spinner {
     position: fixed; left: 50%; top: 50%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: calc(-3.5 * var(--u)) 0 0 calc(-3.5 * var(--u)); z-index: 15;

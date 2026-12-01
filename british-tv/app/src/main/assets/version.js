@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.15",
-  "version": "0.56.15",
-  "code": 5615,
+  "name": "Alpha 0.56.16",
+  "version": "0.56.16",
+  "code": 5616,
   "date": "2026-12-01",
   "notes": [
-    "**Only the exact episode in the sources.** Links for more than one episode (a two-part pilot such as Airwolf's S01E01E02, S01E01-02, S01E01-S01E02) are left out too when one episode is asked for, so Auto play can't start on the wrong part. Season packs and files with no episode number still pass."
+    "**Mark as watched and Mark as unwatched** in the hold-OK menus of On Demand and Back to the Future. On a film it marks the film; on an episode (hold OK on it in the show's page) that episode; on a show's card the whole show. It is kept on the TV (the tick, Hide watched) and, when you are signed in to Simkl, on Simkl too."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.15",
+      "date": "2026-12-01",
+      "notes": [
+        "**Only the exact episode in the sources.** Links for more than one episode (a two-part pilot such as Airwolf's S01E01E02, S01E01-02, S01E01-S01E02) are left out too when one episode is asked for, so Auto play can't start on the wrong part. Season packs and files with no episode number still pass."
+      ]
+    },
     {
       "name": "Alpha 0.56.14",
       "date": "2026-12-01",
@@ -68,15 +75,6 @@ window.RELEASE = {
         "**Fix artwork asks the source you chose.** Scrape artwork on a show now goes to the artwork source set in Options > Artwork first (TMDB, if that's what you picked), then the other keyed source, and TVmaze last. Before, it only ever tried TheTVDB and TVmaze, so a TMDB setting was ignored and things like A Charlie Brown Christmas came back \"TVmaze has nothing\". On TMDB, a TV special that's filed as a film is found too. JavaScript only.",
         "**Game On is off the Kids tab.** It was on the teen channel's list, but the Game On in the library is the 1995 BBC sitcom, not a children's show. It stays on Comedy and 90s Sitcoms. A list change: it reaches the TV once pushed, no new APK needed.",
         "**Disney Shorts.** The classic Disney cartoons are one show now, Disney Shorts, instead of a dozen (Mickey Mouse, Donald Duck, Goofy, Pluto, Silly Symphonies and the rest). Inside it each character has its own section in place of seasons, with the cartoons in date order. The YouTube uploads filed as Disney Animated Shorts join it too. The Disney TV series (Gummi Bears, DuckTales, TaleSpin, Darkwing Duck, Goof Troop, Rescue Rangers, Gargoyles) stay shows of their own, and are now on the Disney channel as well as CITV and the cartoon channels (a list change: it reaches the TV once pushed). The cartoons' names are tidied too: no uploader's catalogue number in front (\"03B The Barn Dance Print\" is The Barn Dance) and no \"Print\", \"Colorized\", \"HD\" or file ending after. A character picked as another show on this TV with Choose the right show (Donald Duck as Disney Animated Shorts, say) still goes in Disney Shorts, and Disney Shorts has its own poster. On Demand's saved show lists are rebuilt once to pick this up."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.7",
-      "date": "2026-11-29",
-      "notes": [
-        "**The DeLorean leaves in a flash.** As it nears 88 mph the car glows in its own shape (no more see-through box around it), then vanishes in a burst of light with a bright streak along the road, leaving the fire trails behind.",
-        "**Continue watching in Back to the Future.** The tab has its own Continue watching row at the top, kept apart from the main one: anything you start from a catalog addon goes in it, with a progress bar, and playing it again picks up where you left off (the same episode, for a series). A film watched to the end leaves the row; hold OK on a card to remove it by hand.",
-        "**The DeLorean clears the snow in Back to the Future.** With Seasonal effects on, the pixel DeLorean drives across the bottom of the Back to the Future tab in place of Santa's snow plough. Everywhere else it's still Santa. JavaScript only."
       ]
     }
   ]

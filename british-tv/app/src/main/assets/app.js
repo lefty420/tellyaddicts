@@ -5905,17 +5905,18 @@
     };
     return pool(adLive(), 3, viaAddon).then(function (l) { return (l || []).filter(Boolean)[0] || viaCinemeta(); }).then(done);
   }
-  /** A link whose name or file names a different episode (S11E01 or 1x06 for S01E01): some addons (Easynews++) send the whole show. Season packs with no episode number pass. */
+  /** A link that is not exactly the episode asked for: its name or file names another episode (S11E01 or 1x06 for S01E01) or more than
+   *  one (S01E01E02, S01E01-02, a two-part pilot), which Auto play could start on the wrong part. Some addons (Easynews++) send the whole
+   *  show. Season packs and files with no episode number pass. */
   function adOtherEp(s, ep, film) {
     if (film || !ep || !(ep.s > 0) || !(ep.e > 0)) return false;
-    var t = [s.name, s.title, s.description, s.behaviorHints && s.behaviorHints.filename].join(' ').replace(/[\s._-]+/g, ' '), m, seen = false;
+    var t = [s.name, s.title, s.description, s.behaviorHints && s.behaviorHints.filename].join(' ').replace(/[\s._]+/g, ' '), m, eps = {}, n = 0;      // dashes kept: they join an episode range (S01E01-02)
     var re = /\bS(\d{1,2}) ?E(\d{1,3})(?:(?: ?-? ?E| ?- ?)(\d{1,3}))?\b|\b(\d{1,2})x(\d{2,3})\b/gi;
     while ((m = re.exec(t))) {
       var sn = +(m[1] || m[4]), e1 = +(m[2] || m[5]), e2 = m[3] ? +m[3] : e1;
-      seen = true;
-      if (sn === ep.s && ep.e >= e1 && ep.e <= Math.max(e1, e2)) return false;      // this episode (or a range holding it)
+      for (var e = Math.min(e1, e2); e <= Math.max(e1, e2) && e - e1 < 50; e++) if (!eps[sn + 'x' + e]) { eps[sn + 'x' + e] = 1; n++; }
     }
-    return seen;
+    return n > 0 && !(n === 1 && eps[ep.s + 'x' + ep.e]);
   }
   function adQuality(s) { var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || ''); return /2160p|\b4k\b/i.test(t) ? 2160 : /1080/.test(t) ? 1080 : /720/.test(t) ? 720 : /uhd/i.test(t) ? 2160 : /480|\bsd\b/i.test(t) ? 480 : 0; }
   function adSize(s) {

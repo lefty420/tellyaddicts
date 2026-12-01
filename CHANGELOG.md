@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.15 — 2026-12-01
+- **Only the exact episode in the sources.** Links for more than one episode (a two-part pilot such as Airwolf's S01E01E02, S01E01-02, S01E01-S01E02) are left out too when one episode is asked for, so Auto play can't start on the wrong part. Season packs and files with no episode number still pass.
+
 ## Alpha 0.56.14 — 2026-12-01
 - **Simkl in Back to the Future.** Options > Back to the Future > Simkl: press OK and sign in by scanning a QR code with your phone (no password on the TV). Your Simkl Watching, Plan to watch and Watched lists then appear as rows in Back to the Future, newest first, and a film or episode you play there to 85% is marked watched on Simkl. The app has its own Simkl app built in, so there's nothing else to enter. New APK (the app may now talk to api.simkl.com).
 - **Find sources follows your addon order.** Links are grouped by addon in the order the addons are set in Options > Experimental > Addons, and within each addon listed by resolution, highest first; links that can't play stay at the bottom.

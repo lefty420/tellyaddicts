@@ -1,14 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.14",
-  "version": "0.56.14",
-  "code": 5614,
+  "name": "Alpha 0.56.15",
+  "version": "0.56.15",
+  "code": 5615,
   "date": "2026-12-01",
   "notes": [
-    "**Simkl in Back to the Future.** Options > Back to the Future has Simkl: sign in by scanning a QR code with your phone (no password on the TV), and your Simkl Watching, Plan to watch and Watched lists appear as rows in Back to the Future, newest first. A film or episode you play there to 85% is marked watched on Simkl, so your lists keep up. Simkl only lets registered apps sign in, so it needs the Client ID of your own free Simkl app first (Simkl app ID, entered from your phone): create one at simkl.com/settings/developer with the type TV, devices & command line. New APK (the app may now talk to api.simkl.com)."
+    "**Only the exact episode in the sources.** Links for more than one episode (a two-part pilot such as Airwolf's S01E01E02, S01E01-02, S01E01-S01E02) are left out too when one episode is asked for, so Auto play can't start on the wrong part. Season packs and files with no episode number still pass."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.14",
+      "date": "2026-12-01",
+      "notes": [
+        "**Simkl in Back to the Future.** Options > Back to the Future > Simkl: press OK and sign in by scanning a QR code with your phone (no password on the TV). Your Simkl Watching, Plan to watch and Watched lists then appear as rows in Back to the Future, newest first, and a film or episode you play there to 85% is marked watched on Simkl. The app has its own Simkl app built in, so there's nothing else to enter. New APK (the app may now talk to api.simkl.com).",
+        "**Find sources follows your addon order.** Links are grouped by addon in the order the addons are set in Options > Experimental > Addons, and within each addon listed by resolution, highest first; links that can't play stay at the bottom.",
+        "**Wrong episodes are left out of the sources.** Some addons (Easynews++) answer with links for the whole show, so asking for Poirot S01E01 listed S11E01, S01E06, S02E01 and more ahead of the right one. A link whose name or file says it is a different episode (S11E01, 1x06) is now dropped before the list is made, in Find sources, Auto play and Use addons as a main source; season packs with no episode number stay.",
+        "**Back to the Future films have their cast and More like this**, from TMDB (needs the TMDB key in Options > Artwork): the cast on the film's page, and a row of similar films you can open and play."
+      ]
+    },
     {
       "name": "Alpha 0.56.13",
       "date": "2026-12-01",
@@ -17,7 +27,7 @@ window.RELEASE = {
         "**On now and the guide keep following the schedule with addons.** With Use addons as a main source on, a live programme that played from an addon was treated as On Demand, so when it ended it stopped (\"That was the last episode\") instead of going on to the next programme in the channel's schedule. It now carries on like the guide.",
         "**Film pages: Find sources and Cast & more like this.** A film's page has a Find sources button, and Cast & more like this opens its Info page, with the cast (OK on a name for what else they are in) and similar films.",
         "**Back to the Future has a hold-OK menu**, on its rows and in the wall view: Play or Resume, Play from the start, Find sources, Remove from Continue watching, Open, Options.",
-        "**Find sources shows each link's addon first and lists them by resolution**, 4K first, then 1080p, 720p and the rest, with links that can't play at the bottom. Auto play still prefers 1080p. A 1080p copy with UHD in its name (\"UHD-BDRip 1080p\") now counts as 1080p, not 4K."
+        "**Find sources shows each link's addon first and lists them by resolution**, 4K first, then 1080p, 720p and the rest, with links that can't play at the bottom. (From 0.56.14 the addons come in the order they are set in Options, each one's links by resolution.) Auto play still prefers 1080p. A 1080p copy with UHD in its name (\"UHD-BDRip 1080p\") now counts as 1080p, not 4K."
       ]
     },
     {
@@ -67,13 +77,6 @@ window.RELEASE = {
         "**The DeLorean leaves in a flash.** As it nears 88 mph the car glows in its own shape (no more see-through box around it), then vanishes in a burst of light with a bright streak along the road, leaving the fire trails behind.",
         "**Continue watching in Back to the Future.** The tab has its own Continue watching row at the top, kept apart from the main one: anything you start from a catalog addon goes in it, with a progress bar, and playing it again picks up where you left off (the same episode, for a series). A film watched to the end leaves the row; hold OK on a card to remove it by hand.",
         "**The DeLorean clears the snow in Back to the Future.** With Seasonal effects on, the pixel DeLorean drives across the bottom of the Back to the Future tab in place of Santa's snow plough. Everywhere else it's still Santa. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.6",
-      "date": "2026-11-29",
-      "notes": [
-        "**A truer DeLorean in the 88 mph jump.** The car is redrawn on a finer grid so it reads as the DMC-12: a low wedge nose, a short flat roof set well back, the side window behind the windscreen, louvres over the rear glass, stainless sides with the waist crease and gull-wing door line, black wrap-around bumpers, a bigger rear wheel than front, and glowing vents on the rear deck. JavaScript only."
       ]
     }
   ]

@@ -9713,8 +9713,8 @@
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;
     b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
     if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] : null, false, adLibCopies(e0.p)); } });
-    if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & more like this', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
-    b.push({ t: mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });
+    if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & info', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
+    b.push({ t: b.length >= 3 ? (mlHas(g) ? '★  Saved' : '☆  Save') : mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });     // short when the row is full, so it stays one line
     return b;
   }
   var odRailSig = '', odEpSig = '', odEpBase = '', odEpTop = 0;
@@ -10678,7 +10678,7 @@
   function odmRender() {
     var m = odm, box = $('odml'), el = $('odmenu');
     if (!m) return;
-    el.className = '';
+    el.className = m.mode === 'posters' || m.mode === 'backs' ? 'wide' : '';      // the picture pickers need the width; menus are a card in the corner
     $('odmt').textContent = m.title || '';
     box.textContent = '';
     box.className = m.mode === 'posters' || m.mode === 'backs' ? 'strip' : '';

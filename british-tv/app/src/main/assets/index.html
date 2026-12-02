@@ -1301,6 +1301,50 @@
   #odfoot { display: none !important; }   /* no key-hint line on On Demand */
   .odon b { bottom: calc(4.6 * var(--u)); }
   .odon small { bottom: calc(1.8 * var(--u)); font-size: calc(2.2 * var(--u)); color: #d3d8e4; }
+
+  /* ---- One On Demand look (0.56.18): everything that opens over On Demand uses its colours, type and single yellow highlight,
+     instead of the TV guide's theme. Ground #0b0d12, surface #161b26, highlight #ffc83d, soft text #b8c0d4. */
+  /* panels the app opens (Find sources, addons, Simkl, keys): the guide theme's variables set to On Demand's, its own rules undone */
+  #csched.ad { --g1: #0b0d12; --g2: #10141d; --g3: #0b0d12; --gtx: #fff; --cell: rgba(255,255,255,.06); --cell2: rgba(255,255,255,.06); --celltx: #fff;
+    --chanb: transparent; --bt: transparent; --hi1: #ffc83d; --hi2: #ffc83d; --ink: #0b0d12; --subtx: #b8c0d4; --gsoft: #b8c0d4; --gsoft2: #dbe1ee;
+    font-family: Frutiger, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-transform: none; }
+  #csched.ad .csr { border: 0; box-shadow: none; border-radius: calc(1.2 * var(--u)); }
+  #csched.ad .csr .t { color: #b8c0d4; font-weight: 700; font-size: calc(2.6 * var(--u)); }
+  #csched.ad .csr.sel { background: #ffc83d; color: #0b0d12; }
+  #csched.ad .csr.sel .t, #csched.ad .csr.sel .n i, #csched.ad .csr.sel .d { color: #0b0d12; }
+  #csched.ad #csnum { color: #ffc83d; }
+  /* hold-OK menu: a card in the top right over the page, not a box in the middle; the picture pickers stay wide and centred */
+  #odmenu { background: rgba(5,7,12,.55); justify-content: flex-end; align-items: flex-start; padding: calc(7 * var(--u)) calc(3 * var(--uw)); box-sizing: border-box; }
+  #odmenu.wide { justify-content: center; align-items: center; padding: 0; }
+  #odmbox { width: calc(36 * var(--uw)); max-height: calc(84 * var(--u)); overflow: hidden; background: #161b26; border-color: rgba(255,255,255,.12); border-radius: calc(1.8 * var(--u)); }
+  #odmenu.wide #odmbox { width: calc(66 * var(--uw)); max-height: none; }
+  #odmt { color: #ffc83d; font-size: calc(2.4 * var(--u)); letter-spacing: .08em; text-transform: uppercase; }
+  .odmr { height: calc(7.4 * var(--u)); border: 0; }
+  .odmr.sel { background: #ffc83d; color: #0b0d12; }
+  .odmr small { color: #8f98b0; }
+  .odmr.sel small { color: rgba(11,13,18,.7); }
+  .odmc.sel { outline-color: #ffc83d; }
+  /* Options and Info: the same ground and highlight */
+  #opts { background: linear-gradient(180deg, #151a27 0%, #0b0d12 55%); --hi1: #ffc83d; --hi2: #ffc83d; --ink: #0b0d12; }
+  .ocat.sel { background: #ffc83d; color: #0b0d12; box-shadow: none; }
+  .orow.sel { border-color: #ffc83d; }
+  .orow span { color: #b8c0d4; }
+  #info { background: #0b0d12; }
+  #ishade { background: linear-gradient(90deg, rgba(11,13,18,.97) 0%, rgba(11,13,18,.88) 45%, rgba(11,13,18,.55) 100%); }
+  .ib.ifoc { background: #ffc83d; border-color: #ffc83d; color: #0b0d12; }
+  .icm.ifoc .icp { box-shadow: 0 0 0 calc(.5 * var(--u)) #ffc83d, 0 calc(.6 * var(--u)) calc(2 * var(--u)) rgba(0,0,0,.55); }
+  .icm.ifoc b { color: #ffc83d; }
+  /* one highlight: the rainbow underlines (top bar, seasons, hero dots) become the yellow */
+  #od, #odnx, #odsw { --bars: linear-gradient(90deg, #ffc83d, #ffc83d); }
+  /* badges in fixed places: certificate top left, year or decade bottom right */
+  .odtag.yr { left: auto; right: calc(.7 * var(--u)); }
+  .odry { top: auto; bottom: calc(.8 * var(--u)); left: auto; right: calc(.8 * var(--u)); }
+  /* buttons never wrap onto two lines */
+  .odb { white-space: nowrap; }
+  #opane { background: #161b26; border-color: rgba(255,255,255,.12); }
+  .ogrp h3 { background: #161b26; }     /* the sticky section heading sits on the panel's own colour */
+  .ib { background: rgba(255,255,255,.12); }
+  #oddots i, #oddots i:nth-child(n) { background: #ffc83d; }     /* the hero's dots: dim yellow, the current one bright */
   </style>
 </head>
 <body>

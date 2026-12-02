@@ -7,6 +7,9 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.18 — 2026-12-02
+- **One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose.
+
 ## Alpha 0.56.17 — 2026-12-01
 - **Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.
 - **Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.

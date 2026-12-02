@@ -1,16 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.17",
-  "version": "0.56.17",
-  "code": 5617,
-  "date": "2026-12-01",
+  "name": "Alpha 0.56.18",
+  "version": "0.56.18",
+  "code": 5618,
+  "date": "2026-12-02",
   "notes": [
-    "**Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.",
-    "**Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.",
-    "**Remove from favourites in Favourites always works**: hold OK on a title there and Remove from favourites is in the menu even if the title will not open."
+    "**One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.17",
+      "date": "2026-12-01",
+      "notes": [
+        "**Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.",
+        "**Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.",
+        "**Remove from favourites in Favourites always works**: hold OK on a title there and Remove from favourites is in the menu even if the title will not open."
+      ]
+    },
     {
       "name": "Alpha 0.56.16",
       "date": "2026-12-01",
@@ -68,14 +75,6 @@ window.RELEASE = {
       "date": "2026-11-29",
       "notes": [
         "**Sources on the bar knows which film is playing.** Something played from an addon (Back to the Future, Find sources) now keeps its IMDb number, so pressing Sources on the playback bar asks the addons for exactly that title. Before, it searched by name with the year taken off, which could find nothing or the wrong film. JavaScript only."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.9",
-      "date": "2026-11-29",
-      "notes": [
-        "**Up and Down don't change channel in On Demand.** While something from On Demand plays (a show, a film, a Back to the Future title), Up and Down on the d-pad bring up the playback bar instead of jumping to the next or previous channel. Playing from the TV guide, they change channel as before, and the remote's own Channel buttons still change channel everywhere. JavaScript only.",
-        "**Hidden shows report (Options > Debug).** Lists every show and film hidden on this TV, with the date each was hidden (shows hidden before this version say so), and gives an address to open on a phone or computer on the same Wi-Fi with the list ready to send to the scraper, so they can be taken out of the library later. Nothing is removed yet."
       ]
     }
   ]

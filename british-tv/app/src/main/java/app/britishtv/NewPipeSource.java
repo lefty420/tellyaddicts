@@ -104,6 +104,30 @@ final class NewPipeSource {
         }
     }
 
+    /** Blocking. A trailer for a card in Back to the Future: the best single mp4 with picture and sound (720p at most), which the
+     *  page's own video element can play, so the app's player and whatever it holds are left alone. "" when there is none. */
+    static String muxed(String id) {
+        try {
+            init();
+            StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
+            VideoStream best = null;
+            int bh = 0;
+            for (VideoStream f : info.getVideoStreams()) {
+                if (!plain(f.getDeliveryMethod(), f.isUrl(), f.getFormat(), "mp4")) {
+                    continue;
+                }
+                int h = YoutubeResolver.heightOf(f.getResolution());
+                if (h <= 720 && (best == null || h > bh)) {
+                    best = f;
+                    bh = h;
+                }
+            }
+            return best == null ? "" : best.getContent();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** Blocking. Picks the same way the public servers' answers are picked: a sharper picture-only file with a separate sound file, or the best single file. */
     static YoutubeResolver.Result resolve(String id) {
         YoutubeResolver.Result r = new YoutubeResolver.Result();

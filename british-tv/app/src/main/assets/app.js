@@ -5431,12 +5431,19 @@
       if (odOpen && odView === 'home') odRender();
     });
   }
+  /** The YouTube id of a title's trailer, from its details (Stremio: trailerStreams[].ytId, or trailers[].source), or ''. */
+  function btfYt(m) {
+    var t = (m && m.trailerStreams || []).filter(function (x) { return x && x.ytId; })[0];
+    if (t) return t.ytId;
+    var r = (m && m.trailers || []).filter(function (x) { return x && x.source && (!x.type || /trailer/i.test(x.type)); })[0];
+    return r ? String(r.source) : '';
+  }
   function btfTitle(m, b) {
     var y = parseInt(String(m.releaseInfo || m.year || m.released || '').slice(0, 4), 10) || 0, film = (m.type || b.type) === 'movie';
     var imdb = /^tt\d+/.test(m.id) ? m.id.split(':')[0] : (m.imdb_id || '');
     return { name: film && y ? m.name + ' (' + y + ')' : m.name, film: film, btf: { base: b.base, type: m.type || b.type, id: m.id, addon: b.addon }, imdb: imdb,
              stub: true, eps: [], sea: [], flat: [], yr: y, cert: '', nEps: 0, nSea: 0, _btfk: { poster: https(m.poster || ''), back: https(m.background || '') },
-             btfLogo: https(m.logo || ''), btfDesc: m.description || '', btfGen: (m.genres || []).join(', '), btfRun: m.runtime || '' };
+             btfLogo: https(m.logo || ''), btfDesc: m.description || '', btfGen: (m.genres || []).join(', '), btfRun: m.runtime || '', _yt: btfYt(m) };
   }
   // ---- Back to the Future's own Continue watching, kept apart from the main one: each title is saved as its catalog card plus where it
   // was left (every 10 s while it plays), and playing it again from the tab starts there. A film watched to its last 2 minutes leaves the row.
@@ -5798,6 +5805,7 @@
       if (m.background && !g._btfk.back) g._btfk.back = https(m.background);
       if (m.poster && !g._btfk.poster) g._btfk.poster = https(m.poster);
       if (m.imdb_id && !g.imdb) g.imdb = m.imdb_id;
+      if (!g._yt) g._yt = btfYt(m);
       if (m.genres && m.genres.length) g.btfGen = m.genres.join(', ');
       if (m.runtime) g.btfRun = m.runtime;
       var prog = function (title, extra) { return Object.assign({ title: title, show: g.name, group: g.name, btf: 1, imdb: g.imdb, url: '' }, extra || {}); };
@@ -9221,7 +9229,51 @@
   }
   var odBusy = false;     // opening straight onto the show that is playing: nothing to show until it is found
   var odT1 = 0, odT0 = 0, odT0Warm = false;      // when On Demand was pressed, and whether its rows were already saved (for the debug line)
+  // ---- Back to the Future trailers: 5 s on a title and its trailer plays, with sound, inside its wide card. It uses the page's own
+  // video element (NewPipe finds one mp4 with picture and sound), so the app's player and whatever it holds are left alone. Never
+  // while something is playing in the small window, so it never talks over a programme.
+  var trG = null, trT = null, trV = null, trUrls = {};
+  function trailerUrl(id) {
+    if (trUrls[id] !== undefined) return Promise.resolve(trUrls[id]);
+    if (!(window.NativeHttp && NativeHttp.ytTrailer)) return Promise.resolve('');
+    return new Promise(function (res) {
+      var rid = ++reqId;
+      pending[rid] = { url: 'trailer:' + id, res: function (u) { trUrls[id] = u || ''; res(trUrls[id]); }, rej: function () { res(''); } };
+      NativeHttp.ytTrailer(rid, id);
+      setTimeout(function () { if (pending[rid]) { delete pending[rid]; res(''); } }, 25000);
+    });
+  }
+  function trailerStop() {
+    clearTimeout(trT); trT = null;
+    if (trV) { try { trV.pause(); trV.removeAttribute('src'); trV.load(); } catch (e) { /* gone already */ } if (trV.parentNode) { trV.parentNode.classList.remove('playing'); trV.parentNode.removeChild(trV); } trV = null; }
+  }
+  function trailerWatch() {
+    var g = odOpen && odKind() === 'btf' && odView === 'home' && odZn === 'rows' && !odm && !odPip && !ad ? odSel().g : null;
+    if (g && (!g.btf || g.more || !(g._btfk && g._btfk.back))) g = null;
+    if (g === trG) return;
+    trailerStop(); trG = g;
+    if (!g) return;
+    trT = setTimeout(function () {
+      if (trG !== g || (cur && !v.paused)) return;                 // moved on, or a programme is playing: no trailer
+      (g._yt ? Promise.resolve() : btfHydrate(g).then(null, function () {})).then(function () {
+        return g._yt ? trailerUrl(g._yt) : '';
+      }).then(function (u) {
+        var lay = document.querySelector('#odrows .odc.sel .odbk');
+        if (!u || trG !== g || !lay || odSel().g !== g) { if (!u && g._yt) dlog('TRAILER: none playable for ' + g.name); return; }
+        var vd = document.createElement('video');
+        vd.setAttribute('playsinline', ''); vd.preload = 'auto'; vd.src = u;
+        vd.addEventListener('playing', function () { if (vd === trV) lay.classList.add('playing'); });
+        vd.addEventListener('ended', function () { if (vd === trV) trailerStop(); });
+        vd.addEventListener('error', function () { if (vd === trV) { dlog('TRAILER: would not play for ' + g.name); trailerStop(); } });
+        lay.appendChild(vd); trV = vd;
+        var pr = vd.play(); if (pr && pr.catch) pr.catch(function () { /* the page may not start sound on its own */ });
+        dlog('TRAILER: ' + g.name + ' (' + g._yt + ')');
+      });
+    }, 5000);
+  }
   function odRender() {
+    $('od').classList.toggle('btfk', odKind() === 'btf');
+    setTimeout(trailerWatch, 0);
     if (odSeasonOv) odSeasonOv.vehicle(odKind() === 'btf' ? BTF_SNOW_CAR : null);     // Back to the Future: the DeLorean clears the snow, not Santa
     jm('draw On Demand');
     $('odload').className = odOpen && odBusy ? '' : 'hidden';      // never for the home page: it draws at once and the rows fill in
@@ -9273,6 +9325,12 @@
         pim.onerror = function () { if (d._g === gen) { d.style.backgroundImage = odTone(g.name); if (!d.querySelector('b')) d.appendChild(odEl('b', '', g.name)); } };
         pim.src = pu;
       } else { d.removeAttribute('data-t'); d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
+      var bk = g.btf && g._btfk && g._btfk.back;
+      if (bk) {                                  // Back to the Future: highlighted, the card widens to the backdrop with the logo (and later the trailer)
+        var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '")';
+        if (g.btfLogo) { var li = document.createElement('img'); li.src = g.btfLogo; li.alt = ''; lay.appendChild(li); } else lay.appendChild(odEl('b', '', g.name));
+        d.appendChild(lay); d.setAttribute('data-bk', '1');
+      } else d.removeAttribute('data-bk');
       var bc = odCertOf(g), by = 0;
       try { by = g.stub ? (g.yr || 0) : odYear(g); } catch (e) { by = g.yr || 0; }
       if (bc) d.appendChild(odEl('span', 'odtag cert', bc));
@@ -9884,6 +9942,7 @@
     lastBack = keyAt; pressBackToExit();
   }
   function odClose(restore) {
+    trailerStop(); trG = null;
     if (!restore) playFrom = 'od';
     if (!restore && odOpen && !odPlaced) odMark();      // leaving for playback: Back can put the page back as it was (not when leaving for the guide)
     odPipOff();

@@ -747,6 +747,26 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** A YouTube trailer as one playable mp4 (picture and sound) for a Back to the Future card: answers window.__http(id, 200, url), "" when none. */
+        @JavascriptInterface
+        public void ytTrailer(final int id, final String videoId) {
+            http.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String url = videoId != null && videoId.matches("[A-Za-z0-9_-]{6,20}") ? NewPipeSource.muxed(videoId) : "";
+                    final String js = "window.__http(" + id + ",200," + JSONObject.quote(url) + ")";
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) {
+                                web.evaluateJavascript(js, null);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
         /** Start waiting for an addon link from a phone, with this 4-digit code. Returns the address to open, or "". */
         @JavascriptInterface
         public String addonInbox(String code) {

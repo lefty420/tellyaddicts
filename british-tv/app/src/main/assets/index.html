@@ -919,6 +919,7 @@
      plain outlines only (no blur or shadows on moving parts), so even an old box keeps up. */
   #od { position: fixed; inset: 0; z-index: 55; background: #0b0d12; color: #fff; overflow: hidden; }
   #od.hidden { display: none; }
+  .odbgold { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; }
   #odbg { position: absolute; left: 0; top: 0; width: 100%; height: calc(72 * var(--u)); background: #1d2b4a center top / cover no-repeat; }
   #od #odbg.odbgp, #od.odtop #odbg.odbgp { background-size: auto 100%; background-position: right calc(10 * var(--uw)) top; }      /* a poster, not a backdrop: whole, against the right */
   #odbg::after { content: ""; position: absolute; inset: 0;

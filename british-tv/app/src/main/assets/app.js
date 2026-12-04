@@ -5497,7 +5497,7 @@
       dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ': ' + odData[row.id].shows.length + ' titles');
     }, function (e) { odData[row.id] = { shows: [] }; dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ' did not answer (' + (e && e.message) + ')'); }).then(function () {
       row._busy = false; odRowsMemo = null; odHeroPick();
-      if (odOpen && odView === 'home') odRender();
+      if (odOpen && odView === 'home') odRenderSoon();          // many rows land in a burst: redrawn once the keys rest
     });
   }
   /** The YouTube id of a title's trailer, from its details (Stremio: trailerStreams[].ytId, or trailers[].source), or ''. */
@@ -5650,7 +5650,7 @@
       dlog('SIMKL ' + row.simkl + ': ' + row.page.length + ' titles');
     }, function (e) { odData[row.id] = { shows: [] }; dlog('SIMKL ' + row.simkl + ' did not load: ' + e.message); }).then(function () {
       row._busy = false; odRowsMemo = null; odHeroPick();
-      if (odOpen && odView === 'home') odRender();
+      if (odOpen && odView === 'home') odRenderSoon();          // many rows land in a burst: redrawn once the keys rest
     });
   }
   /** Mark as watched / unwatched from a hold-OK menu: on this TV (the tick and Hide watched) and on Simkl when signed in.
@@ -9720,8 +9720,16 @@
     odBgTimer = setTimeout(function () {
       function put() {
         if (want !== odBgFor) return;                // the highlight moved on while the picture was decoding
-        var b = $('odbg'); b.style.backgroundImage = img; b.classList.toggle('odbgp', asPoster);
-        if (b.animate) try { b.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); } catch (e) { /* no animation */ }
+        var b = $('odbg'), was = b.style.backgroundImage;
+        // a cross-fade: the old picture stays on top and fades away over the new one (fading the new one in from dark made the whole screen flicker)
+        if (was && was !== img && b.animate) {
+          var cs = getComputedStyle(b), old = odEl('div', 'odbgold');
+          old.style.backgroundImage = was; old.style.backgroundSize = cs.backgroundSize; old.style.backgroundPosition = cs.backgroundPosition;
+          Array.prototype.forEach.call(b.querySelectorAll('.odbgold'), function (x) { x.remove(); });
+          b.appendChild(old);
+          try { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' }).onfinish = function () { old.remove(); }; } catch (e) { old.remove(); }
+        }
+        b.style.backgroundImage = img; b.classList.toggle('odbgp', asPoster);
       }
       // a big backdrop decoded while it is being painted holds the page up for a moment: decode it off the main thread first
       if (pic && window.Image) {
@@ -9831,7 +9839,13 @@
   }
   function trNativeEvent(type, a, b, c) {
     var n = trN;
+    clearTimeout(n.stall);
+    if (type === 'waiting' && n.lay && n.started) {             // YouTube sometimes stops sending a trailer part-way: in a card it steps aside, back to the backdrop
+      n.stall = setTimeout(function () { if (trN === n) { dlog('TRAILER: stalled, stopped for ' + n.g.name); trNativeStop(); } }, 3000);
+      return;
+    }
     if (type === 'playing') {
+      n.started = true;
       if (n.lay) { if (!document.contains(n.lay)) { trNativeStop(); return; } trHole(n.lay.getBoundingClientRect()); n.lay.classList.add('playing'); }
       else trHole(null);
     } else if (type === 'ready' && c) dlog('TRAILER: picture ' + b + '\u00d7' + c + ' for ' + n.g.name);
@@ -9842,7 +9856,7 @@
   }
   function trNativeStop(quiet) {
     if (!trN) return;
-    var n = trN; trN = null;
+    var n = trN; trN = null; clearTimeout(n.stall);
     try { NativeHttp.npStop(); NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ }
     if (n.lay) n.lay.classList.remove('playing');
     var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull');

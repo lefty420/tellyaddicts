@@ -1,16 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.38",
-  "version": "0.56.38",
-  "code": 5638,
+  "name": "Alpha 0.56.39",
+  "version": "0.56.39",
+  "code": 5639,
   "date": "2026-12-04",
   "notes": [
-    "**1080p trailers.** Back to the Future's trailers (in the widened card and full screen from a title's page) now play through the app's own player, which joins YouTube's sharp picture with its sound; the page's player could only get 360p. What was playing behind On Demand comes back when you leave it.",
-    "**Santa and the DeLorean follow the menu.** Santa's plough drives across Home and the DeLorean across the Back to the Future stop, also when the app starts in Back to the Future (where Home shows it and that stop shows the usual Home).",
-    "The quit message no longer names a particular TV box: \"You will go back to your TV’s home screen.\""
+    "**No more flicker as you move along the rows.** The full-screen backdrop used to fade in from dark each time the highlight moved; it now cross-fades from the old picture to the new one.",
+    "**Smoother browsing in Back to the Future.** Its catalog rows load in the background in a burst, and each one used to redraw the page at once, even while you were pressing keys; they now redraw once the keys rest.",
+    "**A trailer that stalls steps aside.** YouTube sometimes stops sending a trailer part-way through, which left a frozen frame in the card. After three seconds without picture it now goes back to the backdrop and logo."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.38",
+      "date": "2026-12-04",
+      "notes": [
+        "**1080p trailers.** Back to the Future's trailers (in the widened card and full screen from a title's page) now play through the app's own player, which joins YouTube's sharp picture with its sound; the page's player could only get 360p. What was playing behind On Demand comes back when you leave it.",
+        "**Santa and the DeLorean follow the menu.** Santa's plough drives across Home and the DeLorean across the Back to the Future stop, also when the app starts in Back to the Future (where Home shows it and that stop shows the usual Home).",
+        "The quit message no longer names a particular TV box: \"You will go back to your TV’s home screen.\""
+      ]
+    },
     {
       "name": "Alpha 0.56.37",
       "date": "2026-12-04",
@@ -72,14 +81,6 @@ window.RELEASE = {
         "**Less clutter.** The same file offered by two addons is listed once. Cinema camera copies, screeners, samples, 3D, AI-upscaled copies and extras are left out (unless they are all there is). At most five links of each resolution are listed.",
         "**Episodes:** a link whose file names the exact episode comes before a season pack, which may open on another episode.",
         "**Auto play** uses the same order, so it starts the best working link (4K when there is one) instead of always looking for 1080p."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.30",
-      "date": "2026-12-04",
-      "notes": [
-        "**Home's big picture matches Back to the Future.** Logo first, then the details, a two-line summary and one More info button that opens the title's page (Play is there). The Shows, Films and Kids tabs are the same.",
-        "**The bottom row on Home fades out** above the snow and Santa's plough, as in Back to the Future, instead of being cut off."
       ]
     }
   ]

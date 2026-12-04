@@ -7,6 +7,21 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.34 — 2026-12-04
+- **Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.
+- **The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options.
+
+## Alpha 0.56.33 — 2026-12-04
+- **On Demand has the new look too.** Every show and film opens the same page as Back to the Future: the backdrop across the screen, its logo, details, genres, summary and cast, a big Play with round buttons (Sources, Trailer, Favourites, More), and further down the episodes as big pictures with each one's name, date, length and summary, the cast as round photos (OK opens the person and what else they are in), and More like this. With a TMDB key, a show's cast and similar shows, a film's cast photos, scores and trailers come from TMDB.
+- **On Demand's rows match Back to the Future:** bigger posters, the highlighted one first and widened to its backdrop and logo, its details under the row, the backdrop across the whole screen.
+- On now keeps its smaller landscape cards (the bigger posters are for the other rows), and every row now ends on the same line: six posters fill exactly the width of On now's five cards.
+- **Home's big picture follows On now:** it turns over through what is on each channel now, and OK on it watches that channel.
+- The sources page keeps the cast line on screen (the details stay on one line and the summary on three).
+
+## Alpha 0.56.32 — 2026-12-04
+- **The loading screen and the new sources page are fixed.** The sources page had borrowed two names the loading screen's TV set already used, so each picked up the other's look: the TV set was a mess, and the sources list was drawn half off its panel with the set's knobs on every line. The sources page now has names of its own, and its title is no longer cut off.
+- AI-upscaled copies marked only with "2160p.Ai" in the file name are left out too.
+
 ## Alpha 0.56.31 — 2026-12-04
 - **A new sources page.** Find sources (and Auto play while it looks) now shows the title the way the big picture does: its backdrop across the screen, the poster, the clear logo, IMDb and TMDB scores, the details, genres, summary and cast. On the right is one list of links, under a progress bar that shows how many addons have answered and which are still being asked.
 - **The best links first, from all your addons together.** Each link is scored on its own: the highest resolution first (now read from the file name and picture size too), then how well it plays on this TV, then where the release came from (remux, Blu-ray, web download, web rip, TV, DVD), then HDR, Dolby Vision and lossless audio, then the bigger file. Your addon order only settles a tie. Each link names its addon, with tags such as Remux, HDR, Atmos or Debrid.

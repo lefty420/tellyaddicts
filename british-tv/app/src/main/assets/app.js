@@ -5252,30 +5252,30 @@
   }
   function srcShow(a) {
     var p = $('srcp'); p.className = '';
-    $('spbg').style.backgroundImage = a.back ? 'url("' + a.back + '")' : '';
-    var po = $('sppost'); po.style.backgroundImage = a.poster ? 'url("' + a.poster + '")' : ''; po.style.display = a.poster ? '' : 'none';
+    $('srxbg').style.backgroundImage = a.back ? 'url("' + a.back + '")' : '';
+    var po = $('srxpost'); po.style.backgroundImage = a.poster ? 'url("' + a.poster + '")' : ''; po.style.display = a.poster ? '' : 'none';
     po.textContent = ''; if (a.cert) po.appendChild(odEl('span', '', a.cert));
-    $('sph1').textContent = a.name;
-    try { odLogo($('splogo'), $('sph1'), a.g); } catch (e) { $('splogo').className = 'hidden'; }
-    var ch = $('spchips'); ch.textContent = '';
+    $('srxh1').textContent = a.name;
+    try { odLogo($('srxlogo'), $('srxh1'), a.g); } catch (e) { $('srxlogo').className = 'hidden'; }
+    var ch = $('srxchips'); ch.textContent = '';
     if (a.imdb) { var i0 = odEl('span', 'bpsc imdb'); i0.appendChild(odEl('b', '', 'IMDb')); i0.appendChild(document.createTextNode(' ' + a.imdb)); ch.appendChild(i0); }
     if (a.tmdb) { var t0 = odEl('span', 'bpsc'); t0.appendChild(odEl('b', '', 'TMDB')); t0.appendChild(document.createTextNode(' ' + a.tmdb)); ch.appendChild(t0); }
-    $('spmeta').textContent = a.meta || '';
-    var gn = $('spgen'); gn.textContent = ''; (a.gen ? a.gen.split(/,\s*/) : []).slice(0, 4).forEach(function (x) { gn.appendChild(odEl('span', '', x)); });
-    $('spdesc').textContent = a.desc || ''; $('spcast').textContent = a.cast || '';
+    $('srxmeta').textContent = a.meta || '';
+    var gn = $('srxgen'); gn.textContent = ''; (a.gen ? a.gen.split(/,\s*/) : []).slice(0, 4).forEach(function (x) { gn.appendChild(odEl('span', '', x)); });
+    $('srxdesc').textContent = a.desc || ''; $('srxcast').textContent = a.cast || '';
   }
   function srcRender() {
     var N = 7, n = ad.rows.length, pr = ad.prog || { n: 0, of: 0, waiting: [], found: 0, final: false };
-    $('spk').textContent = pr.final ? (n ? 'Sources' : 'No sources') : ad.auto ? 'Finding the best source' : 'Finding sources';
-    $('spt').textContent = ad.title;
+    $('srxk').textContent = pr.final ? (n ? 'Sources' : 'No sources') : ad.auto ? 'Finding the best source' : 'Finding sources';
+    $('srxt').textContent = (ad.art && ad.art.name) || ad.title;     // the year is in the details
     var se = /^S\d+E\d+/.exec(ad.sub || '');                     // a series: which episode
-    $('sps').textContent = [se ? se[0] : '', pr.found ? pr.found + (pr.final ? ' found' : ' found so far') + ' \u00b7 the best from all your addons first' : pr.final ? '' : ad.empty || 'Looking up the title\u2026'].filter(Boolean).join('  \u00b7  ');
+    $('srxs').textContent = [se ? se[0] : '', pr.found ? pr.found + (pr.final ? ' found' : ' found so far') + ' \u00b7 the best from all your addons first' : pr.final ? '' : ad.empty || 'Looking up the title\u2026'].filter(Boolean).join('  \u00b7  ');
     if (ad.i < ad.top) ad.top = ad.i; else if (ad.i >= ad.top + N) ad.top = ad.i - N + 1;
     ad.top = Math.max(0, Math.min(ad.top, Math.max(0, n - N)));
-    var box = $('splist'); box.textContent = '';
-    if (!n) box.appendChild(odEl('div', 'spempty', ad.empty || 'Nothing here'));
+    var box = $('srxlist'); box.textContent = '';
+    if (!n) box.appendChild(odEl('div', 'srxempty', ad.empty || 'Nothing here'));
     for (var i = ad.top; i < Math.min(n, ad.top + N); i++) (function (b, i) {
-      var r = odEl('div', 'sprow' + (i === ad.i ? ' sel' : '') + (b.dim ? ' dim' : ''));
+      var r = odEl('div', 'srxrow' + (i === ad.i ? ' sel' : '') + (b.dim ? ' dim' : ''));
       r.appendChild(odEl('span', 'q', b.qb || (b.t === 'Library' ? 'Library' : b.t || '')));
       var nm = odEl('span', 'n'); nm.appendChild(odEl('b', '', b.n || ''));
       nm.appendChild(odEl('i', '', [b.s].concat(b.tags || []).filter(Boolean).join('  ·  ')));
@@ -5284,14 +5284,14 @@
       r.addEventListener('click', function () { if (ad.i === i) adAct(); else { ad.i = i; adRender(); } });
       box.appendChild(r);
     })(ad.rows[i], i);
-    var pg = $('spprog');
+    var pg = $('srxprog');
     pg.style.display = pr.of && !pr.final ? '' : 'none';
     if (pr.of && !pr.final) {
-      $('spbar').style.width = Math.max(6, Math.round(100 * pr.n / pr.of)) + '%';
-      $('spl1').textContent = pr.n + ' of ' + pr.of + ' addon' + (pr.of === 1 ? '' : 's') + ' answered';
-      $('spl2').textContent = pr.waiting.length ? 'Still asking ' + pr.waiting.slice(0, 2).join(', ') + (pr.waiting.length > 2 ? ' and ' + (pr.waiting.length - 2) + ' more' : '') + '…' : '';
+      $('srxbar').style.width = Math.max(6, Math.round(100 * pr.n / pr.of)) + '%';
+      $('srxl1').textContent = pr.n + ' of ' + pr.of + ' addon' + (pr.of === 1 ? '' : 's') + ' answered';
+      $('srxl2').textContent = pr.waiting.length ? 'Still asking ' + pr.waiting.slice(0, 2).join(', ') + (pr.waiting.length > 2 ? ' and ' + (pr.waiting.length - 2) + ' more' : '') + '…' : '';
     }
-    $('spmore').textContent = n > N ? (ad.top + 1) + '–' + Math.min(n, ad.top + N) + ' of ' + n : '';
+    $('srxmore').textContent = n > N ? (ad.top + 1) + '–' + Math.min(n, ad.top + N) + ' of ' + n : '';
   }
   function adClose() { ad = null; adQr(''); $('csched').className = 'hidden'; $('srcp').className = 'hidden'; }
   function adRender() {
@@ -5870,12 +5870,18 @@
   /** TMDB as the fallback for Back to the Future: its YouTube trailers (when the addon gives none, or one that will not play), and a
    *  logo and backdrop when the title has none or theirs will not load. One request per title (videos and images together); needs the TMDB key. */
   function btfTmdbArt(g) {
-    var full = btfTmdbOn, ck = full ? '_taF' : '_ta';            // with the setting on, TMDB replaces the addon's details rather than filling gaps
+    var full = btfTmdbOn && !!g.btf, ck = full ? '_taF' : '_ta';      // On Demand's own titles keep their details: TMDB only fills gaps            // with the setting on, TMDB replaces the addon's details rather than filling gaps
     if (g[ck]) return g[ck];
     if (!tmdbKey) return Promise.resolve();
     var kind = g.film ? 'movie' : 'tv';
-    var id = g._tmdb ? Promise.resolve(g._tmdb) : g.imdb ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) {
+    var fp = !g.btf && g.film && g.eps && g.eps[0] && g.eps[0].p, ftm = fp && (filmFor(fp) || {}).tm;
+    if (ftm) g._tmdb = ftm;                                                   // a library film: TMDB's number is in its details
+    var yr = !g.btf && !g.film && g.art && parseInt(g.art.y, 10);
+    var id = g._tmdb ? Promise.resolve(g._tmdb) : g.imdb && (g.btf || g.film) ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) {
       var m = r && (r[kind + '_results'] || [])[0]; return m ? m.id : 0;
+    }) : !g.btf ? tmdbGet('/search/' + kind + '?query=' + encodeURIComponent(String(g.name).replace(/\s*\(\d{4}\)\s*$/, '')) + (yr ? '&first_air_date_year=' + yr : '')).then(function (r) {
+      var l = (r && r.results) || [], m = yr ? l.filter(function (x) { return Math.abs((parseInt(x.first_air_date, 10) || 0) - yr) <= 1; })[0] : l[0];
+      return m ? m.id : 0;                                                     // a library show: by its name and first year (not a later remake)
     }) : Promise.resolve(0);
     return (g[ck] = id.then(function (tid) {
       if (!tid) { g[ck] = null; return; }                         // not found (or no IMDb number yet): asked again later
@@ -5891,7 +5897,8 @@
         var bd = (im.backdrops || []).sort(function (x, y) { return (x.iso_639_1 ? 1 : 0) - (y.iso_639_1 ? 1 : 0); })[0];     // no language: no words on it
         if (lo && (full || !g.btfLogo || g._logoBad)) { g.btfLogo = TMDB_ART + 'w500' + lo.file_path; g._logoBad = 0; ch = true; }
         if (bd && g._btfk && (full || !g._btfk.back || g._bkBad)) { g._btfk.back = TMDB_ART + 'w1280' + bd.file_path; g._bkBad = 0; ch = true; }
-        if (!g.imdb && j.external_ids && j.external_ids.imdb_id) g.imdb = j.external_ids.imdb_id;
+        if ((!g.imdb || (!g.btf && !g.film)) && j.external_ids && j.external_ids.imdb_id) g.imdb = j.external_ids.imdb_id;     // a library show: the IMDb number of the show TMDB matched
+        g._idOk = 1;
         if (!g.btfDesc && j.overview) g.btfDesc = j.overview;                 // gaps filled even with TMDB enrichment off
         if (!g.btfGen && j.genres && j.genres.length) g.btfGen = j.genres.map(function (x) { return x.name; }).join(', ');
         if (!g.btfRun && (j.runtime || (j.episode_run_time || [])[0])) g.btfRun = (j.runtime || j.episode_run_time[0]) + ' min';
@@ -5950,6 +5957,12 @@
     });
   }
   /** A Back to the Future title from a TMDB search result (a film, or a series): opened through its IMDb number like any other. */
+  /** A library title's clear logo for its wide card: the film's, else the show's. */
+  function odCardLogo(g) {
+    var fp = g.film && g.eps && g.eps[0] && g.eps[0].p;
+    if (fp) { var fl = filmLogoOf(g.k || fp.filmKey, function () {}); if (fl) return https(fl); var f = filmFor(fp); return f && f.logo ? https(f.logo) : ''; }
+    return g.art && g.art.l ? https(g.art.l) : g.il ? https(g.il) : '';
+  }
   function btfFromTmdb(r, film) {
     var nm = film ? r.title : r.name, y = +String((film ? r.release_date : r.first_air_date) || '').slice(0, 4) || 0;
     return { name: film && y ? nm + ' (' + y + ')' : nm, film: film, btf: { base: 'tmdb', type: film ? 'movie' : 'series', id: 'tmdb:' + r.id, addon: 'TMDB' }, imdb: '', _tmdb: r.id, yr: y,
@@ -5972,6 +5985,21 @@
   };
   function bpSvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BP_ICON[k] + '</svg>'; }
   function bpEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /** What the title page shows, from a Back to the Future title or from On Demand's own library (a show or a film). */
+  function bpData(g) {
+    if (g.btf) return { logo: g.btfLogo || '', desc: g.btfDesc || '', gen: g.btfGen || '', cast: g._cast || [], rel: g._recs || [],
+      meta: [g.yr || '', g.film ? g.btfRun : (g.nSea ? g.nSea + (g.nSea === 1 ? ' season' : ' seasons') : ''), !g.film && g.eps.length ? g.eps.length + ' episodes' : '', g._net || ''] };
+    var fp = g.film && ((g.flat && g.flat[0] && g.flat[0].p) || (g.eps && g.eps[0] && g.eps[0].p)), f = fp ? filmFor(fp) || {} : null, x = g.art || {};
+    var flogo = fp ? filmLogoOf(g.k || fp.filmKey, function () { if (bp.g === g) { bp.sig.h = ''; odRender(); } }) : '';
+    var logo = flogo ? https(flogo) : f && f.logo ? https(f.logo) : !g.film && x.l ? https(x.l) : !g.film && g.il ? https(g.il) : g.btfLogo || '';
+    var cast = g._cast && g._cast.length ? g._cast : f && f.cast ? f.cast.filter(function (m) { return m && m.n; }) : [];
+    var rl = g.film ? odRelFor(g) : null, rel = rl ? rl.items.filter(function (it, i) { return i !== rl.cur; }).map(function (it) { return it.g; }) : g._recs || [];
+    var seasons = g.sea ? g.sea.filter(function (z) { return /^Season/.test(z.name); }).length : 0;
+    var yrs = g.film ? (f.released ? String(f.released).slice(0, 4) : '') : x.y ? x.y + (x.e && x.e !== x.y ? '–' + x.e : '') : '';
+    var len = f && f.mins ? (f.mins >= 60 ? Math.floor(f.mins / 60) + 'h ' + (f.mins % 60) + 'min' : f.mins + ' min') : '';
+    return { logo: logo, desc: odDesc(g) || g.btfDesc || '', gen: g.film ? f.genres || '' : x.g || g.btfGen || '', cast: cast, rel: rel,
+      meta: [yrs, g.film ? len : seasons ? seasons + (seasons === 1 ? ' season' : ' seasons') : '', !g.film && g.eps.length ? g.eps.length + ' episodes' : '', !g.film ? x.n || g._net || '' : ''] };
+  }
   /** Where Play and Find sources start: where it was left, else the first episode. */
   function bpEp(g) {
     var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
@@ -5981,18 +6009,23 @@
     var ob = odBtns(g), main = ob[0], b = [];
     if (main) b.push({ pill: 1, icon: 'play', t: main.t.replace(/^\S+\s+/, ''), f: main.f });
     ob.forEach(function (x) { if (/^↺/.test(x.t)) b.push({ icon: 'restart', t: x.t.replace(/^\S+\s+/, ''), f: x.f }); });
-    if (expOn && adLive().length) b.push({ icon: 'list', t: 'Sources', f: function () { adSources(g, bpEp(g), false, (cur && cur.ch) || ready()[0], false); } });
+    if (expOn && adLive().length) b.push({ icon: 'list', t: 'Sources', f: function () {
+      if (g.btf) { adSources(g, bpEp(g), false, (cur && cur.ch) || ready()[0], false); return; }
+      var e0 = g.film ? g.flat[0] : ((g.sea[odSea] || { eps: [] }).eps[odEi] || g.flat[0]);       // a show: the highlighted episode
+      if (e0) adSources(g, { s: e0.s || 0, e: e0.e || 0 }, false, g.chan || odSel().c, false, adLibCopies(e0.p));
+    } });
     if (g._yt || (g._tmTr && g._tmTr.length) || tmdbKey) b.push({ icon: 'film', t: 'Trailer', f: function () { bpTrailer(g); } });
     b.push({ icon: mlHas(g) ? 'starOn' : 'star', t: mlHas(g) ? 'In favourites' : 'Add to favourites', f: function () { mlToggle(g); odRender(); } });
-    b.push({ icon: 'more', t: 'More', f: function () { btfTitleMenu(g); } });
+    b.push({ icon: 'more', t: 'More', f: function () { if (g.btf) btfTitleMenu(g); else odmOpen(); } });
     return b;
   }
   function bpZones(g) {
     var z = ['btn'];
     if (!g.film && g.sea.length > 1) z.push('sea');
     if (!g.film && g.eps.length) z.push('eps');
-    if (g._cast && g._cast.length) z.push('cast');
-    if (g._recs && g._recs.length) z.push('rel');
+    var d = bpData(g);
+    if (d.cast.length) z.push('cast');
+    if (d.rel.length) z.push('rel');
     return z;
   }
   /** The trailer over the whole page; OK or Back stops it. */
@@ -6026,7 +6059,8 @@
   /** A person from the cast: their details and the other titles they are in, from TMDB. */
   function bpActor(c) {
     bp.actor = { c: c, d: null, list: [], more: false }; bp.ai = 0; bp.az = 'known';
-    tmdbGet('/person/' + c.id + '?append_to_response=combined_credits').then(function (d) {
+    (c.id ? Promise.resolve(c.id) : tmdbGet('/search/person?query=' + encodeURIComponent(c.n)).then(function (r) { var h = r && r.results && r.results[0]; return h ? (c.id = h.id) : Promise.reject(new Error('not found')); }))
+      .then(function (pid) { return tmdbGet('/person/' + pid + '?append_to_response=combined_credits'); }).then(function (d) {
       if (!bp.actor || bp.actor.c !== c) return;
       var seen = {};
       bp.actor.d = d || {};
@@ -6046,7 +6080,7 @@
     odRelOpen({ g: t });
   }
   function bpPoster(t, sel) {
-    var k = t._btfk || {}, y = t.yr || '';
+    var k = t._btfk || odKnown(t) || {}, y = t.yr || (t.film ? odFilmYr(t) : '') || '';
     return '<div class="bpp' + (sel ? ' sel' : '') + '" style="background-image:url(&quot;' + bpEsc(k.poster || k.back) + '&quot;)">' + (k.poster || k.back ? '' : '<b>' + bpEsc(t.name) + '</b>') + (y ? '<i>' + y + '</i>' : '') + '</div>';
   }
   function bpRow(arr, at, fn) {           // a window of a long row, starting a little before the highlight, so the highlight stays on screen
@@ -6058,24 +6092,25 @@
     var box = $('obp'), zs = bpZones(g);
     if (bp.g !== g) { bpTrailerStop(); bp.g = g; bp.z = 'btn'; bp.bi = 0; bp.ci = 0; bp.ri = 0; bp.actor = null; bp.sig = {}; box.textContent = ''; }
     if (zs.indexOf(bp.z) < 0) bp.z = 'btn';
-    if (tmdbKey && !g.stub) btfTmdbArt(g).then(function () { return btfTmdbSeasons(g); }).then(function () { if (bp.g === g && !g.film && !g._bpEpsSeen && g._tmEps) { g._bpEpsSeen = 1; odRender(); } });    // the page fills its gaps from TMDB
+    if (tmdbKey && !g.stub && !g.btf && g.film && !g._tm) btfTmdbArt(g).then(function () { return btfTmdb(g); }).then(function () { if (bp.g === g) odRender(); });
+    if (tmdbKey && !g.stub) btfTmdbArt(g).then(function () { return g.btf ? btfTmdbSeasons(g) : null; }).then(function () { if (bp.g === g && !g.film && !g._bpEpsSeen && g._tmEps) { g._bpEpsSeen = 1; odRender(); } });    // the page fills its gaps from TMDB
     $('od').setAttribute('data-bpz', bp.actor ? 'actor' : bp.z);
     if (!box.firstChild) box.innerHTML = '<div class="bpw"><section class="bph"></section><section class="bpe"></section><section class="bpc"></section><section class="bpr"></section></div><div class="bpa"></div>';
     var w = box.firstChild, hero = w.children[0], es = w.children[1], cs = w.children[2], rs = w.children[3], A = box.children[1];
     // the top: logo (or the name), scores, details, genres, summary, buttons
     var k = odKnown(g) || {}, cert = odCertOf(g), btns = bpBtns(g);
     bp.bi = Math.max(0, Math.min(bp.bi, btns.length - 1));
-    var meta = [g.yr || '', g.film ? g.btfRun : (g.nSea ? g.nSea + (g.nSea === 1 ? ' season' : ' seasons') : '') , !g.film && g.eps.length ? g.eps.length + ' episodes' : '', g._net || ''].filter(Boolean);
-    if (!g._imR) btfImdbGet(g).then(function () { if (g._imR && bp.g === g) odRender(); });
-    var hs = [g.name, g.btfLogo, cert, g._tmR, g._imR, meta.join('|'), g.btfGen, g.btfDesc, (g._cast || []).length, btns.map(function (b) { return b.icon + b.t; }).join(',')].join('#');
+    var D = bpData(g), meta = D.meta.filter(Boolean);
+    if (!g._imR && g.imdb && (g.btf || g.film || g._idOk)) btfImdbGet(g).then(function () { if (g._imR && bp.g === g) odRender(); });
+    var hs = [g.name, D.logo, cert, g._tmR, g._imR, meta.join('|'), D.gen, D.desc, D.cast.length, btns.map(function (b) { return b.icon + b.t; }).join(',')].join('#');
     if (bp.sig.h !== hs) {
       bp.sig.h = hs;
-      hero.innerHTML = (g.btfLogo ? '<img class="bplogo" alt="" src="' + bpEsc(g.btfLogo) + '">' : '') + '<h1 class="bpt' + (g.btfLogo ? ' hidden' : '') + '">' + bpEsc(g.name.replace(/ \(\d{4}\)$/, '')) + '</h1>' +
+      hero.innerHTML = (D.logo ? '<img class="bplogo" alt="" src="' + bpEsc(D.logo) + '">' : '') + '<h1 class="bpt' + (D.logo ? ' hidden' : '') + '">' + bpEsc(g.name.replace(/ \(\d{4}\)$/, '')) + '</h1>' +
         (g._tmR || g._imR ? '<div class="bpchips">' + (g._imR ? '<span class="bpsc imdb"><b>IMDb</b> ' + g._imR + '</span>' : '') + (g._tmR ? '<span class="bpsc"><b>TMDB</b> ' + g._tmR + '</span>' : '') + '</div>' : '') +
         '<div class="bpmeta">' + bpEsc(meta.join('  ·  ')) + (cert ? '<span class="bpcert">' + bpEsc(cert) + '</span>' : '') + '</div>' +
-        (g.btfGen ? '<div class="bpgen">' + g.btfGen.split(/,\s*/).map(function (x) { return '<span>' + bpEsc(x) + '</span>'; }).join('') + '</div>' : '') +
-        '<p class="bpd">' + bpEsc(g.btfDesc || '') + '</p>' +
-        ((g._cast || []).length ? '<div class="bpstar">' + bpEsc(g._cast.slice(0, 5).map(function (m) { return m.n; }).join(', ')) + '</div>' : '') +
+        (D.gen ? '<div class="bpgen">' + D.gen.split(/,\s*/).slice(0, 4).map(function (x) { return '<span>' + bpEsc(x) + '</span>'; }).join('') + '</div>' : '') +
+        '<p class="bpd">' + bpEsc(D.desc) + '</p>' +
+        (D.cast.length ? '<div class="bpstar">' + bpEsc(D.cast.slice(0, 5).map(function (m) { return m.n; }).join(', ')) + '</div>' : '') +
         '<div class="bpbtns">' + btns.map(function (b) { return '<div class="bpb' + (b.pill ? ' pill' : '') + '">' + bpSvg(b.icon) + (b.pill ? '<span>' + bpEsc(b.t) + '</span>' : '<em>' + bpEsc(b.t) + '</em>') + '</div>'; }).join('') + '</div>' +
         (zs.length > 1 ? '<div class="bpdown">' + bpSvg('down') + '</div>' : '');
       var lg = hero.querySelector('.bplogo');
@@ -6104,7 +6139,7 @@
       }
     } else if (es.firstChild) es.textContent = '';
     // the cast: round photos with the part they play
-    var cast = g._cast || [];
+    var cast = D.cast;
     bp.ci = Math.max(0, Math.min(bp.ci, cast.length - 1));
     var cs0 = [g.name, cast.length, bp.ci, bp.z].join('#');
     if (bp.sig.c !== cs0) {
@@ -6114,7 +6149,7 @@
       }) + '</div>' : '';
     }
     // More like this
-    var rel = g._recs || [];
+    var rel = D.rel;
     bp.ri = Math.max(0, Math.min(bp.ri, rel.length - 1));
     var rs0 = [g.name, rel.length, bp.ri, bp.z].join('#');
     if (bp.sig.r !== rs0) {
@@ -6165,14 +6200,14 @@
       if (bp.z === 'btn') bp.bi = Math.min(btns.length - 1, bp.bi + 1);
       else if (bp.z === 'sea') { if (odSea < g.sea.length - 1) { odSea++; odEi = 0; } }
       else if (bp.z === 'eps') odEi = Math.min(list.length - 1, odEi + 1);
-      else if (bp.z === 'cast') bp.ci = Math.min(g._cast.length - 1, bp.ci + 1);
-      else if (bp.z === 'rel') bp.ri = Math.min(g._recs.length - 1, bp.ri + 1);
+      else if (bp.z === 'cast') bp.ci = Math.min(bpData(g).cast.length - 1, bp.ci + 1);
+      else if (bp.z === 'rel') bp.ri = Math.min(bpData(g).rel.length - 1, bp.ri + 1);
     } else if (ok) {
       if (bp.z === 'btn') { if (btns[bp.bi]) btns[bp.bi].f(); return true; }
       if (bp.z === 'sea') bp.z = 'eps';
       else if (bp.z === 'eps') { if (list[odEi]) { odPlay(list[odEi]); return true; } }
-      else if (bp.z === 'cast') { var c = g._cast[bp.ci]; if (c && c.id && tmdbKey) bpActor(c); else if (c) toast('Needs your TMDB key (Options > Artwork)', 3000); return true; }
-      else if (bp.z === 'rel') { if (g._recs[bp.ri]) bpOpenTitle(g._recs[bp.ri]); return true; }
+      else if (bp.z === 'cast') { var c = bpData(g).cast[bp.ci]; if (c && tmdbKey) bpActor(c); else if (c) toast('Needs your TMDB key (Options > Artwork)', 3000); return true; }
+      else if (bp.z === 'rel') { var rt = bpData(g).rel[bp.ri]; if (rt) bpOpenTitle(rt); return true; }
     } else if (back) {
       if (bp.z !== 'btn') bp.z = 'btn';
       else if (odBack.length) { var pv = odBack.pop(); odJumpHere(pv.g); odBi = 0; }
@@ -6405,7 +6440,7 @@
     if (adCurTitle) { var tw = adCurTitle.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).join('[ ._-]+'); if (tw) t = t.replace(new RegExp(tw, 'ig'), ' '); }
     return /\b(?:cam(?:rip)?|hd[ ._-]?cam|hd[ ._-]?ts|telesync|telecine|hd[ ._-]?tc|dvd[ ._-]?scr|screener|sample|trailer)\b/i.test(t) ||
       /\b(?:3d|h[ ._-]?sbs|h[ ._-]?ou|half[ ._-]?sbs)\b/i.test(t) ||
-      /\b(?:ai[ ._-]?(?:upscaled?|enhanced|remaster(?:ed)?)|upscaled?|uprez|re[ ._-]?graded?)\b/i.test(t) ||
+      /\b(?:ai[ ._-]?(?:upscaled?|enhanced|remaster(?:ed)?)|upscaled?|uprez|re[ ._-]?graded?)\b|(?:2160p|4k|uhd)[ ._-]+ai\b/i.test(t) ||      // "2160p.Ai": an AI upscale
       /\b(?:extras|bonus[ ._-]?(?:disc|features?)?|featurettes?|behind[ ._-]the[ ._-]scenes|deleted[ ._-]scenes)\b/i.test(t);
   }
   /** How well this TV plays it: 0 for AV1 or VC-1 (the SHIELD has no AV1 decoder), Dolby Vision with no HDR to fall back on 1, else 2. */
@@ -7615,7 +7650,7 @@
     if (id === 'exp') return expOn ? 'On' : 'Off  \u00b7  turn on to use the dimmed rows';
     if (id === 'uisize') return expOn ? UI[uiIdx].label + (uiIdx === 1 ? '  \u00b7  as designed' : '') : 'Turn Experimental on first';
     if (id === 'ldscr') return expOn ? LD[ldIdx].label : 'Turn Experimental on first';
-    if (id === 'startup') return !expOn ? 'Turn Experimental on first' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
+    if (id === 'startup') return !expOn ? 'Turn Experimental on first' : startBtf ? 'Back to the Future  \u00b7  as Home' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
     if (id === 'addons') return addons.length ? addons.length + ' installed  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
     if (id === 'simkl') return !simklId ? 'Not connected  \u00b7  OK to sign in' : simkl ? 'Connected' + (simkl.name ? ' as ' + simkl.name : '') + '  \u00b7  OK for options' : 'Not connected  \u00b7  OK to sign in with a QR code';
     if (id === 'btfcat') return btfAddons.length ? btfAddons.length + ' added  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
@@ -7745,7 +7780,7 @@
     uk: 'Everything shows the whole library. British hides shows the scraper has marked as never shown on UK TV (mostly US drama), and keeps UK-made shows and the US ones that did air here, such as cartoons. Shows it is unsure about stay.',
     depg: 'Fills the channel guides with every episode of each show, from the episode source in Options > Artwork, even where the library has no file. Every programme is looked up with your addons first (the library link is only the fallback), and On Demand lists every episode too. An episode no addon has is skipped. Needs an addon.',
     uisize: 'Makes the whole app a little smaller (room round the edges if your TV cuts them off) or a little bigger (easier to read from the sofa). Normal is how it was designed. It changes at once.',
-    startup: 'Experimental. Off, the app opens on the TV guide (EPG), as it always has. On, it opens in On Demand instead, on its home screen. Back from On Demand goes to the guide. Takes effect from the next start.',
+    startup: 'Experimental. EPG opens the TV guide. On Demand opens its home screen. Back to the Future opens straight into it as Home (quickest: no waiting for the guide); its stop on the top menu then opens the usual Home. Takes effect from the next start.',
     ldscr: 'The TV you see while the app starts. Classic is the little set on a blue screen. Set in the room puts a bigger set in front of blurred artwork. Whole screen makes the picture the TV. Surprise me picks one of those two each start.',
     join: 'For programmes played from your addons (Magic EPG episodes, and everything when Use addons as a main source is on). Off starts them from the beginning. On starts them where the guide says the programme has got to, like a real channel. A slow or unseekable source may take longer to start.',
     adlang: 'Addon results say which language they are in (flags such as the French one, or words like FRENCH, ITA, VOSTFR). English only greys out links that name another language and no English, so they are never auto-played. Links that say nothing about language, and Multi or Dual Audio ones, are kept. Any takes everything.',
@@ -9494,6 +9529,10 @@
     })();
   }
   function odHeroPick() {
+    if (!odKind()) {                                     // Home: what is on now, channel by channel (as in the On now row), with a picture
+      var on = odOnRow(), l = on && odData._on ? odData._on.shows.filter(function (g) { var k = odKnown(g); return k && k.back; }).slice(0, 8) : [];
+      if (l.length) { if (l.map(function (g) { return g.chan.id + g.prog.id; }).join() !== odHero.map(function (g) { return g.chan && g.prog ? g.chan.id + g.prog.id : ''; }).join()) odHero = l; return; }
+    }
     if (odHero.length >= 5) return;
     var pool = [], have = {}, kind = odKind();          // Home: TV shows; a tab: its own kind of title
     odHero.forEach(function (g) { have[g.name] = 1; });
@@ -9563,7 +9602,10 @@
   var OD_KIDS_CH = ['citv', 'childrens', 'disney', 'mc_cbbc', 'mc_toons80', 'mc_toons90', 'mc_toons_classic', 'mc_nursery', 'mc_teen', 'kidsxmas', 'mc_xmas_toons', 'kidsmovies'];
   var odKidsSet = {}, odKidsSig = '', odKidsGen = 0;
   /** The current tab: '' on Home, else 'tv', 'film' or 'kids'. */
-  function odKind() { return odChip === BTF_CHIP ? 'btf' : ['', 'tv', 'film', 'kids'][odChip] || ''; }
+  function odKind() {
+    if (expOn && startBtf && (odChip === 0 || odChip === BTF_CHIP)) return odChip === 0 ? 'btf' : '';      // starting in Back to the Future: it is Home, and its menu stop is the usual Home
+    return odChip === BTF_CHIP ? 'btf' : ['', 'tv', 'film', 'kids'][odChip] || '';
+  }
   /** Every title on a children's channel, by name (rebuilt as those channels load). */
   function odKids() {
     var sig = OD_KIDS_CH.map(function (id) { var r = odData[id]; return r && r.shows ? r.shows.length : 0; }).join(',');
@@ -9794,6 +9836,7 @@
   }
   function odRender() {
     $('od').classList.toggle('btfk', odKind() === 'btf');
+    $('od').classList.toggle('odnl', !window.PHONE);           // the big-poster rows with details under them, everywhere on the TV
     setTimeout(trailerWatch, 0);
     if (odSeasonOv) odSeasonOv.vehicle(odKind() === 'btf' ? BTF_SNOW_CAR : null);     // Back to the Future: the DeLorean clears the snow, not Santa
     jm('draw On Demand');
@@ -9817,7 +9860,7 @@
       : nm ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Select'], ['Back', 'Browse']]
       : odZn === 'rail' ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Open'], ['Back', 'Close']]
       : odZn === 'chips' ? [['\u25c0 \u25b6', 'Choose'], ['OK', 'Select'], ['\u25bc', 'Down'], ['Back', 'Exit']]
-      : odZn === 'hero' ? [['\u25c0 \u25b6', 'Next show'], ['OK', odPip ? 'Video full screen' : 'More info'], ['\u25bc', 'Rows'], ['Back', 'Exit']]
+      : odZn === 'hero' ? [['\u25c0 \u25b6', 'Next show'], ['OK', odPip ? 'Video full screen' : odKind() ? 'More info' : 'Watch live'], ['\u25bc', 'Rows'], ['Back', 'Exit']]
       : [['\u25c0 \u25b6', 'Browse'], ['\u25b2 \u25bc', 'Rows'], ['OK', 'Open'], ['Hold OK', 'More'], ['Back', 'Top']];
     var ft = $('odfoot'); ft.textContent = '';
     hint.forEach(function (x) { var sp = odEl('span'); sp.appendChild(odEl('b', '', x[0])); sp.appendChild(document.createTextNode(' ' + x[1])); ft.appendChild(sp); });
@@ -9846,16 +9889,16 @@
         pim.onerror = function () { if (d._g === gen) { d.style.backgroundImage = odTone(g.name); if (!d.querySelector('b')) d.appendChild(odEl('b', '', g.name)); } };
         pim.src = pu;
       } else { d.removeAttribute('data-t'); d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
-      var bk = g.btf && g._btfk && g._btfk.back;
+      var bk = g.btf ? g._btfk && g._btfk.back : !window.PHONE && !g.onnow && !g.more && k && k.back, clogo = g.btf ? g.btfLogo : bk ? odCardLogo(g) : '';
       if (bk) {                                  // Back to the Future: highlighted, the card widens to the backdrop with the logo (and later the trailer)
         var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '")';
         var bim = new Image();                   // fetched now, while the row is on screen, so it is ready when the card widens (the app keeps it after)
-        bim.onerror = function () { if (g._btfk.back === bk) { g._bkBad = 1; btfTmdbArt(g); } };      // will not load: TMDB's instead
+        bim.onerror = function () { if (g.btf && g._btfk.back === bk) { g._bkBad = 1; btfTmdbArt(g); } };      // will not load: TMDB's instead
         bim.src = bk;
-        if (g.btfLogo) {
+        if (clogo) {
           var li = document.createElement('img'); li.alt = '';
           li.onerror = function () { if (li.parentNode) { li.parentNode.appendChild(odEl('b', '', g.name)); li.parentNode.removeChild(li); } if (!g._ta) { g._logoBad = 1; btfTmdbArt(g); } };     // no logo: the name, and TMDB's asked for
-          li.src = g.btfLogo; lay.appendChild(li);
+          li.src = clogo; lay.appendChild(li);
         } else lay.appendChild(odEl('b', '', g.name));
         d.appendChild(lay); d.setAttribute('data-bk', '1');
       } else d.removeAttribute('data-bk');
@@ -9923,7 +9966,7 @@
     var want = [];
     for (var ri = odTop; ri < Math.min(rows.length, odTop + 2); ri++) {
       var c = rows[ri], sh = odRowShows(c), n = sh ? sh.length : 0, vis = odVis(c);
-      var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? (odKind() === 'btf' ? pos : Math.max(0, Math.min(pos - 2, n - vis))) : 0;     // Back to the Future: the highlighted card is always first
+      var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? (!window.PHONE ? pos : Math.max(0, Math.min(pos - 2, n - vis))) : 0;     // Back to the Future: the highlighted card is always first
       want.push({ ri: ri, c: c, sh: sh, pos: pos, start: start, n: n, vis: vis });
     }
     var same = odDom.length === want.length && box.children.length === want.length;
@@ -9941,7 +9984,7 @@
           else { for (i2 = 0; i2 < -dd; i2++) cont.removeChild(cont.lastChild); for (i2 = odDom[wi].start - 1; i2 >= x.start; i2--) cont.insertBefore(mk(i2), cont.firstChild); }
           rowIsCw = false; odDecOn = false; odCardRid = '';
           odDom[wi].start = x.start; odDom[wi].sel = -1; old = -1;
-          odSlide(cont.children, dd * (x.c.id === '_on' ? 18.4 : odKind() === 'btf' ? 14.5 : 13.1), 'vw');
+          odSlide(cont.children, dd * (x.c.id === '_on' ? 18.4 : !window.PHONE ? 15.1667 : 13.1), 'vw');
         }
         if (old !== now) {
           if (cards[old]) cards[old].classList.remove('sel');
@@ -9986,13 +10029,14 @@
       // moving along a row slides the posters across by the distance moved instead of jumping
       want.forEach(function (x, wi) {
         var o = prevDom[wi], d = o && o.c === x.c && o.sh === x.sh && o.gen === odKGen ? x.start - o.start : 0;
-        if (d) odSlide(box.children[wi].lastChild.children, d * (x.c.id === '_on' ? 18.4 : odKind() === 'btf' ? 14.5 : 13.1), 'vw');
+        if (d) odSlide(box.children[wi].lastChild.children, d * (x.c.id === '_on' ? 18.4 : !window.PHONE ? 15.1667 : 13.1), 'vw');
       });
     }
     odZoomArm();
     var top = odZn === 'chips' || odZn === 'hero';
     tH1 = performance.now();
     $('od').classList.toggle('odtop', top);
+    if (top && !odKind()) odHeroPick();                  // Home's big picture follows On now as programmes change
     var g = top && odHero.length ? odHero[Math.min(odHeroI, odHero.length - 1)] : s.g;
     odSetBg(g);
     tH2 = performance.now();
@@ -10000,7 +10044,8 @@
     $('odh1').textContent = g ? g.name : (top ? '' : s.c ? s.c.name : '');      // at the top with no hero yet: nothing, not the first row's name
     odLogo($('odlogo'), $('odh1'), g);
     var hb = $('odhb'); hb.textContent = '';
-    if (top && g && !g.onnow && !odPip) hb.appendChild(odEl('div', 'odb' + (odZn === 'hero' ? ' sel' : ''), '\u24d8  More info'));     // one button, as in Back to the Future: the title's page has Play
+    if (top && g && g.onnow && !odPip) hb.appendChild(odEl('div', 'odb' + (odZn === 'hero' ? ' sel' : ''), '\u25b6  Watch live'));      // On now: straight to the channel
+    else if (top && g && !g.onnow && !odPip) hb.appendChild(odEl('div', 'odb' + (odZn === 'hero' ? ' sel' : ''), '\u24d8  More info'));     // one button, as in Back to the Future: the title's page has Play
     else if (top && g && !g.onnow) { hb.appendChild(odEl('div', 'odb' + (odZn === 'hero' ? ' sel' : ''), odPip ? '\u25b6  Back to the video (full screen)' : '\u25b6  Play')); hb.appendChild(odEl('div', 'odb', '\u24d8  More info   (hold OK)')); }
     if (top && g && !g.onnow) { var cert = odCertOf(g), mm = $('odm'); mm.textContent = ''; if (g.art && g.art.n && !g.film) mm.appendChild(odEl('span', 'odbug', g.art.n)); if (cert) mm.appendChild(odEl('span', 'odcert', cert)); mm.appendChild(document.createTextNode(odHeroMeta(g))); }
     else $('odm').textContent = g ? (g.onnow ? 'Live now on ' + g.chan.name : (odInfoLine(g) || (g.chan ? g.chan.name : (s.c && s.c.name) || ''))) : '';
@@ -10011,7 +10056,8 @@
       if (g._imR) { var im0 = odEl('span', 'odscore imdb'); im0.appendChild(odEl('b', '', 'IMDb')); im0.appendChild(document.createTextNode(' ' + g._imR)); bm.appendChild(im0); }
       if (g._tmR) bm.appendChild(odEl('span', 'odscore', 'TMDB ' + g._tmR));
     }
-    $('odhc').textContent = g && g.btf && g._cast && g._cast.length ? g._cast.slice(0, 5).map(function (m) { return m.n; }).join(', ') : '';
+    var cl0 = g && !g.onnow && !g.more ? (g._cast && g._cast.length ? g._cast : g.film && g.eps && g.eps[0] ? ((filmFor(g.eps[0].p) || {}).cast || []) : []) : [];
+    $('odhc').textContent = cl0.filter(function (m) { return m && m.n; }).slice(0, 5).map(function (m) { return m.n; }).join(', ');
     $('odp').textContent = g ? (g.more ? g.btfDesc : odDesc(g) || (g.film || g.onnow || g.btf ? '' : (g.stub ? g.nEps : g.eps.length) + ((g.stub ? g.nEps : g.eps.length) === 1 ? ' video' : ' videos'))) : '';
     if (odKind() === 'btf' && !rows.length) {        // Back to the Future with no catalog addon yet: where to add one
       $('odh1').textContent = 'Back to the Future'; $('odm').textContent = 'Films and series from Stremio catalog addons';
@@ -10024,10 +10070,19 @@
     } else dots.textContent = '';
     tH3 = performance.now();
     odLookups(g);
+    odPlaceInfo(top);
     odHeroTick();
     var tH4 = performance.now();
     odSnapMaybe();
     if (tH4 - tH0 > 150) dlog('DRAW slow ' + Math.round(tH4 - tH0) + ' ms: rows ' + Math.round(tH1 - tH0) + ', background ' + Math.round(tH2 - tH1) + ', text and logo ' + Math.round(tH3 - tH2) + ', lookups ' + Math.round(tH4 - tH3));
+  }
+  /** The new look on the TV: in the rows, the details sit just under the highlighted row and the next row waits below them. */
+  function odPlaceInfo(top) {
+    var hero = $('odhero'), r0 = $('odrows').firstChild;
+    if (window.PHONE || top || !r0) { hero.style.top = ''; if (r0) r0.style.marginBottom = ''; return; }
+    var u = window.innerHeight / 100, rows = $('odrows'), at = rows.offsetTop + r0.offsetTop + r0.offsetHeight + 2.5 * u;
+    hero.style.top = Math.round(at) + 'px';
+    r0.style.marginBottom = Math.round(hero.offsetHeight + 5 * u) + 'px';
   }
   // The home screen is kept as it was last drawn, so starting in On Demand can show it at once while the channels load behind it.
   var odSnapAt = 0, odSnapOn = false;
@@ -10218,7 +10273,7 @@
     var s = odSel(), g = s.g;
     if (!g) { odShowView(false); odRenderHome(); return; }
     odSetBg(g);
-    var isBp = !!(g.btf && !window.PHONE);                  // Back to the Future has its own page (on the TV)
+    var isBp = !window.PHONE;                                // every title's page on the TV: backdrop, logo, episodes, cast, similar
     $('odshow').toggleAttribute('data-bp', isBp); $('od').toggleAttribute('data-bp', isBp);
     if (isBp) { btfPageRender(g); return; }
     if (bp.g) { bpTrailerStop(); bp.g = null; $('obp').textContent = ''; }
@@ -10337,6 +10392,7 @@
   function odOpenHero() {
     var g = odHero[Math.min(odHeroI, odHero.length - 1)];
     if (!g) return;
+    if (g.onnow) { odWatchLive(g.chan); return; }      // On now in the big picture: watch the channel
     odJumpTo(g); odOpenShow();
   }
   function odOpenShow() {
@@ -10368,7 +10424,7 @@
   }
   function odOpenUi(noJump) {
     var chs = odChannels();
-    if (!chs.length) { toast('On Demand is not ready yet', 2500); return; }
+    if (!chs.length && !(expOn && startBtf)) { toast('On Demand is not ready yet', 2500); return; }      // Back to the Future as Home needs no channels
     // opened from the guide with a programme under the cursor: go to that show (or film), as when it is opened from what is playing
     var gjC = null, gjP = null;
     if (guideOpen && !noJump && gChan && gChan.status === 'ready' && gChan.id !== 'adbreak' && gChan.sched) {
@@ -10561,7 +10617,8 @@
     if (k === 'ArrowLeft') {
       if (at > 0) odCi = vis[at - 1];
       else if (window.PHONE && odView === 'home') { odRailBack = 'chips'; odZn = 'rail'; }
-    } else if (k === 'ArrowRight') { if (at < vis.length - 1) odCi = vis[at + 1]; }
+      else odCi = vis[vis.length - 1];                                  // the menu wraps round: left from Home goes to Options
+    } else if (k === 'ArrowRight') { odCi = vis[(at + 1) % vis.length]; }      // and right from Options back to Home
     else if (k === 'ArrowDown') {
       if (odView === 'grid') odGz = 'list';
       else if (odView === 'fav') odFz = 'cards';
@@ -10671,7 +10728,7 @@
   function odKeyShow(k) {
     var g = odSel().g;
     if (!g) { odShowView(false); odRender(); return true; }
-    if (g.btf && !window.PHONE) return btfPageKey(k, g);
+    if (!window.PHONE) return btfPageKey(k, g);
     var multi = g.sea.length > 1, list = (g.sea[odSea] || { eps: [] }).eps, nb = odBtns(g).length;
     var rel = g.film ? odRelFor(g) : null;
     if (k === 'ArrowUp') {
@@ -11448,13 +11505,17 @@
 
   var bootedAt = Date.now();
   // Experimental: start up in On Demand instead of the TV guide. Off (EPG) is the default. Takes effect from the next start.
-  var startOdOn = store.get('startup1') === 'od';
+  // Back to the Future: it is Home (its catalogs need no channels, so the app opens at once) and the Back to the Future stop on the menu
+  // opens the usual Home, through the time-travel jump, while the guide finishes loading behind it.
+  var startBtf = store.get('startup1') === 'btf';
+  var startOdOn = store.get('startup1') === 'od' || startBtf;
   function changeStartup() {
-    startOdOn = !startOdOn;
-    store.set('startup1', startOdOn ? 'od' : 'epg');
-    dlog('START-UP: set to ' + (startOdOn ? 'On Demand' : 'EPG') + ', saved as ' + JSON.stringify(store.get('startup1')));
+    var nx = startBtf ? 'epg' : startOdOn ? 'btf' : 'od';                // EPG, then On Demand, then Back to the Future
+    startBtf = nx === 'btf'; startOdOn = nx !== 'epg';
+    store.set('startup1', nx);
+    dlog('START-UP: set to ' + nx + ', saved as ' + JSON.stringify(store.get('startup1')));
     renderOpts();
-    toast(startOdOn ? 'Starts in On Demand next time' : 'Starts in the TV guide next time', 2600);
+    toast(nx === 'btf' ? 'Starts in Back to the Future next time' : nx === 'od' ? 'Starts in On Demand next time' : 'Starts in the TV guide next time', 2600);
   }
   var FIRST_WAIT = 60000;     // the loading screen stays until every channel has answered, so the guide opens complete and never stalls while channels fill in; this is only the safety limit for a connection that never answers (the guide then opens on what is ready and tunes to the last channel once it is, see lateTune)
   var OD_START_MIN = 2;       // starting in On Demand: channels that must be ready before it opens
@@ -11499,15 +11560,15 @@
     // Starting in On Demand needs no guide: open as soon as a handful of channels have their library (odChannels), without waiting
     // for any schedule to be built (that took 30 s or more); the guide carries on building behind it.
     var odStart = expOn && startOdOn;
-    if (!list.length && !(odStart && odChannels().length)) return;
+    if (!list.length && !(odStart && (startBtf || odChannels().length))) return;
     // The channel we would rather open on: the one that was on last, or else the first in the guide. On This Day
     // needs no requests at all, so it is ready before anything else; without this wait the app would always open on
     // it instead. Hold the loading screen a few seconds for the one we want, then start with whatever is ready.
     var want = store.get('last');
     var prefer = channels.filter(function (c) { return c.id === want; })[0] ||
                  channels.slice().sort(function (a, b) { return a.n - b.n; })[0];
-    if (odStart && odChannels().length < OD_START_MIN && Date.now() - bootedAt < ALL_WAIT && !quiet()) return;
-    if (odStart && performance.now() < OD_SPLASH_MIN) { renderStatus(); return; }       // keep the loading screen up long enough to be seen
+    if (odStart && !startBtf && odChannels().length < OD_START_MIN && Date.now() - bootedAt < ALL_WAIT && !quiet()) return;
+    if (odStart && performance.now() < (startBtf ? 2500 : OD_SPLASH_MIN)) { renderStatus(); return; }       // keep the loading screen up long enough to be seen
     if (!odStart && prefer && prefer.status === 'loading' && Date.now() - bootedAt < FIRST_WAIT) return;
     // Open once the channel that was on last and the first screenful of the guide are ready; the other channels finish behind it
     // (the guide redraws as each one lands). Waiting for all of them made every start take as long as the slowest channel.
@@ -11521,8 +11582,8 @@
       landedAt = Date.now();
       $('splash').className = 'hidden';
       clearInterval(spNoiseTimer); spNoiseTimer = null; clearInterval(bootTimer); clearInterval(spSurfTimer);   // nothing needs waking up 9 times a second now
-      dlog('START: start-up setting ' + (startOdOn ? 'On Demand' : 'EPG') + ', Experimental ' + (expOn ? 'on' : 'off') + ', ' + odChannels().length + ' On Demand channels ready');
-      if (expOn && startOdOn && odChannels().length) {
+      dlog('START: start-up setting ' + (startBtf ? 'Back to the Future' : startOdOn ? 'On Demand' : 'EPG') + ', Experimental ' + (expOn ? 'on' : 'off') + ', ' + odChannels().length + ' On Demand channels ready');
+      if (expOn && startOdOn && (startBtf || odChannels().length)) {
         odOpenUi(true);          // Experimental start-up in On Demand: its home screen, not a programme from the top
       } else {
         if (odSnapOn) { odSnapOn = false; $('od').className = 'hidden'; }

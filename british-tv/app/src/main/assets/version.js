@@ -1,18 +1,45 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.31",
-  "version": "0.56.31",
-  "code": 5631,
+  "name": "Alpha 0.56.34",
+  "version": "0.56.34",
+  "code": 5634,
   "date": "2026-12-04",
   "notes": [
-    "**A new sources page.** Find sources (and Auto play while it looks) now shows the title the way the big picture does: its backdrop across the screen, the poster, the clear logo, IMDb and TMDB scores, the details, genres, summary and cast. On the right is one list of links, under a progress bar that shows how many addons have answered and which are still being asked.",
-    "**The best links first, from all your addons together.** Each link is scored on its own: the highest resolution first (now read from the file name and picture size too), then how well it plays on this TV, then where the release came from (remux, Blu-ray, web download, web rip, TV, DVD), then HDR, Dolby Vision and lossless audio, then the bigger file. Your addon order only settles a tie. Each link names its addon, with tags such as Remux, HDR, Atmos or Debrid.",
-    "**Less clutter.** The same file offered by two addons is listed once. Cinema camera copies, screeners, samples, 3D, AI-upscaled copies and extras are left out (unless they are all there is). At most five links of each resolution are listed.",
-    "**Episodes:** a link whose file names the exact episode comes before a season pack, which may open on another episode.",
-    "**Auto play** uses the same order, so it starts the best working link (4K when there is one) instead of always looking for 1080p."
+    "**Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.",
+    "**The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.33",
+      "date": "2026-12-04",
+      "notes": [
+        "**On Demand has the new look too.** Every show and film opens the same page as Back to the Future: the backdrop across the screen, its logo, details, genres, summary and cast, a big Play with round buttons (Sources, Trailer, Favourites, More), and further down the episodes as big pictures with each one's name, date, length and summary, the cast as round photos (OK opens the person and what else they are in), and More like this. With a TMDB key, a show's cast and similar shows, a film's cast photos, scores and trailers come from TMDB.",
+        "**On Demand's rows match Back to the Future:** bigger posters, the highlighted one first and widened to its backdrop and logo, its details under the row, the backdrop across the whole screen.",
+        "On now keeps its smaller landscape cards (the bigger posters are for the other rows), and every row now ends on the same line: six posters fill exactly the width of On now's five cards.",
+        "**Home's big picture follows On now:** it turns over through what is on each channel now, and OK on it watches that channel.",
+        "The sources page keeps the cast line on screen (the details stay on one line and the summary on three)."
+      ]
+    },
+    {
+      "name": "Alpha 0.56.32",
+      "date": "2026-12-04",
+      "notes": [
+        "**The loading screen and the new sources page are fixed.** The sources page had borrowed two names the loading screen's TV set already used, so each picked up the other's look: the TV set was a mess, and the sources list was drawn half off its panel with the set's knobs on every line. The sources page now has names of its own, and its title is no longer cut off.",
+        "AI-upscaled copies marked only with \"2160p.Ai\" in the file name are left out too."
+      ]
+    },
+    {
+      "name": "Alpha 0.56.31",
+      "date": "2026-12-04",
+      "notes": [
+        "**A new sources page.** Find sources (and Auto play while it looks) now shows the title the way the big picture does: its backdrop across the screen, the poster, the clear logo, IMDb and TMDB scores, the details, genres, summary and cast. On the right is one list of links, under a progress bar that shows how many addons have answered and which are still being asked.",
+        "**The best links first, from all your addons together.** Each link is scored on its own: the highest resolution first (now read from the file name and picture size too), then how well it plays on this TV, then where the release came from (remux, Blu-ray, web download, web rip, TV, DVD), then HDR, Dolby Vision and lossless audio, then the bigger file. Your addon order only settles a tie. Each link names its addon, with tags such as Remux, HDR, Atmos or Debrid.",
+        "**Less clutter.** The same file offered by two addons is listed once. Cinema camera copies, screeners, samples, 3D, AI-upscaled copies and extras are left out (unless they are all there is). At most five links of each resolution are listed.",
+        "**Episodes:** a link whose file names the exact episode comes before a season pack, which may open on another episode.",
+        "**Auto play** uses the same order, so it starts the best working link (4K when there is one) instead of always looking for 1080p."
+      ]
+    },
     {
       "name": "Alpha 0.56.30",
       "date": "2026-12-04",
@@ -51,32 +78,6 @@ window.RELEASE = {
       "date": "2026-12-04",
       "notes": [
         "**No stray one-title row after watching something.** A title opened straight from a row, then played and stopped, came back on its page through a temporary row holding just that title. Leaving the page left that row on the home page, under the big picture (MobLand, The Rings of Power). Back from the page now returns to the row it was opened from, and the temporary row always goes."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.25",
-      "date": "2026-12-04",
-      "notes": [
-        "**The top of Back to the Future works again.** Its big picture only looked at the catalog rows, which load as you scroll to them, so with Continue watching and Simkl on top it had nothing: it did not change between titles, and Down went straight past its More info button. It now uses Continue watching and Simkl too, and loads the first catalog rows at once, so it turns over every few seconds and Down from the menu reaches More info.",
-        "**Continue watching is no longer cut off at the bottom.** The first row now sits whole under the big picture (the summary there is two lines)."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.24",
-      "date": "2026-12-04",
-      "notes": [
-        "**IMDb ratings in Back to the Future.** A yellow IMDb chip sits beside the TMDB score, under the rows and on a title's page. It comes from Stremio's own details (Cinemeta, or the catalog addon when it gives one): free, no key needed, one small request per title, and only when the addon did not include it.",
-        "**The top of Back to the Future has one button, More info**, which opens the title's page (Play is there). OK on it does the same.",
-        "**The backdrop fills the whole screen behind the rows**, dimmed, so it carries on between the rows and the details, as on a title's page.",
-        "**Sharper episode pictures** on a series' page (TMDB's larger stills)."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.23",
-      "date": "2026-12-04",
-      "notes": [
-        "**Back to the Future has a new look.**",
-        "With a TMDB key, these pages fill their gaps from TMDB even with TMDB enrichment off: episode dates, lengths and summaries, a missing summary, genres or length, and a series' cast."
       ]
     }
   ]

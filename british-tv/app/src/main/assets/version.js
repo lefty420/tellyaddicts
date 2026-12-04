@@ -1,15 +1,22 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.34",
-  "version": "0.56.34",
-  "code": 5634,
+  "name": "Alpha 0.56.35",
+  "version": "0.56.35",
+  "code": 5635,
   "date": "2026-12-04",
   "notes": [
-    "**Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.",
-    "**The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options."
+    "**Starting in Back to the Future no longer hangs after it opens.** The guide's 66 channels used to load behind it straight away, and that held the screen still for the first twenty seconds or so. In this start-up mode the guide now waits until something needs it: the usual Home (the Back to the Future stop on the menu), the other tabs, Favourites, Search, the guide or a channel. Back to the Future titles play without it."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.34",
+      "date": "2026-12-04",
+      "notes": [
+        "**Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.",
+        "**The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options."
+      ]
+    },
     {
       "name": "Alpha 0.56.33",
       "date": "2026-12-04",
@@ -71,13 +78,6 @@ window.RELEASE = {
       "date": "2026-12-04",
       "notes": [
         "**Smaller posters in Back to the Future.** The first row now ends above the bottom of the screen, so the snow and the car going past can be seen again, and nothing is cut off. The highlighted card still widens to its backdrop."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.26",
-      "date": "2026-12-04",
-      "notes": [
-        "**No stray one-title row after watching something.** A title opened straight from a row, then played and stopped, came back on its page through a temporary row holding just that title. Leaving the page left that row on the home page, under the big picture (MobLand, The Rings of Power). Back from the page now returns to the row it was opened from, and the temporary row always goes."
       ]
     }
   ]

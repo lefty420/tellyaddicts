@@ -3637,6 +3637,7 @@
   }
 
   function tune(ch, announce, quiet) {
+    guideNeeded('a channel');
     var slot = E.at(ch.sched, Date.now());
     if (!slot) return;
     cur = null;
@@ -4531,6 +4532,7 @@
     SEASONS.hat(want ? SEASONS.current() : null);
   }
   function openGuide() {
+    guideNeeded('the guide');
     if (veWaiting) { veWaiting = false; setTimeout(veFill, 8000); }
     closeOsd();
     gOdSet(false);
@@ -5348,7 +5350,7 @@
     var ago = function (t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
     var rows = adHist.map(function (h, i) {
       return { t: h.q ? h.q + 'p' : '\u2014', n: h.name + (h.film ? '' : '  S' + pad2(h.se || 1) + 'E' + pad2(h.ep || 1)), s: (h.deb ? 'debrid \u00b7 ' : '') + h.addon, d: ago(h.t), f: function () {
-        var ch = channels.filter(function (c) { return c.id === h.ch; })[0] || (cur && cur.ch) || ready()[0], g = { name: h.name, film: h.film, fk: h.fk || '' }, ep = { s: h.se, e: h.ep };
+        var ch = channels.filter(function (c) { return c.id === h.ch; })[0] || (cur && cur.ch) || ready()[0] || channels[0], g = { name: h.name, film: h.film, fk: h.fk || '' }, ep = { s: h.se, e: h.ep };
         adFall = { ch: ch, g: g, ep: ep, q: [], retry: 1, auto: 1 };
         closeOpts(); adClose();
         adPlay(ch, g, ep, { s: h.s, addon: h.addon, label: h.label, q: h.q });
@@ -5816,7 +5818,7 @@
   /** Hold OK on a Back to the Future title (a row or the wall): play or resume it, the addons, Continue watching, Options. */
   function btfTitleMenu(g) {
     var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
-    var ep = be && !g.film ? { s: be.s, e: be.e } : { s: g.film ? 0 : 1, e: g.film ? 0 : 1 }, ch = (cur && cur.ch) || ready()[0];
+    var ep = be && !g.film ? { s: be.s, e: be.e } : { s: g.film ? 0 : 1, e: g.film ? 0 : 1 }, ch = (cur && cur.ch) || ready()[0] || channels[0];
     var resume = be && be.pos > 30 && (!be.dur || be.pos < be.dur - 60);
     var play = function (fromStart, auto) { return function () { odmClose(); g._fromStart = fromStart; adSources(g, ep, false, ch, auto); }; };
     var items = [{ t: resume ? 'Resume' : 'Play', sub: resume ? (g.film ? '' : 'S' + odPad(ep.s) + 'E' + odPad(ep.e) + '  \u00b7  ') + 'from ' + fmtPos(be.pos) : 'Find the best source and play it', f: play(false, true) }];
@@ -6010,7 +6012,7 @@
     if (main) b.push({ pill: 1, icon: 'play', t: main.t.replace(/^\S+\s+/, ''), f: main.f });
     ob.forEach(function (x) { if (/^↺/.test(x.t)) b.push({ icon: 'restart', t: x.t.replace(/^\S+\s+/, ''), f: x.f }); });
     if (expOn && adLive().length) b.push({ icon: 'list', t: 'Sources', f: function () {
-      if (g.btf) { adSources(g, bpEp(g), false, (cur && cur.ch) || ready()[0], false); return; }
+      if (g.btf) { adSources(g, bpEp(g), false, (cur && cur.ch) || ready()[0] || channels[0], false); return; }
       var e0 = g.film ? g.flat[0] : ((g.sea[odSea] || { eps: [] }).eps[odEi] || g.flat[0]);       // a show: the highlighted episode
       if (e0) adSources(g, { s: e0.s || 0, e: e0.e || 0 }, false, g.chan || odSel().c, false, adLibCopies(e0.p));
     } });
@@ -9269,6 +9271,7 @@
   // ---- search: Yellow (or the hold-OK menu) asks for a name; the matches from every channel become the top row
   var srPseudo = { id: '_sr', n: '', name: 'Search' }, odQuery = '', odNone = '', odNoneI = 0;   // odNone: the search that found nothing, shown as a page of its own
   function odSearchAsk() {
+    guideNeeded('Search');
     kbOpen({ title: 'Search On Demand', label: 'Search', value: odQuery, save: odSearchRun });
   }
   function odSearchRun(q) {
@@ -10362,7 +10365,7 @@
     if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? (odDated(g.name) ? ' ' + odMdText(rs.e) + ' ' + rs.s : ' S' + odPad(rs.s) + 'E' + odPad(rs.e)) : ''), f: function () { odPlay(rs); } });
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;
     b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
-    if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] : null, false, adLibCopies(e0.p)); } });
+    if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] || channels[0] : null, false, adLibCopies(e0.p)); } });
     if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & info', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
     b.push({ t: b.length >= 3 ? (mlHas(g) ? '★  Saved' : '☆  Save') : mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });     // short when the row is full, so it stays one line
     return b;
@@ -10536,6 +10539,7 @@
     lastBack = keyAt; pressBackToExit();
   }
   function odClose(restore) {
+    guideNeeded('left On Demand');
     trailerStop(); trG = null;
     if (!restore) playFrom = 'od';
     if (!restore && odOpen && !odPlaced) odMark();      // leaving for playback: Back can put the page back as it was (not when leaving for the guide)
@@ -10605,6 +10609,7 @@
     odRender();
   }
   function odSetChip(i) {
+    if (i !== 0 || !(expOn && startBtf)) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));
     if (i !== odChip) { odHero = []; odHeroI = 0; }      // each tab has its own hero
     odChip = i; odCi = i; odRowsMemo = null; odRi = 0; odRc = null;
     odHeroPick();
@@ -10873,6 +10878,7 @@
   function odFavList() { return odChannels().filter(isFav); }
   function odFavShows() { return odMyRow() ? odData._ml.shows : []; }
   function odFavOpen() {
+    guideNeeded('Favourites');
     odRet = null; odFi = 0; odFz = 'cards'; odFp = 0; odFb = 0;
     odSetView('fav');
     var c = odFavList()[0]; if (c) odLoadChannel(c).then(function () { if (odOpen && odView === 'fav') odRender(); });
@@ -11469,7 +11475,7 @@
     if (!s.c || !g || !ep || !ep.p) return;
     if (g.btf) {                                      // Back to the Future: nothing of our own to play, the debrid addons find it
       odMark(); odClose(false);
-      adSources(g, { s: ep.s || 0, e: ep.e || 0 }, false, (cur && cur.ch) || ready()[0], true);
+      adSources(g, { s: ep.s || 0, e: ep.e || 0 }, false, (cur && cur.ch) || ready()[0] || channels[0], true);
       return;
     }
     odMark();
@@ -11774,5 +11780,14 @@
   }
 
   var bootTimer = setInterval(function () { if (!started) { renderStatus(); begin(); } else clearInterval(bootTimer); }, 400);   // also lets the wait above time out
-  startLoading();
+  // Starting in Back to the Future: it needs no channels, so the guide is not loaded until something wants it (the usual Home, the
+  // other tabs, the guide, a channel), and Back to the Future stays smooth meanwhile. Otherwise the guide loads straight away.
+  var guideLoading = false;
+  function guideNeeded(why) {
+    if (guideLoading) return;
+    guideLoading = true;
+    if (why) dlog('START: the guide starts loading now (' + why + ')');
+    startLoading();
+  }
+  if (!(expOn && startBtf)) guideNeeded('');
 })();

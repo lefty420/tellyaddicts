@@ -1,15 +1,26 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.30",
-  "version": "0.56.30",
-  "code": 5630,
+  "name": "Alpha 0.56.31",
+  "version": "0.56.31",
+  "code": 5631,
   "date": "2026-12-04",
   "notes": [
-    "**Home's big picture matches Back to the Future.** Logo first, then the details, a two-line summary and one More info button that opens the title's page (Play is there). The Shows, Films and Kids tabs are the same.",
-    "**The bottom row on Home fades out** above the snow and Santa's plough, as in Back to the Future, instead of being cut off."
+    "**A new sources page.** Find sources (and Auto play while it looks) now shows the title the way the big picture does: its backdrop across the screen, the poster, the clear logo, IMDb and TMDB scores, the details, genres, summary and cast. On the right is one list of links, under a progress bar that shows how many addons have answered and which are still being asked.",
+    "**The best links first, from all your addons together.** Each link is scored on its own: the highest resolution first (now read from the file name and picture size too), then how well it plays on this TV, then where the release came from (remux, Blu-ray, web download, web rip, TV, DVD), then HDR, Dolby Vision and lossless audio, then the bigger file. Your addon order only settles a tie. Each link names its addon, with tags such as Remux, HDR, Atmos or Debrid.",
+    "**Less clutter.** The same file offered by two addons is listed once. Cinema camera copies, screeners, samples, 3D, AI-upscaled copies and extras are left out (unless they are all there is). At most five links of each resolution are listed.",
+    "**Episodes:** a link whose file names the exact episode comes before a season pack, which may open on another episode.",
+    "**Auto play** uses the same order, so it starts the best working link (4K when there is one) instead of always looking for 1080p."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.30",
+      "date": "2026-12-04",
+      "notes": [
+        "**Home's big picture matches Back to the Future.** Logo first, then the details, a two-line summary and one More info button that opens the title's page (Play is there). The Shows, Films and Kids tabs are the same.",
+        "**The bottom row on Home fades out** above the snow and Santa's plough, as in Back to the Future, instead of being cut off."
+      ]
+    },
     {
       "name": "Alpha 0.56.29",
       "date": "2026-12-04",
@@ -66,13 +77,6 @@ window.RELEASE = {
       "notes": [
         "**Back to the Future has a new look.**",
         "With a TMDB key, these pages fill their gaps from TMDB even with TMDB enrichment off: episode dates, lengths and summaries, a missing summary, genres or length, and a series' cast."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.22",
-      "date": "2026-12-04",
-      "notes": [
-        "**TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before."
       ]
     }
   ]

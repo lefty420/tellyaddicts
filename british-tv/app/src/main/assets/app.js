@@ -5218,7 +5218,13 @@
       return m;
     });
   }
-  function adOpen(o) { ad = o; ad.i = o.i || 0; ad.top = 0; adQr(o.qr || ''); $('csched').classList.remove('hidden'); $('csched').classList.add('ad'); adRender(); }
+  function adOpen(o) {
+    ad = o; ad.i = o.i || 0; ad.top = 0; adQr(o.qr || '');
+    if (o.art && window.PHONE) o.art = null;                     // the phone keeps the plain list
+    if (o.art) { $('csched').className = 'hidden'; srcShow(o.art); }
+    else { $('srcp').className = 'hidden'; $('csched').classList.remove('hidden'); $('csched').classList.add('ad'); }
+    adRender();
+  }
   function adQr(text) {          // draw a QR code of this text, or hide it
     var cv = $('csqr'), m = text && window.QR ? QR.make(text) : null;
     $('csched').classList.toggle('qr', !!m);
@@ -5228,8 +5234,68 @@
     ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#000';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c]) ctx.fillRect((c + q) * k, (r + q) * k, k, k);
   }
-  function adClose() { ad = null; adQr(''); $('csched').className = 'hidden'; }
+  // ---- The sources page: the title on the left in the style of the big picture (backdrop, poster, clear logo, scores, summary, cast),
+  // and on the right one list of links from every addon, best first, with a progress bar under them while addons are still answering.
+  /** What the page shows about a title, from whatever is known of it (a Back to the Future title, an On Demand show or film, a guide programme). */
+  function srcArt(g) {
+    var a = { g: g, name: String(g.name || '').replace(/\s*\(\d{4}\)\s*$/, '') };
+    try {
+      var k = g.btf ? g._btfk : g.eps ? odKnown(g) : knownArt(g.film && g.fk ? { filmKey: g.fk, title: g.name } : { title: g.name, show: g.name });
+      a.back = (k && k.back) || ''; a.poster = (k && k.poster) || '';
+      a.desc = g.btf ? g.btfDesc || '' : g.eps ? odDesc(g) : g.film && g.fk ? ((filmFor({ filmKey: g.fk }) || {}).plot || '') : '';
+      a.meta = g.btf || g.eps ? odInfoLine(g) : g.year ? String(g.year) : '';
+      a.cert = g.btf || g.eps ? odCertOf(g) : '';
+      a.gen = g.btfGen || ''; a.cast = (g._cast || []).slice(0, 5).map(function (m) { return m.n; }).join(', ');
+      a.imdb = g._imR || ''; a.tmdb = g._tmR || '';
+    } catch (e) { /* a programme with little known about it: the name will do */ }
+    return a;
+  }
+  function srcShow(a) {
+    var p = $('srcp'); p.className = '';
+    $('spbg').style.backgroundImage = a.back ? 'url("' + a.back + '")' : '';
+    var po = $('sppost'); po.style.backgroundImage = a.poster ? 'url("' + a.poster + '")' : ''; po.style.display = a.poster ? '' : 'none';
+    po.textContent = ''; if (a.cert) po.appendChild(odEl('span', '', a.cert));
+    $('sph1').textContent = a.name;
+    try { odLogo($('splogo'), $('sph1'), a.g); } catch (e) { $('splogo').className = 'hidden'; }
+    var ch = $('spchips'); ch.textContent = '';
+    if (a.imdb) { var i0 = odEl('span', 'bpsc imdb'); i0.appendChild(odEl('b', '', 'IMDb')); i0.appendChild(document.createTextNode(' ' + a.imdb)); ch.appendChild(i0); }
+    if (a.tmdb) { var t0 = odEl('span', 'bpsc'); t0.appendChild(odEl('b', '', 'TMDB')); t0.appendChild(document.createTextNode(' ' + a.tmdb)); ch.appendChild(t0); }
+    $('spmeta').textContent = a.meta || '';
+    var gn = $('spgen'); gn.textContent = ''; (a.gen ? a.gen.split(/,\s*/) : []).slice(0, 4).forEach(function (x) { gn.appendChild(odEl('span', '', x)); });
+    $('spdesc').textContent = a.desc || ''; $('spcast').textContent = a.cast || '';
+  }
+  function srcRender() {
+    var N = 7, n = ad.rows.length, pr = ad.prog || { n: 0, of: 0, waiting: [], found: 0, final: false };
+    $('spk').textContent = pr.final ? (n ? 'Sources' : 'No sources') : ad.auto ? 'Finding the best source' : 'Finding sources';
+    $('spt').textContent = ad.title;
+    var se = /^S\d+E\d+/.exec(ad.sub || '');                     // a series: which episode
+    $('sps').textContent = [se ? se[0] : '', pr.found ? pr.found + (pr.final ? ' found' : ' found so far') + ' \u00b7 the best from all your addons first' : pr.final ? '' : ad.empty || 'Looking up the title\u2026'].filter(Boolean).join('  \u00b7  ');
+    if (ad.i < ad.top) ad.top = ad.i; else if (ad.i >= ad.top + N) ad.top = ad.i - N + 1;
+    ad.top = Math.max(0, Math.min(ad.top, Math.max(0, n - N)));
+    var box = $('splist'); box.textContent = '';
+    if (!n) box.appendChild(odEl('div', 'spempty', ad.empty || 'Nothing here'));
+    for (var i = ad.top; i < Math.min(n, ad.top + N); i++) (function (b, i) {
+      var r = odEl('div', 'sprow' + (i === ad.i ? ' sel' : '') + (b.dim ? ' dim' : ''));
+      r.appendChild(odEl('span', 'q', b.qb || (b.t === 'Library' ? 'Library' : b.t || '')));
+      var nm = odEl('span', 'n'); nm.appendChild(odEl('b', '', b.n || ''));
+      nm.appendChild(odEl('i', '', [b.s].concat(b.tags || []).filter(Boolean).join('  ·  ')));
+      r.appendChild(nm);
+      r.appendChild(odEl('span', 's', b.size != null ? b.size : b.d || ''));
+      r.addEventListener('click', function () { if (ad.i === i) adAct(); else { ad.i = i; adRender(); } });
+      box.appendChild(r);
+    })(ad.rows[i], i);
+    var pg = $('spprog');
+    pg.style.display = pr.of && !pr.final ? '' : 'none';
+    if (pr.of && !pr.final) {
+      $('spbar').style.width = Math.max(6, Math.round(100 * pr.n / pr.of)) + '%';
+      $('spl1').textContent = pr.n + ' of ' + pr.of + ' addon' + (pr.of === 1 ? '' : 's') + ' answered';
+      $('spl2').textContent = pr.waiting.length ? 'Still asking ' + pr.waiting.slice(0, 2).join(', ') + (pr.waiting.length > 2 ? ' and ' + (pr.waiting.length - 2) + ' more' : '') + '…' : '';
+    }
+    $('spmore').textContent = n > N ? (ad.top + 1) + '–' + Math.min(n, ad.top + N) + ' of ' + n : '';
+  }
+  function adClose() { ad = null; adQr(''); $('csched').className = 'hidden'; $('srcp').className = 'hidden'; }
   function adRender() {
+    if (ad.art) { srcRender(); return; }
     var N = window.PHONE ? 4 : 9, n = ad.rows.length;
     $('csnum').textContent = ''; $('csname').textContent = ad.title; $('csdate').textContent = ad.sub || ''; $('cstabs').textContent = '';
     if (ad.i < ad.top) ad.top = ad.i; else if (ad.i >= ad.top + N) ad.top = ad.i - N + 1;
@@ -6288,7 +6354,7 @@
     return pool(adLive(), 3, viaAddon).then(function (l) { return (l || []).filter(Boolean)[0] || viaCinemeta(); }).then(done);
   }
   /** A link that is not exactly the episode asked for: its name or file names another episode (S11E01 or 1x06 for S01E01) or more than
-   *  one (S01E01E02, S01E01-02, a two-part pilot), which Auto play could start on the wrong part. Some addons (Easynews++) send the whole
+   *  one (S01E01E02, S01E01-02, a two-part pilot), which Auto play could start on the wrong part. Some addons send the whole
    *  show. Season packs and files with no episode number pass. */
   function adOtherEp(s, ep, film) {
     if (film || !ep || !(ep.s > 0) || !(ep.e > 0)) return false;
@@ -6300,7 +6366,70 @@
     }
     return n > 0 && !(n === 1 && eps[ep.s + 'x' + ep.e]);
   }
-  function adQuality(s) { var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || ''); return /2160p|\b4k\b/i.test(t) ? 2160 : /1080/.test(t) ? 1080 : /720/.test(t) ? 720 : /uhd/i.test(t) ? 2160 : /480|\bsd\b/i.test(t) ? 480 : 0; }
+  /** All the words a link carries: its name, title, description and the file name. */
+  function adText(s) { return [s.name, s.title, s.description, s.behaviorHints && s.behaviorHints.filename].filter(function (x) { return typeof x === 'string'; }).join(' '); }
+  /** The picture height a link says it has: 2160, 1440, 1080, 720, 576, 480, or 0 when it does not say. */
+  function adQuality(s) {
+    var t = adText(s), m = /(?:^|[^0-9])(4320|2160|1440|1080|720|576|540|480)[pi](?![a-z0-9])/i.exec(t);
+    if (m) return +m[1] === 540 ? 576 : +m[1] === 4320 ? 2160 : +m[1];
+    if (/\b(?:4k|uhd)\b|3840\s*x\s*2160/i.test(t)) return 2160;
+    if (/2560\s*x\s*1440/i.test(t)) return 1440;
+    if (/1920\s*x\s*1080|\bfhd\b/i.test(t)) return 1080;
+    if (/1280\s*x\s*720/i.test(t)) return 720;
+    if (/\b(?:sd|dvd(?:rip|5|9)?|xvid|divx)\b/i.test(t)) return 480;
+    return 0;
+  }
+  /** Where a release came from, best first: 5 remux, 4 Blu-ray, 3 web download, 2 web rip (or not said), 1 TV recording, 0 DVD or tape. */
+  function adKind(t) {
+    if (/\bremux\b/i.test(t)) return 5;
+    if (/\b(?:blu[ ._-]?ray|bd[ ._-]?(?:rip|mux)?|br[ ._-]?rip|uhd[ ._-]?bd)\b/i.test(t)) return 4;
+    if (/\bweb[ ._-]?dl\b|\bweb[ ._-]?(?:mux)\b|\b(?:amzn|nf|dsnp|hmax|atvp|pcok|itunes)\b/i.test(t)) return 3;
+    if (/\bweb[ ._-]?rip\b|\bweb\b/i.test(t)) return 2;
+    if (/\b(?:hdtv|pdtv|sdtv|dsr|tvrip)\b/i.test(t)) return 1;
+    if (/\b(?:dvd(?:rip|r|5|9)?|vhs(?:rip)?|xvid|divx)\b/i.test(t)) return 0;
+    return 2;
+  }
+  /** The short labels shown under a link: HDR, Dolby Vision, Atmos... */
+  function adTags(t) {
+    var o = [];
+    if (/\bremux\b/i.test(t)) o.push('Remux');
+    if (/\b(?:dv|dovi|dolby[ ._-]?vision)\b/i.test(t)) o.push('Dolby Vision');
+    if (/\bhdr(?:10)?(?:\+|plus)?\b/i.test(t)) o.push(/hdr10(?:\+|plus)/i.test(t) ? 'HDR10+' : 'HDR');
+    if (/\batmos\b/i.test(t)) o.push('Atmos');
+    else if (/\b(?:truehd|dts[ ._-]?(?:hd|x)|flac)\b/i.test(t)) o.push('Lossless audio');
+    return o;
+  }
+  /** Not worth listing: a cinema camera copy, a screener, a sample, 3D, an AI-upscaled copy or the extras. The title's own words are not counted. */
+  function adJunk(s) {
+    var t = adText(s);
+    if (adCurTitle) { var tw = adCurTitle.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).join('[ ._-]+'); if (tw) t = t.replace(new RegExp(tw, 'ig'), ' '); }
+    return /\b(?:cam(?:rip)?|hd[ ._-]?cam|hd[ ._-]?ts|telesync|telecine|hd[ ._-]?tc|dvd[ ._-]?scr|screener|sample|trailer)\b/i.test(t) ||
+      /\b(?:3d|h[ ._-]?sbs|h[ ._-]?ou|half[ ._-]?sbs)\b/i.test(t) ||
+      /\b(?:ai[ ._-]?(?:upscaled?|enhanced|remaster(?:ed)?)|upscaled?|uprez|re[ ._-]?graded?)\b/i.test(t) ||
+      /\b(?:extras|bonus[ ._-]?(?:disc|features?)?|featurettes?|behind[ ._-]the[ ._-]scenes|deleted[ ._-]scenes)\b/i.test(t);
+  }
+  /** How well this TV plays it: 0 for AV1 or VC-1 (the SHIELD has no AV1 decoder), Dolby Vision with no HDR to fall back on 1, else 2. */
+  function adDevice(t) {
+    if (/\b(?:av1|vc[ ._-]?1)\b/i.test(t)) return 0;
+    if (/\b(?:dv|dovi|dolby[ ._-]?vision)\b/i.test(t) && !/\bhdr/i.test(t)) return 1;
+    return 2;
+  }
+  /** For an episode: 2 the file names exactly this episode, 1 it says nothing, 0 a season pack or a range (it may open on another episode). */
+  function adEpFit(s, ep) {
+    if (!ep || !(ep.s > 0) || !(ep.e > 0)) return 1;
+    var file = (s.behaviorHints && s.behaviorHints.filename) || '', t = adText(s).replace(/[\s._]+/g, ' ');
+    var exact = new RegExp('\\bS0*' + ep.s + ' ?E0*' + ep.e + '\\b(?! ?- ?E?\\d|E\\d)|\\b' + ep.s + 'x0*' + ep.e + '\\b', 'i');
+    if (exact.test(file.replace(/[._]+/g, ' ')) || exact.test(t)) return 2;
+    if (/\b(?:complete|season[ ._-]?\d+|seasons?\b|S\d{1,2}(?! ?E\d)\b|batch)\b/i.test(t)) return 0;
+    return 1;
+  }
+  /** One file offered by two addons: the same file name and size, or the same torrent and file. */
+  function adSame(x) {
+    var s = x.s, h = s.behaviorHints || {};
+    if (s.infoHash) return 'h:' + String(s.infoHash).toLowerCase() + ':' + (s.fileIdx == null ? '' : s.fileIdx);
+    if (h.filename) return 'f:' + String(h.filename).toLowerCase() + ':' + Math.round((x.size || 0) / 50);
+    return 'u:' + (s.ytId || s.url || '');
+  }
   function adSize(s) {
     var t = (s.title || '') + ' ' + (s.description || ''), m = /(\d+(?:\.\d+)?)\s*(GB|MB)/i.exec(t);
     if (m) return m[2].toUpperCase() === 'GB' ? +m[1] * 1024 : +m[1];
@@ -6318,7 +6447,7 @@
     AD_WORDS.forEach(function (w) { if (w[0].test(t) && other.indexOf(w[1]) < 0) other.push(w[1]); });
     return { en: en, other: other };
   }
-  /** A link an addon made through the person's debrid account: Torrentio-style "[RD+]" tags, or the service named. */
+  /** A link an addon made through the person's debrid account: "[RD+]"-style tags, or the service named. */
   function adIsDebrid(s) {
     var t = (s.name || '') + ' ' + (s.title || '') + ' ' + (s.description || '');
     return /\[(RD|AD|PM|DL|TB|OC|ED|PP|DR)[^\]]{0,12}\]|real.?debrid|all.?debrid|premiumize|debrid.?link|torbox|offcloud|easydebrid|debrid/i.test(t);
@@ -6348,14 +6477,31 @@
   function adBgOf(x, g) { var h = x.s.behaviorHints, w = adBg[normShow(g.name)]; return !!(w && h && h.bingeGroup === w); }
   /** The one order for addon links, used by Find sources and by Use addons as a main source: links with a problem last, then the
    *  audio language (English only, then says nothing, then English plus other tracks), the same release group as last time, 1080p over 720p. */
-  function adRank(all, g) {
-    var pref = function (q) { return q === 1080 ? 3 : q === 720 ? 2 : 1; };
+  function adRank(all, g, ep) {
     var lang = function (x) { var L = adLangs(x.s); return L.en ? (L.other.length ? 0 : 2) : 1; };
-    return all.map(function (x, k) { x.k = k; return x; }).sort(function (a, b) {
-      if (!!a.why !== !!b.why) return a.why ? 1 : -1;
-      return (adLang === 'en' ? lang(b) - lang(a) : 0) || (adBgOf(b, g) ? 1 : 0) - (adBgOf(a, g) ? 1 : 0) || pref(b.q) - pref(a.q) || a.k - b.k;
+    var aOrd = function (x) { for (var i = 0; i < addons.length; i++) if (addons[i].name === x.addon) return i; return addons.length; };
+    var res = function (q) { return q || 600; };                                       // not said: between 720p and SD
+    all.forEach(function (x, k) {
+      if (x.r) return;
+      var t = adText(x.s);
+      x.k = k; x.r = { kind: adKind(t), tags: adTags(t), dev: adDevice(t), fit: adEpFit(x.s, ep), junk: adJunk(x.s), extra: (/\b(?:dv|dovi|dolby[ ._-]?vision|hdr)/i.test(t) ? 2 : 0) + (/\b(?:atmos|truehd|dts[ ._-]?(?:hd|x)|flac)\b/i.test(t) ? 1 : 0) };
     });
+    var clean = all.filter(function (x) { return !x.r.junk; });
+    var pool = clean.length ? clean : all;                                             // junk only when it is all there is
+    var sorted = pool.slice().sort(function (a, b) {
+      return (a.why ? 1 : 0) - (b.why ? 1 : 0)                                         // links that cannot play here last
+        || b.r.fit - a.r.fit                                                           // the exact episode before a season pack
+        || (adLang === 'en' ? lang(b) - lang(a) : 0)                                   // English audio, when that is asked for
+        || res(b.q) - res(a.q)                                                         // the highest resolution
+        || b.r.dev - a.r.dev                                                           // plays smoothly on this TV
+        || (adBgOf(b, g) ? 1 : 0) - (adBgOf(a, g) ? 1 : 0)                             // the same release as the last episode
+        || b.r.kind - a.r.kind || b.r.extra - a.r.extra                                // remux, Blu-ray, web...; HDR and good audio
+        || (b.size || 0) - (a.size || 0) || aOrd(a) - aOrd(b) || a.k - b.k;            // the bigger file, then your addon order
+    });
+    var seen = {};
+    return sorted.filter(function (x) { var k = adSame(x); if (seen[k]) return false; seen[k] = 1; return true; });     // one copy of each file: the best-placed one
   }
+
   /** The library's own copies of a programme (the one picked and the copies On Demand keeps behind it), archive.org before YouTube. */
   function adLibCopies(p) {
     var l = p ? [p].concat(p.alts || []) : [], seen = {};
@@ -6392,35 +6538,35 @@
     });
     var libKey = function (u) { try { return decodeURIComponent(String(u || '')); } catch (e) { return String(u || ''); } }, libUrls = {};
     copies.forEach(function (c) { libUrls[libKey(c.url)] = 1; });
-    adOpen({ title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: libRows.slice(), empty: 'Looking up the title…', back: adClose });
+    adOpen({ art: srcArt(g), auto: !!auto, title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: libRows.slice(), empty: 'Looking up the title…', back: adClose });
     adResolve(odArtName ? odArtName(g) : name, film, film ? (g.year || (g.eps && g.eps[0] && filmYear(g.eps[0].p)) || 0) : 0, g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb)).then(function (r) {
       if (!ad) return;
       if (!r || !r.imdb) { ad.rows = libRows.slice(); ad.empty = film ? 'Could not find this film in the film search (check the TV is online).' : 'Could not find this show’s IMDb number'; ad.sub = ''; adRender(); return; }
       if (adCut && r.year && r.year >= 2000 && !g.btf) { ad.rows = libRows.slice(); ad.empty = 'From ' + r.year + ': not allowed while “Only before 2000” is on'; ad.sub = ''; adRender(); return; }
       var id = film ? r.imdb : r.imdb + ':' + (ep.s || 1) + ':' + (ep.e || 1), type = film ? 'movie' : 'series';
-      var all = [], asked = 0, answered = 0;
+      var all = [], asked = 0, answered = 0, doneBy = {};
       var targets = live.filter(function (a) { var s = adRes(a, 'stream'); return s && s.types.indexOf(type) >= 0 && (!s.pre || s.pre.some(function (p) { return id.indexOf(p) === 0; })); });
       if (!targets.length) { ad.rows = libRows.slice(); ad.empty = 'None of your addons give streams for ' + (film ? 'films' : 'shows'); adRender(); return; }
       var bgOf = function (x) { return adBgOf(x, g); };
       var show = function (final) {
         if (!ad) return;
-        var list = adRank(all, g).filter(function (x) { return !libUrls[libKey(x.s.ytId ? 'yt:' + x.s.ytId : x.s.url)]; });     // the same file as a library copy: listed once, as the library's
-        // the list you choose from: your addons in the order set in Options, each one's links highest resolution first (links with a problem
-        // still last); Auto play keeps adRank's own pick (1080p first)
-        var aOrd = function (x) { for (var i = 0; i < addons.length; i++) if (addons[i].name === x.addon) return i; return addons.length; };
-        if (!auto) list = list.slice().sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || aOrd(a) - aOrd(b) || (b.q || 0) - (a.q || 0); });
+        var list = adRank(all, g, film ? null : ep).filter(function (x) { return !libUrls[libKey(x.s.ytId ? 'yt:' + x.s.ytId : x.s.url)]; });     // the same file as a library copy: listed once, as the library's
+        // the list you choose from: the best from every addon in one list (adRank), at most five of each resolution so it stays short
+        if (!auto) { var perQ = {}; list = list.filter(function (x) { var k = (x.why ? 'w' : '') + (x.q || 0); perQ[k] = (perQ[k] || 0) + 1; return perQ[k] <= 5; }); }
         ad.rows = list.map(function (x) {
           // where it comes from on the left (the built-in addon, a debrid service, another addon), the quality and size on the right
           var kind = x.addon === (window.TELLYADDON && TELLYADDON.NAME) ? 'Telly Addicts' : adIsDebrid(x.s) ? 'Debrid' : 'Addon';
           var size = x.size ? (x.size >= 1024 ? (x.size / 1024).toFixed(1) + ' GB' : Math.round(x.size) + ' MB') : '';
           return { t: kind, n: (function () { var L = adLangs(x.s); return (L.other.length && !L.en ? '[' + L.other[0].slice(0, 2).toUpperCase() + '] ' : '') + x.label; })(), s: x.addon, d: [x.q ? x.q + 'p' : '', size].filter(Boolean).join(' \u00b7 '), dim: !!x.why, why: x.why,
+            qb: x.q >= 2160 ? '4K' : x.q >= 720 ? x.q + 'p' : x.q ? 'SD' : '\u2013', size: size, tags: [kind === 'Debrid' ? 'Debrid' : ''].concat(x.r ? x.r.tags : [], x.why ? [x.why] : []).filter(Boolean),
             f: function () { adFall = { ch: ch, g: g, ep: ep, q: list.filter(function (y) { return !y.why && y !== x && list.indexOf(y) > list.indexOf(x); }), auto: auto }; adPlay(ch, g, ep, x); } };
         }).concat(libRows);
         ad.sub = (film ? '' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  ') + (final ? (list.length + copies.length) + ' found' : 'asking ' + (targets.length - answered) + ' addon' + (targets.length - answered === 1 ? '' : 's') + '…');
+        ad.prog = { n: answered, of: targets.length, waiting: targets.filter(function (a) { return !doneBy[a.name]; }).map(function (a) { return a.name; }), found: list.length + copies.length, final: final };
         ad.empty = final ? 'Nothing found. Try another addon.' : 'Asking your addons…';
         adRender();
         var q0 = auto && !ad.auto ? list.filter(function (x) { return !x.why; }) : [];
-        if (q0.length && (final || bgOf(q0[0]) || q0[0].q === 1080)) {    // a good one has arrived: no need to wait for the slow addons
+        if (q0.length && (final || bgOf(q0[0]) || q0[0].q >= 1080)) {     // a good one has arrived: no need to wait for the slow addons
           var q = q0;
           ad.auto = 1;
           if (q.length) { adFall = { ch: ch, g: g, ep: ep, q: q.slice(1), auto: 1 }; adPlay(ch, g, ep, q[0]); toast('Playing the best source: ' + q[0].addon, 3500); }
@@ -6436,7 +6582,7 @@
             var label = String(s.title || s.description || s.name || 'Stream').split('\n')[0].slice(0, 90);
             all.push({ s: s, q: adQuality(s), size: adSize(s), why: adWhy(s), label: label, addon: a.name });
           });
-        }).catch(function () { a.bad = true; }).then(function () { answered++; adSave(); show(answered >= targets.length); });
+        }).catch(function () { a.bad = true; }).then(function () { answered++; doneBy[a.name] = 1; adSave(); show(answered >= targets.length); });
       });
     });
   }
@@ -6533,8 +6679,8 @@
             });
           }).catch(function () { /* this addon did not answer */ }).then(function () {
             answered++;
-            var l = adRank(all, g).filter(function (x) { return !x.why; });
-            if (l.length && (answered >= targets.length || l[0].q === 1080 || adBgOf(l[0], g))) finish(l);
+            var l = adRank(all, g, film ? null : ep).filter(function (x) { return !x.why; });
+            if (l.length && (answered >= targets.length || l[0].q >= 1080 || adBgOf(l[0], g))) finish(l);
             else if (answered >= targets.length) finish([]);
           });
         });

@@ -6619,7 +6619,7 @@
             var label = String(s.title || s.description || s.name || 'Stream').split('\n')[0].slice(0, 90);
             all.push({ s: s, q: adQuality(s), size: adSize(s), why: adWhy(s), label: label, addon: a.name });
           });
-        }).catch(function () { a.bad = true; }).then(function () { answered++; doneBy[a.name] = 1; adSave(); show(answered >= targets.length); });
+        }).catch(function (e) { a.bad = true; dlog('SOURCES ' + a.name + ': ' + (e && e.message === 'HTTP 413' ? 'answer over 3 MB, left out' : 'no answer (' + (e && e.message) + ')')); }).then(function () { answered++; doneBy[a.name] = 1; adSave(); show(answered >= targets.length); });
       });
     });
   }
@@ -9784,11 +9784,13 @@
   // muted behind a full On Demand page does not count: the SHIELD starts in the guide, so it always has one.)
   var trG = null, trT = null, trV = null, trUrls = {};
   function trailerUrl(id) {
-    if (trUrls[id] !== undefined) return Promise.resolve(trUrls[id]);
+    var kept = trUrls[id];
+    if (kept && Date.now() - kept.t < 3600000) return Promise.resolve(kept.u);      // YouTube's addresses expire after a few hours: kept for one
+    delete trUrls[id];
     if (!(window.NativeHttp && NativeHttp.ytTrailer)) return Promise.resolve('');
     return new Promise(function (res) {
       var rid = ++reqId;
-      pending[rid] = { url: 'trailer:' + id, res: function (u) { trUrls[id] = u || ''; res(trUrls[id]); }, rej: function () { res(''); } };
+      pending[rid] = { url: 'trailer:' + id, res: function (u) { trUrls[id] = { u: u || '', t: Date.now() }; res(u || ''); }, rej: function () { res(''); } };
       NativeHttp.ytTrailer(rid, id);
       setTimeout(function () { if (pending[rid]) { delete pending[rid]; res(''); } }, 25000);
     });
@@ -11545,6 +11547,7 @@
   window.__bg = function (away) {
     try {
       if (away) {
+        trailerStop(); trG = null; bpTrailerStop();       // a trailer due in a moment must not start behind another app
         bgAt = Date.now(); bgPlaying = !!(cur && !v.paused);
         try { v.pause(); } catch (e) { /* none */ }
         dlog('APP: sent to the background');

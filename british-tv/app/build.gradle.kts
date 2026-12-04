@@ -10,8 +10,8 @@ android {
         applicationId = "app.britishtv"
         minSdk = 22
         targetSdk = 34
-        versionCode = 5635
-        versionName = "0.56.35"
+        versionCode = 5636
+        versionName = "0.56.36"
         // ARM only: the TVs are ARM (SHIELD arm64, Google TV Streamer 32-bit armeabi-v7a). The x86 copies of the FFmpeg
         // decoder were only for the Android emulator, which is not used.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -90,3 +90,11 @@ afterEvaluate {
         }
     }
 }
+
+// The app's own checks run before every build (here on the Mac, and on GitHub): no clashing names in the page, the source ranking,
+// the library routing and the built-in addon's matching. Each takes well under a second; a failure stops the build.
+val jsChecks by tasks.registering(Exec::class) {
+    workingDir = rootDir.parentFile
+    commandLine("sh", "-c", "node tools/check_names.js && node tools/test_sources.js && node tools/test_libroute.js && node tools/test_tellyaddon.js")
+}
+tasks.named("preBuild") { dependsOn(jsChecks) }

@@ -570,11 +570,21 @@ public class MainActivity extends Activity {
                             ByteArrayOutputStream bo = new ByteArrayOutputStream();
                             byte[] buf = new byte[8192];
                             int n;
-                            while ((n = in.read(buf)) > 0 && bo.size() < 3 * 1024 * 1024) {
+                            boolean tooBig = false;
+                            while ((n = in.read(buf)) > 0) {
+                                if (bo.size() + n > 3 * 1024 * 1024) {
+                                    tooBig = true;                       // over 3 MB: not kept (a cut-off answer could not be read anyway)
+                                    break;
+                                }
                                 bo.write(buf, 0, n);
                             }
                             in.close();
-                            body = bo.toString("UTF-8");
+                            if (tooBig) {
+                                status = 413;
+                                body = "";
+                            } else {
+                                body = bo.toString("UTF-8");
+                            }
                         }
                     } catch (Exception e) {
                         status = 0;

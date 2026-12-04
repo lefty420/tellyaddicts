@@ -1,14 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.35",
-  "version": "0.56.35",
-  "code": 5635,
+  "name": "Alpha 0.56.36",
+  "version": "0.56.36",
+  "code": 5636,
   "date": "2026-12-04",
   "notes": [
-    "**Starting in Back to the Future no longer hangs after it opens.** The guide's 66 channels used to load behind it straight away, and that held the screen still for the first twenty seconds or so. In this start-up mode the guide now waits until something needs it: the usual Home (the Back to the Future stop on the menu), the other tabs, Favourites, Search, the guide or a channel. Back to the Future titles play without it."
+    "**No trailer behind another app.** Pressing Home while a Back to the Future trailer was about to start could start it anyway, hidden. Going to the background now stops trailers and their timer.",
+    "**Trailers keep working on a TV left on for days.** A trailer's YouTube address was remembered for the whole session, but those addresses expire after a few hours; it is now kept for an hour and found again after that.",
+    "**An addon answer over 3 MB** is no longer cut off and silently dropped: the log says the answer was too big.",
+    "Behind the scenes: every build now first checks that no two parts of the page share a name (what broke the loading screen) and runs the tests for the source ranking, the library routing and the built-in addon. A failure stops the build."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.35",
+      "date": "2026-12-04",
+      "notes": [
+        "**Starting in Back to the Future no longer hangs after it opens.** The guide's 66 channels used to load behind it straight away, and that held the screen still for the first twenty seconds or so. In this start-up mode the guide now waits until something needs it: the usual Home (the Back to the Future stop on the menu), the other tabs, Favourites, Search, the guide or a channel. Back to the Future titles play without it."
+      ]
+    },
     {
       "name": "Alpha 0.56.34",
       "date": "2026-12-04",
@@ -71,13 +81,6 @@ window.RELEASE = {
         "**The snow and the car show in the Back to the Future rows too.** The next row used to run to the bottom of the screen and cover them; it now fades out just above them.",
         "**A smaller DeLorean** drives past the bottom of Back to the Future (60% of its old size).",
         "**On now and Continue watching appear on their own while the app starts.** On Demand opens before the guide has built its schedules, and its home page was not drawn again as they came in, so those rows only showed after a key press. The page also kept the row it first drew (Drama) at the top when On now and Continue watching arrived above it, so they were scrolled out of sight: at the top of the page the first row is now always the one shown. It now redraws as channels become ready."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.27",
-      "date": "2026-12-04",
-      "notes": [
-        "**Smaller posters in Back to the Future.** The first row now ends above the bottom of the screen, so the snow and the car going past can be seen again, and nothing is cut off. The highlighted card still widens to its backdrop."
       ]
     }
   ]

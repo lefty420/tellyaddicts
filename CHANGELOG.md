@@ -38,7 +38,7 @@ hurry gets a third number, `Alpha 0.1.1`.
 - **Sharper episode pictures** on a series' page (TMDB's larger stills).
 
 ## Alpha 0.56.23 — 2026-12-04
-- **Back to the Future has a new look, modelled on Wako and Nuvio.**
+- **Back to the Future has a new look.**
   - **Rows:** bigger posters, with the highlighted title always first and widened to its backdrop and logo. Its details sit under the row: year, genres, length, certificate, TMDB score, a three-line summary and the cast. The top menu steps away while you are in the rows.
   - **Top of the page:** the logo comes first, then the details, summary, cast and buttons, with the first row peeking at the bottom.
   - **A title's own page:** the backdrop across the whole screen, with the logo, TMDB score, details, certificate, genre tags, summary and cast. Along the bottom are a big Play (or Resume) and round buttons for Restart, Sources, Trailer (full screen), Favourites and More, each named as you reach it.
@@ -47,10 +47,10 @@ hurry gets a third number, `Alpha 0.1.1`.
 - With a TMDB key, these pages fill their gaps from TMDB even with TMDB enrichment off: episode dates, lengths and summaries, a missing summary, genres or length, and a series' cast.
 
 ## Alpha 0.56.22 — 2026-12-04
-- **TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer, the way Nuvio's TMDB enrichment works. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before.
+- **TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before.
 
 ## Alpha 0.56.21 — 2026-12-04
-- **Back to the Future asks TMDB when a title is missing something** (with a TMDB key in Options, the way Nuvio's TMDB enrichment does). A title whose addon gives no trailer, or one that will not play, plays TMDB's trailer instead (up to three are tried, official English trailers first). A title with no logo or backdrop, or one whose picture will not load, gets TMDB's: the logo in English, the backdrop without words on it. One request per title, only when needed; nothing that already works changes.
+- **Back to the Future asks TMDB when a title is missing something** (with a TMDB key in Options). A title whose addon gives no trailer, or one that will not play, plays TMDB's trailer instead (up to three are tried, official English trailers first). A title with no logo or backdrop, or one whose picture will not load, gets TMDB's: the logo in English, the backdrop without words on it. One request per title, only when needed; nothing that already works changes.
 
 ## Alpha 0.56.20 — 2026-12-04
 - **On Demand is ready much sooner after starting.** It used to wait until the guide had built the schedule of every channel (66 of them, 30 to 45 seconds) and said "On Demand is not ready yet" until then. A channel now counts as soon as its library is known, so On Demand opens a few seconds after the app does, and the guide carries on building in the background; On now fills in as each channel's schedule is ready. With the start-up setting on On Demand, the app now lands there instead of falling back to the guide.
@@ -822,7 +822,7 @@ Following the design reply on 0.53.0 to 0.53.6.
 - On Demand: the hero is now a large banner. At the top of the page (chips or hero) the show's backdrop fills the top two thirds of the screen, with its logo or a big title over it and one row below. Moving down into the rows shrinks it back to the compact layout.
 
 ## Alpha 0.51.0 — 2026-11-20
-- On Demand reworked, in the style of Stremio / Nuvio. Top of the page: filter chips (All, TV, Films, Kids) and Search, with a rotating hero under them (five random shows with a backdrop, a new one every 7 seconds; Left and Right step it by hand; it pauses once you go down into the rows). A slim rail down the left (Home, Browse, Search, Options) opens when you press Left from the first card.
+- On Demand reworked. Top of the page: filter chips (All, TV, Films, Kids) and Search, with a rotating hero under them (five random shows with a backdrop, a new one every 7 seconds; Left and Right step it by hand; it pauses once you go down into the rows). A slim rail down the left (Home, Browse, Search, Options) opens when you press Left from the first card.
 - New rows: **On now** (what is on each guide channel at this moment, with a LIVE tag, a progress bar and what is next; OK tunes to it), Continue watching, **My list**, then rows by genre (Drama, Kids' TV and cartoons, Films, Kids' films, Comedy, Game shows, Entertainment, Soaps, Music TV, Food and factual, Christmas, By the decade). Genre rows are built from the channel lists and loaded only as you get near them, so nothing is built up front. Each row remembers its position.
 - Show page: buttons (Resume, Start from S1 E1, + My list), the seasons as chips, and one row of episode cards with their stills and a progress bar for the one you were part way through.
 - Browse (the second icon on the rail): the channels down the left with their show counts, a 6-wide poster grid, and Sort (A-Z, newest, oldest), Decade and Hide watched across the top.

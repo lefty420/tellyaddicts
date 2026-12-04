@@ -64,7 +64,7 @@ window.RELEASE = {
       "name": "Alpha 0.56.23",
       "date": "2026-12-04",
       "notes": [
-        "**Back to the Future has a new look, modelled on Wako and Nuvio.**",
+        "**Back to the Future has a new look.**",
         "With a TMDB key, these pages fill their gaps from TMDB even with TMDB enrichment off: episode dates, lengths and summaries, a missing summary, genres or length, and a series' cast."
       ]
     },
@@ -72,7 +72,7 @@ window.RELEASE = {
       "name": "Alpha 0.56.22",
       "date": "2026-12-04",
       "notes": [
-        "**TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer, the way Nuvio's TMDB enrichment works. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before."
+        "**TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before."
       ]
     }
   ]

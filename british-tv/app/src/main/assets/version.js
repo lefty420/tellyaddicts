@@ -1,14 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.18",
-  "version": "0.56.18",
-  "code": 5618,
-  "date": "2026-12-02",
+  "name": "Alpha 0.56.19",
+  "version": "0.56.19",
+  "code": 5619,
+  "date": "2026-12-04",
   "notes": [
-    "**One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose."
+    "**Back to the Future cards come alive.** The highlighted title widens from its poster to its backdrop with its logo, and after 5 seconds its trailer plays in that card, with sound (from YouTube, through the app's own NewPipe look-up). Moving on, opening a menu or the title, or leaving On Demand stops it, and it never starts while something is playing in the small window. New APK.",
+    "**Pictures are kept on the TV.** Posters, backdrops and logos are now saved on the TV once they have been downloaded (300 MB at most, the oldest going first), instead of being fetched again every time the app starts, and a row's backdrops start loading as soon as it is on screen, so a card widens without the lag. Options > Artwork's clear button empties it too.",
+    "**Simkl rows have backdrops and logos**, from Stremio's picture service by IMDb number, so they widen like the rest of Back to the Future."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.18",
+      "date": "2026-12-02",
+      "notes": [
+        "**One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose."
+      ]
+    },
     {
       "name": "Alpha 0.56.17",
       "date": "2026-12-01",
@@ -68,13 +77,6 @@ window.RELEASE = {
       "notes": [
         "**Resume or start again in Back to the Future.** A part-watched title now has two buttons, like the rest of On Demand: Resume from where you stopped (with the time, and the episode for a series) or Play from the start (Restart the episode, for a series). Before, Play always carried on from where you left off. JavaScript only.",
         "**No more Classic BBC on the loading screen for addon titles.** A Back to the Future title, or anything picked with Find sources, borrows a channel to play on, so the loading screen and the playback bar showed that channel's name (Classic BBC, or whatever was on last). They now say Back to the Future or On Demand instead."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.10",
-      "date": "2026-11-29",
-      "notes": [
-        "**Sources on the bar knows which film is playing.** Something played from an addon (Back to the Future, Find sources) now keeps its IMDb number, so pressing Sources on the playback bar asks the addons for exactly that title. Before, it searched by name with the year taken off, which could find nothing or the wrong film. JavaScript only."
       ]
     }
   ]

@@ -5560,7 +5560,9 @@
           if (!ids.imdb || !m.title) return;                     // Cinemeta and the stream addons find titles by IMDb number
           l.push({ name: film && m.year ? m.title + ' (' + m.year + ')' : m.title, film: film, btf: { base: 'simkl', type: film ? 'movie' : 'series', id: ids.imdb, addon: 'Simkl' },
                    imdb: ids.imdb, stub: true, eps: [], sea: [], flat: [], yr: m.year || 0, cert: '', nEps: 0, nSea: 0, btfLogo: '', btfDesc: '', btfGen: '', btfRun: '',
-                   _btfk: { poster: m.poster ? 'https://wsrv.nl/?url=https://simkl.in/posters/' + m.poster + '_m.webp' : '', back: '' }, _sk: it.last_watched_at || it.added_to_watchlist_at || '' });
+                   _btfk: { poster: m.poster ? 'https://wsrv.nl/?url=https://simkl.in/posters/' + m.poster + '_m.webp' : '', back: 'https://images.metahub.space/background/medium/' + ids.imdb + '/img' },
+                   _sk: it.last_watched_at || it.added_to_watchlist_at || '' });
+          l[l.length - 1].btfLogo = 'https://images.metahub.space/logo/medium/' + ids.imdb + '/img';      // Simkl's list has no backdrops or logos: Stremio's picture service has them by IMDb number
         });
       });
       l.sort(function (a, b) { return a._sk < b._sk ? 1 : a._sk > b._sk ? -1 : 0; });
@@ -9328,7 +9330,12 @@
       var bk = g.btf && g._btfk && g._btfk.back;
       if (bk) {                                  // Back to the Future: highlighted, the card widens to the backdrop with the logo (and later the trailer)
         var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '")';
-        if (g.btfLogo) { var li = document.createElement('img'); li.src = g.btfLogo; li.alt = ''; lay.appendChild(li); } else lay.appendChild(odEl('b', '', g.name));
+        new Image().src = bk;                    // fetched now, while the row is on screen, so it is ready when the card widens (the app keeps it after)
+        if (g.btfLogo) {
+          var li = document.createElement('img'); li.alt = '';
+          li.onerror = function () { if (li.parentNode) { li.parentNode.appendChild(odEl('b', '', g.name)); li.parentNode.removeChild(li); } };     // no logo: the name
+          li.src = g.btfLogo; lay.appendChild(li);
+        } else lay.appendChild(odEl('b', '', g.name));
         d.appendChild(lay); d.setAttribute('data-bk', '1');
       } else d.removeAttribute('data-bk');
       var bc = odCertOf(g), by = 0;

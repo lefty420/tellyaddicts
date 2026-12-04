@@ -75,6 +75,15 @@ public class MainActivity extends Activity {
     private MediaCache cache;
     private final LogServer logs = new LogServer();
     private final AddonInbox addonInbox = new AddonInbox();
+    private ImageCache images;
+
+    /** The pictures kept on the TV (ImageCache), made on first use. */
+    synchronized ImageCache images() {
+        if (images == null) {
+            images = new ImageCache(getCacheDir());
+        }
+        return images;
+    }
     private LiveView live;
     private KvStore kv;
     /** Where the page fetches big saved files (see shouldInterceptRequest). Never looked up on the network: .invalid cannot exist. */
@@ -158,6 +167,9 @@ public class MainActivity extends Activity {
              *  screen the way returning it from kvGet did (13 MB took most of a second). Only the page's own saves are served. */
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                if (ImageCache.wants(req)) {
+                    return images().serve(req.getUrl().toString());     // posters, backdrops, logos: kept on the TV
+                }
                 if (!KV_HOST.equals(req.getUrl().getHost())) {
                     return null;
                 }
@@ -474,6 +486,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     try { web.clearCache(true); } catch (Exception e) { /* nothing to clear */ }
+                    new Thread(new Runnable() { @Override public void run() { images().clear(); } }).start();
                 }
             });
         }

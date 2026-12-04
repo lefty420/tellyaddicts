@@ -7,6 +7,11 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.19 — 2026-12-04
+- **Back to the Future cards come alive.** The highlighted title widens from its poster to its backdrop with its logo, and after 5 seconds its trailer plays in that card, with sound (from YouTube, through the app's own NewPipe look-up). Moving on, opening a menu or the title, or leaving On Demand stops it, and it never starts while something is playing in the small window. New APK.
+- **Pictures are kept on the TV.** Posters, backdrops and logos are now saved on the TV once they have been downloaded (300 MB at most, the oldest going first), instead of being fetched again every time the app starts, and a row's backdrops start loading as soon as it is on screen, so a card widens without the lag. Options > Artwork's clear button empties it too.
+- **Simkl rows have backdrops and logos**, from Stremio's picture service by IMDb number, so they widen like the rest of Back to the Future.
+
 ## Alpha 0.56.18 — 2026-12-02
 - **One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose.
 

@@ -1,82 +1,78 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.19",
-  "version": "0.56.19",
-  "code": 5619,
+  "name": "Alpha 0.56.30",
+  "version": "0.56.30",
+  "code": 5630,
   "date": "2026-12-04",
   "notes": [
-    "**Back to the Future cards come alive.** The highlighted title widens from its poster to its backdrop with its logo, and after 5 seconds its trailer plays in that card, with sound (from YouTube, through the app's own NewPipe look-up). Moving on, opening a menu or the title, or leaving On Demand stops it, and it never starts while something is playing in the small window. New APK.",
-    "**Pictures are kept on the TV.** Posters, backdrops and logos are now saved on the TV once they have been downloaded (300 MB at most, the oldest going first), instead of being fetched again every time the app starts, and a row's backdrops start loading as soon as it is on screen, so a card widens without the lag. Options > Artwork's clear button empties it too.",
-    "**Simkl rows have backdrops and logos**, from Stremio's picture service by IMDb number, so they widen like the rest of Back to the Future."
+    "**Home's big picture matches Back to the Future.** Logo first, then the details, a two-line summary and one More info button that opens the title's page (Play is there). The Shows, Films and Kids tabs are the same.",
+    "**The bottom row on Home fades out** above the snow and Santa's plough, as in Back to the Future, instead of being cut off."
   ],
   "history": [
     {
-      "name": "Alpha 0.56.18",
-      "date": "2026-12-02",
+      "name": "Alpha 0.56.29",
+      "date": "2026-12-04",
       "notes": [
-        "**One look for On Demand.** Everything that opens over On Demand now matches it, instead of taking the TV guide's theme (the Eighties purple and pink): Find sources, the addon and Simkl screens, the hold-OK menu (now a card in the top right over the page), Options and the Info page all use the same dark ground, the same type and one yellow highlight. The rainbow underlines are yellow too, a card's year or decade is always bottom right (certificate top left), and a film page's buttons stay on one line (Cast & info, Save). The TV guide keeps the theme you chose."
+        "**Home is different each time.** Every genre row (Drama, Comedy, Films, Game shows…) comes in a new order each time the app starts, and stays the same while it is open. A channel's own row keeps its order.",
+        "**No Music on Home.** The Music TV row is gone from Home (it is still on the Shows tab), and A bit of everything no longer takes from the music channels.",
+        "While Home is still loading, the top no longer shows a big \"Drama\" over empty cards."
       ]
     },
     {
-      "name": "Alpha 0.56.17",
-      "date": "2026-12-01",
+      "name": "Alpha 0.56.28",
+      "date": "2026-12-04",
       "notes": [
-        "**Favourites shows your favourite titles again.** It only showed a title once the channel it came from happened to be loaded, so most of the list stayed hidden, and titles added from some rows never showed at all. It now loads those channels itself and finds titles saved without a channel.",
-        "**Add to favourites everywhere.** It is now in the hold-OK menu of Back to the Future (and its page has a Favourite button), On now (the show that is on) and a channel's schedule, as well as On Demand and the TV guide. Back to the Future titles are kept with their own details, so they show in Favourites too.",
-        "**Remove from favourites in Favourites always works**: hold OK on a title there and Remove from favourites is in the menu even if the title will not open."
+        "**The snow and the car show in the Back to the Future rows too.** The next row used to run to the bottom of the screen and cover them; it now fades out just above them.",
+        "**A smaller DeLorean** drives past the bottom of Back to the Future (60% of its old size).",
+        "**On now and Continue watching appear on their own while the app starts.** On Demand opens before the guide has built its schedules, and its home page was not drawn again as they came in, so those rows only showed after a key press. The page also kept the row it first drew (Drama) at the top when On now and Continue watching arrived above it, so they were scrolled out of sight: at the top of the page the first row is now always the one shown. It now redraws as channels become ready."
       ]
     },
     {
-      "name": "Alpha 0.56.16",
-      "date": "2026-12-01",
+      "name": "Alpha 0.56.27",
+      "date": "2026-12-04",
       "notes": [
-        "**Mark as watched and Mark as unwatched in Back to the Future.** Hold OK on a title: on a film it marks the film, on a series the episode you were last on (or the whole show). It is kept on the TV and, when you are signed in to Simkl, on Simkl too.",
-        "**Nicer pop-up messages.** Every message (Removed from favourites, Marked as watched, Could not reach…) is now a card in the top-right corner, just under the On Demand bar, sliding in from the edge, instead of a box that moved between the top and bottom of the screen."
+        "**Smaller posters in Back to the Future.** The first row now ends above the bottom of the screen, so the snow and the car going past can be seen again, and nothing is cut off. The highlighted card still widens to its backdrop."
       ]
     },
     {
-      "name": "Alpha 0.56.15",
-      "date": "2026-12-01",
+      "name": "Alpha 0.56.26",
+      "date": "2026-12-04",
       "notes": [
-        "**Only the exact episode in the sources.** Links for more than one episode (a two-part pilot such as Airwolf's S01E01E02, S01E01-02, S01E01-S01E02) are left out too when one episode is asked for, so Auto play can't start on the wrong part. Season packs and files with no episode number still pass."
+        "**No stray one-title row after watching something.** A title opened straight from a row, then played and stopped, came back on its page through a temporary row holding just that title. Leaving the page left that row on the home page, under the big picture (MobLand, The Rings of Power). Back from the page now returns to the row it was opened from, and the temporary row always goes."
       ]
     },
     {
-      "name": "Alpha 0.56.14",
-      "date": "2026-12-01",
+      "name": "Alpha 0.56.25",
+      "date": "2026-12-04",
       "notes": [
-        "**Simkl in Back to the Future.** Options > Back to the Future > Simkl: press OK and sign in by scanning a QR code with your phone (no password on the TV). Your Simkl Watching, Plan to watch and Watched lists then appear as rows in Back to the Future, newest first, and a film or episode you play there to 85% is marked watched on Simkl. The app has its own Simkl app built in, so there's nothing else to enter. New APK (the app may now talk to api.simkl.com).",
-        "**Find sources follows your addon order.** Links are grouped by addon in the order the addons are set in Options > Experimental > Addons, and within each addon listed by resolution, highest first; links that can't play stay at the bottom.",
-        "**Wrong episodes are left out of the sources.** Some addons (Easynews++) answer with links for the whole show, so asking for Poirot S01E01 listed S11E01, S01E06, S02E01 and more ahead of the right one. A link whose name or file says it is a different episode (S11E01, 1x06) is now dropped before the list is made, in Find sources, Auto play and Use addons as a main source; season packs with no episode number stay.",
-        "**Back to the Future films have their cast and More like this**, from TMDB (needs the TMDB key in Options > Artwork): the cast on the film's page, and a row of similar films you can open and play."
+        "**The top of Back to the Future works again.** Its big picture only looked at the catalog rows, which load as you scroll to them, so with Continue watching and Simkl on top it had nothing: it did not change between titles, and Down went straight past its More info button. It now uses Continue watching and Simkl too, and loads the first catalog rows at once, so it turns over every few seconds and Down from the menu reaches More info.",
+        "**Continue watching is no longer cut off at the bottom.** The first row now sits whole under the big picture (the summary there is two lines)."
       ]
     },
     {
-      "name": "Alpha 0.56.13",
-      "date": "2026-12-01",
+      "name": "Alpha 0.56.24",
+      "date": "2026-12-04",
       "notes": [
-        "**Find sources and Auto play with debrid up front.** In every hold-OK menu (On Demand, the TV guide, On now) they now sit on the first screen, right under Play, instead of under More. On now's menu has them for the programme that's on, and the Info page has a Find sources button.",
-        "**On now and the guide keep following the schedule with addons.** With Use addons as a main source on, a live programme that played from an addon was treated as On Demand, so when it ended it stopped (\"That was the last episode\") instead of going on to the next programme in the channel's schedule. It now carries on like the guide.",
-        "**Film pages: Find sources and Cast & more like this.** A film's page has a Find sources button, and Cast & more like this opens its Info page, with the cast (OK on a name for what else they are in) and similar films.",
-        "**Back to the Future has a hold-OK menu**, on its rows and in the wall view: Play or Resume, Play from the start, Find sources, Remove from Continue watching, Open, Options.",
-        "**Find sources shows each link's addon first and lists them by resolution**, 4K first, then 1080p, 720p and the rest, with links that can't play at the bottom. (From 0.56.14 the addons come in the order they are set in Options, each one's links by resolution.) Auto play still prefers 1080p. A 1080p copy with UHD in its name (\"UHD-BDRip 1080p\") now counts as 1080p, not 4K."
+        "**IMDb ratings in Back to the Future.** A yellow IMDb chip sits beside the TMDB score, under the rows and on a title's page. It comes from Stremio's own details (Cinemeta, or the catalog addon when it gives one): free, no key needed, one small request per title, and only when the addon did not include it.",
+        "**The top of Back to the Future has one button, More info**, which opens the title's page (Play is there). OK on it does the same.",
+        "**The backdrop fills the whole screen behind the rows**, dimmed, so it carries on between the rows and the details, as on a title's page.",
+        "**Sharper episode pictures** on a series' page (TMDB's larger stills)."
       ]
     },
     {
-      "name": "Alpha 0.56.12",
-      "date": "2026-11-29",
+      "name": "Alpha 0.56.23",
+      "date": "2026-12-04",
       "notes": [
-        "**A smaller APK.** The app now carries the FFmpeg audio decoder for ARM TVs only (arm64-v8a and armeabi-v7a), dropping the two x86 copies that were only there for the Android emulator. The APK is about 2 MB smaller (11.6 to 9.8 MB); nothing changes on the TV.",
-        "**The loading screens just say Tuning.** The start-up screen no longer counts the channels as they load (\"TUNING 3 / 66\", \"Loading channels 3 of 66\"); it says TUNING while the needle moves. With Use addons as a main source on, the loading screen says Tuning… instead of \"Scraping your debrid…\"."
+        "**Back to the Future has a new look, modelled on Wako and Nuvio.**",
+        "With a TMDB key, these pages fill their gaps from TMDB even with TMDB enrichment off: episode dates, lengths and summaries, a missing summary, genres or length, and a series' cast."
       ]
     },
     {
-      "name": "Alpha 0.56.11",
-      "date": "2026-11-29",
+      "name": "Alpha 0.56.22",
+      "date": "2026-12-04",
       "notes": [
-        "**Resume or start again in Back to the Future.** A part-watched title now has two buttons, like the rest of On Demand: Resume from where you stopped (with the time, and the episode for a series) or Play from the start (Restart the episode, for a series). Before, Play always carried on from where you left off. JavaScript only.",
-        "**No more Classic BBC on the loading screen for addon titles.** A Back to the Future title, or anything picked with Find sources, borrows a channel to play on, so the loading screen and the playback bar showed that channel's name (Classic BBC, or whatever was on last). They now say Back to the Future or On Demand instead."
+        "**TMDB enrichment for Back to the Future** (Options > Back to the Future > TMDB enrichment; needs your TMDB key). On, TMDB is used instead of what the catalog addon gives: the summary, genres, running time, poster, backdrop and logo, every episode's name, picture, air date and length, the cast (now shown for series too), and the trailer, the way Nuvio's TMDB enrichment works. A series keeps the addon's episode numbers, because the stream addons find episodes by them; if the addon lists no episodes, TMDB's list is used. Off, TMDB only fills in a missing trailer, logo or backdrop, as before."
       ]
     }
   ]

@@ -1261,7 +1261,7 @@
   #odcast { font-size: calc(2.5 * var(--u)); color: #a3acc0; margin-top: calc(1 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #odshow[data-fm="fr"] #odpost { left: calc(5 * var(--uw)); top: calc(10.2 * var(--u)); width: calc(30.5 * var(--u)); height: calc(45.8 * var(--u)); }
   #odshow[data-fm="fr"] #odsh > div:last-child { left: calc(25.5 * var(--uw)); top: calc(10.2 * var(--u)); width: calc(64 * var(--uw)); }
-  #odshow[data-fm="fr"] #odcast { display: block; }
+  #odshow[data-fm="fr"] #odcast, #odshow[data-cast] #odcast { display: block; }
   #odshow[data-fm="fr"] #odrel { display: block; position: absolute; left: calc(5 * var(--uw)); right: calc(4 * var(--uw)); top: calc(60 * var(--u)); }
   #odrelh { display: flex; justify-content: space-between; align-items: baseline; height: calc(5 * var(--u)); }
   #odrelh b { font-size: calc(3.1 * var(--u)); font-weight: 800; font-stretch: 78%; }
@@ -1350,6 +1350,109 @@
   .odbk video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
   .odbk.playing video { opacity: 1; }
   .odbk.playing img, .odbk.playing b, .odbk.playing::before { opacity: 0; }
+
+  /* ---- Back to the Future, the home rows: bigger posters, the highlighted one first and widened to its backdrop, its details under the row */
+  html:not(.phone) #od.btfk #odrows .odc { width: calc(13.5 * var(--uw)); height: calc(20.25 * var(--uw)); }
+  html:not(.phone) #od.btfk #odrows .odc.sel[data-bk] { width: calc(36 * var(--uw)); }
+  #od.btfk .odc.sel, #od.btfk .odc.sel.odzoom { transform: scale(1.02); }
+  html:not(.phone) #od.btfk:not(.odtop) #odrows { top: calc(3 * var(--u)); bottom: calc(9 * var(--u)); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); }      /* the next row fades out above the snow and the car */
+  #od.btfk:not(.odtop) .odrow:first-child { margin-bottom: calc(20 * var(--u)); }      /* room for the details under the row */
+  html:not(.phone) #od.btfk:not(.odtop) #odhero { top: calc(47 * var(--u)); width: calc(46 * var(--uw)); }
+  #od.btfk:not(.odtop) #odh1, #od.btfk:not(.odtop) #odlogo, #od.btfk:not(.odtop) #oddots { display: none !important; }
+  #od.btfk:not(.odtop) #odp { -webkit-line-clamp: 3; }
+  #od.btfk:not(.odtop) #odbar { opacity: 0; }      /* in the rows the menu steps away, as the row heading takes the top */
+  #odhc { display: none; }
+  #od.btfk #odhc:not(:empty) { display: block; margin-top: calc(1 * var(--u)); font-size: calc(2.2 * var(--u)); color: #b8c0d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #od.btfk #odm { white-space: nowrap; overflow: hidden; }
+  .odscore { display: inline-block; margin-left: calc(1 * var(--uw)); padding: calc(.2 * var(--u)) calc(.7 * var(--uw)); border-radius: calc(2 * var(--u)); background: rgba(255,255,255,.12); font-weight: 700; }
+  /* the hero: the logo first, then the details, summary, cast and buttons; the first row peeks at the bottom */
+  html:not(.phone) #od.btfk.odtop #odhero { bottom: calc(51 * var(--u)); }
+  /* the big picture's text, the same on Home, the tabs and Back to the Future: logo, details, summary, cast, More info */
+  html:not(.phone) #od.odtop #odhero { display: flex; flex-direction: column; align-items: flex-start; }
+  html:not(.phone) #od.odtop #odlogo, html:not(.phone) #od.odtop #odh1 { order: 1; }
+  html:not(.phone) #od.odtop #odm { order: 2; margin-top: calc(2 * var(--u)); }
+  html:not(.phone) #od.odtop #odp { order: 3; -webkit-line-clamp: 2; }
+  html:not(.phone) #od.odtop #odhc { order: 4; }
+  html:not(.phone) #od.odtop #odhb { order: 5; }
+  html:not(.phone) #od.odtop #oddots { order: 6; }
+  /* the last row on screen fades out above the snow and the vehicle at the bottom */
+  html:not(.phone) #od:not(.btfk) #odrows { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); }
+  html:not(.phone) #od.btfk.odtop #odrows { top: calc(50 * var(--u)); }      /* the first row ends above the snow and the car at the bottom */      /* the whole first row on screen under the hero */
+  #od.btfk #odbg { height: 100% !important; }      /* the backdrop fills the screen behind the rows too, dimmed, as on a title's page */
+  html #od.btfk:not(.odtop) #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.88) 0%, rgba(11,13,18,.62) 45%, rgba(11,13,18,.45) 100%), linear-gradient(0deg, rgba(11,13,18,.7) 0%, rgba(11,13,18,.25) 60%, rgba(11,13,18,.55) 100%) !important; }
+  html #od.btfk.odtop #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.92) 0%, rgba(11,13,18,.5) 34%, rgba(11,13,18,0) 68%), linear-gradient(0deg, rgba(11,13,18,.9) 2%, rgba(11,13,18,.35) 30%, rgba(11,13,18,0) 55%) !important; }
+
+  /* ---- Back to the Future, a title's page */
+  #obp { display: none; }
+  #odshow[data-bp] > :not(#obp) { display: none !important; }
+  #odshow[data-bp] #obp { display: block; position: absolute; inset: 0; overflow: hidden; }
+  html #od[data-bp] #odbg { height: 100% !important; background-position: center top; }
+  html #od[data-bp] #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.94) 0%, rgba(11,13,18,.6) 36%, rgba(11,13,18,0) 66%), linear-gradient(0deg, rgba(11,13,18,.92) 0%, rgba(11,13,18,0) 42%) !important; }
+  #obp::before { content: ''; position: absolute; inset: 0; background: rgba(11,13,18,.78); opacity: 0; transition: opacity .35s; }
+  #od[data-bp]:not([data-bpz="btn"]) #obp::before { opacity: 1; }
+  .bpw { position: absolute; left: 0; right: 0; top: 0; transition: transform .35s ease; }
+  .bph { height: 100vh; box-sizing: border-box; padding: 0 calc(5 * var(--uw)) calc(7 * var(--u)); width: calc(64 * var(--uw)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+  .bplogo { max-height: calc(17 * var(--u)); max-width: calc(34 * var(--uw)); object-fit: contain; object-position: left bottom; margin-bottom: calc(2.6 * var(--u)); filter: drop-shadow(0 calc(.3 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.6)); }
+  .bpt { font-size: calc(8 * var(--u)); font-weight: 800; line-height: 1.02; margin: 0 0 calc(2 * var(--u)); }
+  .bpt.hidden { display: none; }
+  .bpchips { margin-bottom: calc(1.6 * var(--u)); }
+  .bpsc { display: inline-block; padding: calc(.5 * var(--u)) calc(1 * var(--uw)); border-radius: calc(3 * var(--u)); background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.22); font-size: calc(2.3 * var(--u)); font-weight: 700; }
+  .bpsc b { color: #3fd29a; margin-right: calc(.4 * var(--uw)); }
+  .bpchips { display: flex; gap: calc(.8 * var(--uw)); }
+  .bpsc.imdb b, .odscore.imdb b { color: #000; background: #f5c518; padding: 0 calc(.4 * var(--uw)); border-radius: calc(.4 * var(--u)); font-weight: 800; margin-right: calc(.4 * var(--uw)); }
+  .bpmeta { font-size: calc(2.7 * var(--u)); font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; }
+  .bpcert { margin-left: calc(1 * var(--uw)); padding: calc(.1 * var(--u)) calc(.7 * var(--uw)); border: 2px solid rgba(255,255,255,.6); border-radius: calc(.8 * var(--u)); font-size: calc(2.2 * var(--u)); }
+  .bpgen { display: flex; gap: calc(.6 * var(--uw)); margin-top: calc(1.4 * var(--u)); }
+  .bpgen span { padding: calc(.2 * var(--u)) calc(.7 * var(--uw)); border: 1px solid rgba(255,255,255,.35); border-radius: calc(.6 * var(--u)); font-size: calc(2 * var(--u)); }
+  .bpd { font-size: calc(2.5 * var(--u)); line-height: 1.4; color: #d3d8e4; margin: calc(2 * var(--u)) 0 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .bpstar { margin-top: calc(1 * var(--u)); font-size: calc(2.2 * var(--u)); color: #b8c0d4; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bpbtns { display: flex; align-items: center; gap: calc(1 * var(--uw)); margin-top: calc(4 * var(--u)); }
+  .bpb { position: relative; flex: none; width: calc(7.6 * var(--u)); height: calc(7.6 * var(--u)); border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; display: flex; align-items: center; justify-content: center; gap: calc(.8 * var(--uw)); transition: transform .14s ease-out, background .14s; }
+  .bpb svg { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); }
+  .bpb.pill { width: auto; padding: 0 calc(2.6 * var(--uw)) 0 calc(2 * var(--uw)); border-radius: calc(4 * var(--u)); font-size: calc(3 * var(--u)); font-weight: 700; white-space: nowrap; }
+  .bpb.sel { background: #ffc83d; color: #0b0d12; transform: scale(1.1); }
+  .bpb.pill.sel { transform: scale(1.04); }
+  .bpb em { display: none; position: absolute; bottom: calc(100% + 1.4 * var(--u)); left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: calc(2.1 * var(--u)); font-weight: 600; color: #fff; background: rgba(11,13,18,.85); padding: calc(.5 * var(--u)) calc(1 * var(--uw)); border-radius: calc(.6 * var(--u)); }
+  .bpb.sel em { display: block; }
+  .bpdown { position: absolute; right: calc(4 * var(--uw)); top: calc(100vh - 14 * var(--u)); width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  .bpdown svg { width: calc(3 * var(--u)); height: calc(3 * var(--u)); }
+  .bpe, .bpc, .bpr, .bpa { padding: 0 calc(5 * var(--uw)); }
+  .bpe, .bpc, .bpr { position: relative; margin-bottom: calc(6 * var(--u)); }
+  .bpe:empty, .bpc:empty, .bpr:empty { display: none; }
+  #obp h2 { margin: 0 0 calc(2.2 * var(--u)); padding-left: calc(1 * var(--uw)); border-left: calc(.45 * var(--uw)) solid #ffc83d; font-size: calc(3.8 * var(--u)); font-weight: 800; line-height: 1.1; }
+  .bptabs { display: flex; gap: calc(1 * var(--uw)); margin-bottom: calc(2 * var(--u)); }
+  .bptabs span { padding: calc(.6 * var(--u)) calc(1.4 * var(--uw)); border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.1); font-size: calc(2.2 * var(--u)); font-weight: 600; }
+  .bptabs span.on { background: rgba(255,255,255,.26); }
+  .bptabs span.sel { background: #ffc83d; color: #0b0d12; }
+  .bpeps, .bpcast, .bprel { display: flex; gap: calc(1.4 * var(--uw)); padding: calc(.8 * var(--u)) 0; }
+  .bpep { position: relative; flex: none; width: calc(30 * var(--uw)); height: calc(16.875 * var(--uw)); border-radius: calc(1.4 * var(--u)); background: #161b26 center / cover no-repeat; overflow: hidden; outline: calc(.45 * var(--u)) solid transparent; outline-offset: calc(.4 * var(--u)); }
+  .bpep.sel, .bpp.sel, .bpcm.sel > div { outline: calc(.45 * var(--u)) solid #ffc83d; outline-offset: calc(.4 * var(--u)); }
+  .bpep i, .bpp i { position: absolute; left: calc(1 * var(--uw)); bottom: calc(1.2 * var(--u)); font-style: normal; font-size: calc(2.1 * var(--u)); font-weight: 700; padding: calc(.2 * var(--u)) calc(.6 * var(--uw)); border-radius: calc(.6 * var(--u)); background: rgba(0,0,0,.68); }
+  .bpep u { position: absolute; left: 0; bottom: 0; height: calc(.7 * var(--u)); background: #ffc83d; }
+  .bpei { margin-top: calc(2 * var(--u)); width: calc(62 * var(--uw)); }
+  .bpei b { font-size: calc(3 * var(--u)); }
+  .bpei div { font-size: calc(2.3 * var(--u)); color: #b8c0d4; margin: calc(.6 * var(--u)) 0; font-weight: 600; }
+  .bpei div span { color: #ffc83d; font-weight: 800; margin-right: calc(1 * var(--uw)); }
+  .bpei p { margin: 0; font-size: calc(2.3 * var(--u)); line-height: 1.4; color: #d3d8e4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bpcm { flex: none; width: calc(10.5 * var(--uw)); text-align: center; }
+  .bpcm > div { width: calc(10.5 * var(--uw)); height: calc(10.5 * var(--uw)); border-radius: 50%; background: #161b26 center 20% / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: calc(3.4 * var(--u)); font-weight: 800; color: #b8c0d4; }
+  .bpcm b { display: block; margin-top: calc(1.4 * var(--u)); font-size: calc(2.3 * var(--u)); line-height: 1.2; }
+  .bpcm span { display: block; margin-top: calc(.3 * var(--u)); font-size: calc(2 * var(--u)); color: #b8c0d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bpp { position: relative; flex: none; width: calc(12 * var(--uw)); height: calc(18 * var(--uw)); border-radius: calc(1.2 * var(--u)); background: #161b26 center / cover no-repeat; }
+  .bpp i { left: auto; right: calc(.6 * var(--uw)); bottom: calc(.8 * var(--u)); }
+  .bpp b { position: absolute; left: calc(.8 * var(--uw)); right: calc(.8 * var(--uw)); bottom: calc(4 * var(--u)); font-size: calc(2.2 * var(--u)); }
+  .bpcap { margin-top: calc(1.6 * var(--u)); font-size: calc(2.7 * var(--u)); font-weight: 700; }
+  .bpcap span { margin-left: calc(1 * var(--uw)); font-weight: 400; color: #b8c0d4; }
+  .bptr { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; z-index: 20; }
+  .bpa { display: none; }
+  .bpa.on { display: block; position: absolute; inset: 0; z-index: 10; box-sizing: border-box; padding-top: calc(7 * var(--u)); background: #0b0d12; }
+  .bpah { display: flex; align-items: center; gap: calc(2.4 * var(--uw)); }
+  .bpaph { flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; background: #161b26 center 20% / cover no-repeat; }
+  .bpah h1 { margin: 0 0 calc(1 * var(--u)); font-size: calc(6.4 * var(--u)); font-weight: 800; }
+  .bpbio { margin: calc(3 * var(--u)) 0; width: calc(60 * var(--uw)); box-sizing: border-box; padding: 0; outline: calc(.3 * var(--u)) solid transparent; outline-offset: calc(1 * var(--u)); border-radius: calc(.4 * var(--u)); font-size: calc(2.3 * var(--u)); line-height: 1.45; color: #d3d8e4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bpbio.more { display: block; max-height: calc(40 * var(--u)); }
+  .bpbio.sel { outline-color: #ffc83d; }
+  .bpmore { margin: calc(-2 * var(--u)) 0 calc(2.4 * var(--u)); font-size: calc(2 * var(--u)); color: #ffc83d; }
   /* buttons never wrap onto two lines */
   .odb { white-space: nowrap; }
   #opane { background: #161b26; border-color: rgba(255,255,255,.12); }
@@ -1405,7 +1508,7 @@
   <div id="odside"></div>
   <div id="odload" class="hidden"><div class="odspin"></div><div>Getting your shows ready…</div></div>
   <div id="odhome">
-    <div id="odhero"><div id="odm"></div><h1 id="odh1"></h1><img id="odlogo" class="hidden" alt=""><div id="odp"></div><div id="odhb"></div><div id="oddots"></div></div>
+    <div id="odhero"><div id="odm"></div><h1 id="odh1"></h1><img id="odlogo" class="hidden" alt=""><div id="odp"></div><div id="odhc"></div><div id="odhb"></div><div id="oddots"></div></div>
     <div id="odrows"></div>
     <div id="odnomatch" class="hidden"><h2></h2><div class="odb sel">Search again</div><div class="odb">Back to browsing</div></div>
   </div>
@@ -1421,6 +1524,7 @@
     <div id="odrail"></div><div id="odrmore"></div>
     <div id="odeh"></div>
     <div id="odeps"></div><div id="odemore"></div>
+    <div id="obp"></div>
   </div>
   <div id="odfoot"></div>
   <div id="odmenu" class="hidden"><div id="odmbox"><h2 id="odmt"></h2><div id="odml"></div></div></div>
@@ -1514,6 +1618,7 @@
       <h3>Back to the Future</h3>
       <div class="orow act" id="or-btfcat"><div class="oline"><b>Catalog addons</b><span id="ov-btfcat"></span></div><div class="ochips" id="oc-btfcat"></div></div>
       <div class="orow act" id="or-simkl"><div class="oline"><b>Simkl</b><span id="ov-simkl"></span></div><div class="ochips" id="oc-simkl"></div></div>
+      <div class="orow" id="or-btftmdb"><div class="oline"><b>TMDB enrichment</b><span id="ov-btftmdb"></span></div><div class="ochips" id="oc-btftmdb"></div></div>
     </div>
     <div class="ogrp" id="og-debug">
       <h3>Debug</h3>

@@ -104,6 +104,10 @@
   .hidden { display: none !important; }
   /* the backup player draws on a surface behind the page: let it show through (the guide covers it as usual) */
   html.np, body.np:not(.guide-open) { background: transparent !important; }
+  html.trnp, body.trnp { background: transparent !important; }      /* a trailer in the app's player shows through a window in the page */
+  body.trnp #v { opacity: 0; }
+  #od.trhole { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0) var(--trx) var(--try) / var(--trw) var(--trh) no-repeat; -webkit-mask-composite: xor; mask-composite: exclude; }
+  #od.trfull { visibility: hidden; }
   body.np:not(.guide-open) #v { background: transparent; }
   body.np #v { opacity: 0; }                       /* the app's own player is showing the picture: nothing of the web video may sit over it */
   body.np #amb { display: none !important; }
@@ -1729,7 +1733,7 @@
 <div id="quit" class="hidden">
   <div id="qbox">
     <h2 id="qh">Quit Telly Addicts?</h2>
-    <p id="qp">You will go back to the Google TV home screen.</p>
+    <p id="qp">You will go back to your TV’s home screen.</p>
     <div id="qbtns"><button id="qyes" type="button">Yes</button><button id="qno" type="button">No</button></div>
     <small>Left / Right to choose &nbsp;&middot;&nbsp; OK to select</small>
   </div>

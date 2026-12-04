@@ -1,15 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.37",
-  "version": "0.56.37",
-  "code": 5637,
+  "name": "Alpha 0.56.38",
+  "version": "0.56.38",
+  "code": 5638,
   "date": "2026-12-04",
   "notes": [
-    "**Every episode can be reached on a title's page.** The episodes row always showed the first three big pictures, so a later one (The Witch Farm's episode 4) stayed off the screen when highlighted. The row now moves along with the highlight, as do Cast & Crew, More like this and a person's titles.",
-    "Camera copies, screeners and AI upscales (\"2160p.Ai\") are listed again in Find sources for now; they will probably be left out later. Samples, trailers, 3D and extras are still left out."
+    "**1080p trailers.** Back to the Future's trailers (in the widened card and full screen from a title's page) now play through the app's own player, which joins YouTube's sharp picture with its sound; the page's player could only get 360p. What was playing behind On Demand comes back when you leave it.",
+    "**Santa and the DeLorean follow the menu.** Santa's plough drives across Home and the DeLorean across the Back to the Future stop, also when the app starts in Back to the Future (where Home shows it and that stop shows the usual Home).",
+    "The quit message no longer names a particular TV box: \"You will go back to your TV’s home screen.\""
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.37",
+      "date": "2026-12-04",
+      "notes": [
+        "**Every episode can be reached on a title's page.** The episodes row always showed the first three big pictures, so a later one (The Witch Farm's episode 4) stayed off the screen when highlighted. The row now moves along with the highlight, as do Cast & Crew, More like this and a person's titles.",
+        "Camera copies, screeners and AI upscales (\"2160p.Ai\") are listed again in Find sources for now; they will probably be left out later. Samples, trailers, 3D and extras are still left out."
+      ]
+    },
     {
       "name": "Alpha 0.56.36",
       "date": "2026-12-04",
@@ -71,15 +80,6 @@ window.RELEASE = {
       "notes": [
         "**Home's big picture matches Back to the Future.** Logo first, then the details, a two-line summary and one More info button that opens the title's page (Play is there). The Shows, Films and Kids tabs are the same.",
         "**The bottom row on Home fades out** above the snow and Santa's plough, as in Back to the Future, instead of being cut off."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.29",
-      "date": "2026-12-04",
-      "notes": [
-        "**Home is different each time.** Every genre row (Drama, Comedy, Films, Game shows…) comes in a new order each time the app starts, and stays the same while it is open. A channel's own row keeps its order.",
-        "**No Music on Home.** The Music TV row is gone from Home (it is still on the Shows tab), and A bit of everything no longer takes from the music channels.",
-        "While Home is still loading, the top no longer shows a big \"Drama\" over empty cards."
       ]
     }
   ]

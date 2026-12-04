@@ -4733,7 +4733,7 @@
   }
   var quitYes = null, quitNo = null;           // set when the dialog asks something else (Real world: play it now?)
   function openQuit() {
-    quitYes = quitNo = null; $('qh').textContent = 'Quit Telly Addicts?'; $('qp').textContent = 'You will go back to the Google TV home screen.';
+    quitYes = quitNo = null; $('qh').textContent = 'Quit Telly Addicts?'; $('qp').textContent = 'You will go back to your TV’s home screen.';
     quitOpen = true; quitSel = 1;                         // No is already chosen: an accidental OK does no harm
     renderQuit();
     $('quit').className = '';
@@ -6035,6 +6035,17 @@
     toast('Finding the trailer…', 2000);
     (btfTmdbArt(g) || Promise.resolve()).then(function () {
       var ids = [g._yt].concat(g._tmTr || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 4);
+      if (trNativeOk()) {                                          // 1080p through the app's own player, over the whole screen
+        var nextN = function () {
+          var id = ids.shift();
+          if (!id) { bp.tr = null; toast('No trailer found for ' + g.name, 3000); return; }
+          if (!odOpen || odView !== 'show' || bp.g !== g) return;
+          bp.tr = { native: true };
+          if (!trNative(g, id, null, function (why) { if (bp.tr && bp.tr.native) bp.tr = null; if (why === 'error') nextN(); })) bp.tr = null;
+        };
+        nextN();
+        return;
+      }
       var next = function () {
         var id = ids.shift();
         if (!id) { toast('No trailer found for ' + g.name, 3000); return; }
@@ -6054,6 +6065,7 @@
   }
   function bpTrailerStop() {
     if (!bp.tr) return;
+    if (bp.tr.native) { bp.tr = null; trNativeStop(); return; }
     try { bp.tr.pause(); bp.tr.removeAttribute('src'); bp.tr.load(); } catch (e) { /* gone */ }
     if (bp.tr.parentNode) bp.tr.parentNode.removeChild(bp.tr);
     bp.tr = null;
@@ -9785,6 +9797,67 @@
   // while something is playing in the small window, so it never talks over a programme you are watching. (Live TV left playing
   // muted behind a full On Demand page does not count: the SHIELD starts in the guide, so it always has one.)
   var trG = null, trT = null, trV = null, trUrls = {};
+  // 1080p trailers: the app's own player (it finds YouTube's sharp picture and its sound, which the page's video element cannot join),
+  // shown through a see-through window cut in the page over the card, or over the whole screen. Its events come with a generation of
+  // their own, so the page's video (live TV muted behind On Demand) never hears them; what was playing there is put back on leaving.
+  var trN = null, trGen = 900000, trBack = null;
+  function trNativeOk() { return !window.PHONE && !!(window.NativeHttp && NativeHttp.npOpen && NativeHttp.npRect && NativeHttp.npStop); }
+  (function () {
+    var prev = window.__np;
+    window.__np = function (gen, type, a, b, c) {
+      if (trN && gen === trN.gen) { trNativeEvent(type, a, b, c); return; }
+      if (prev) prev(gen, type, a, b, c);
+    };
+  })();
+  /** The see-through window, in the page's pixels; null for the whole screen. */
+  function trHole(r) {
+    var od = $('od'), d = window.devicePixelRatio || 1;
+    if (r) {
+      od.style.setProperty('--trx', r.left + 'px'); od.style.setProperty('--try', r.top + 'px');
+      od.style.setProperty('--trw', r.width + 'px'); od.style.setProperty('--trh', r.height + 'px');
+      try { NativeHttp.npRect(Math.round(r.left * d), Math.round(r.top * d), Math.round(r.width * d), Math.round(r.height * d)); } catch (e) { /* older app */ }
+    } else { try { NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ } }
+    od.classList.toggle('trhole', !!r); od.classList.toggle('trfull', !r);
+    document.body.classList.add('trnp'); document.documentElement.classList.add('trnp');
+  }
+  function trNative(g, id, lay, done) {
+    if (!trN) trBack = trBack || { native: v.native, src: v.currentSrc, t: v.currentTime, playing: !v.paused };      // what to put back on leaving
+    trNativeStop(true);
+    try { if (!v.native) v.pause(); } catch (e) { /* none */ }
+    trN = { gen: ++trGen, g: g, id: id, lay: lay, done: done || null };
+    try { NativeHttp.npOpen('yt:' + id, 0, trN.gen); NativeHttp.npMute(false); } catch (e) { trN = null; return false; }
+    dlog('TRAILER: ' + g.name + ' (' + id + ', the app’s player)');
+    return true;
+  }
+  function trNativeEvent(type, a, b, c) {
+    var n = trN;
+    if (type === 'playing') {
+      if (n.lay) { if (!document.contains(n.lay)) { trNativeStop(); return; } trHole(n.lay.getBoundingClientRect()); n.lay.classList.add('playing'); }
+      else trHole(null);
+    } else if (type === 'ready' && c) dlog('TRAILER: picture ' + b + '\u00d7' + c + ' for ' + n.g.name);
+    else if (type === 'ended' || type === 'error') {
+      if (type === 'error') dlog('TRAILER: would not play for ' + n.g.name + ' (' + n.id + ')');
+      var cb = n.done; trNativeStop(); if (cb) cb(type);
+    }
+  }
+  function trNativeStop(quiet) {
+    if (!trN) return;
+    var n = trN; trN = null;
+    try { NativeHttp.npStop(); NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ }
+    if (n.lay) n.lay.classList.remove('playing');
+    var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull');
+    document.body.classList.remove('trnp'); document.documentElement.classList.remove('trnp');
+  }
+  /** Leaving On Demand after a trailer took the app's player: what was playing behind it comes back. */
+  function trPutBack(restore) {
+    var r = trBack; trBack = null;
+    if (!r || !restore || !cur) return;
+    try {
+      if (!r.native) { if (r.playing) v.play(); return; }
+      if (!cur.od && cur.ch && cur.ch.sched) tune(cur.ch, false, true);        // live TV: what is on now
+      else if (r.src) { v.src = r.src; v.currentTime = r.t; if (!r.playing) v.pause(); }
+    } catch (e) { /* the next programme puts it right */ }
+  }
   function trailerUrl(id) {
     var kept = trUrls[id];
     if (kept && Date.now() - kept.t < 3600000) return Promise.resolve(kept.u);      // YouTube's addresses expire after a few hours: kept for one
@@ -9799,6 +9872,7 @@
   }
   function trailerStop() {
     clearTimeout(trT); trT = null;
+    if (trN && trN.lay) trNativeStop();
     if (trV) { try { trV.pause(); trV.removeAttribute('src'); trV.load(); } catch (e) { /* gone already */ } if (trV.parentNode) { trV.parentNode.classList.remove('playing'); trV.parentNode.removeChild(trV); } trV = null; }
   }
   function trailerWatch() {
@@ -9823,6 +9897,18 @@
           return trailerUrl(k).then(function (u) { if (u) { g._yt = k; return u; } return tmdbNext(); });
         });
       };
+      if (trNativeOk()) {                                          // 1080p through the app's own player; another of TMDB's trailers if one fails
+        (btfTmdbOn ? btfTmdbArt(g) : Promise.resolve()).then(function () { return g._yt ? null : btfHydrate(g).then(null, function () {}); }).then(function () { return btfTmdbArt(g); }).then(function () {
+          var ids = [g._yt].concat(g._tmTr || []).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3);
+          var next = function () {
+            var id = ids.shift(), lay = document.querySelector('#odrows .odc.sel .odbk');
+            if (!id || trG !== g || !lay || odSel().g !== g || odPip) { if (!id) dlog('TRAILER: none playable for ' + g.name); return; }
+            trNative(g, id, lay, function (why) { if (why === 'error' && trG === g) next(); });
+          };
+          next();
+        });
+        return;
+      }
       (btfTmdbOn ? btfTmdbArt(g) : Promise.resolve()).then(function () { return g._yt ? null : btfHydrate(g).then(null, function () {}); }).then(function () {
         if (!g._yt) return tmdbNext();
         tried[g._yt] = 1;
@@ -9845,7 +9931,7 @@
     $('od').classList.toggle('btfk', odKind() === 'btf');
     $('od').classList.toggle('odnl', !window.PHONE);           // the big-poster rows with details under them, everywhere on the TV
     setTimeout(trailerWatch, 0);
-    if (odSeasonOv) odSeasonOv.vehicle(odKind() === 'btf' ? BTF_SNOW_CAR : null);     // Back to the Future: the DeLorean clears the snow, not Santa
+    if (odSeasonOv) odSeasonOv.vehicle(odChip === BTF_CHIP ? BTF_SNOW_CAR : null);     // the Back to the Future stop on the menu: the DeLorean clears the snow, not Santa (also when Back to the Future is Home and this stop is the usual Home)
     jm('draw On Demand');
     $('odload').className = odOpen && odBusy ? '' : 'hidden';      // never for the home page: it draws at once and the rows fill in
     $('od').classList.toggle('railfocus', odZn === 'rail' && (odView === 'home' || odView === 'fav' || odView === 'grid'));
@@ -10544,7 +10630,7 @@
   }
   function odClose(restore) {
     guideNeeded('left On Demand');
-    trailerStop(); trG = null;
+    trailerStop(); trG = null; bpTrailerStop(); trNativeStop(); trPutBack(restore);
     if (!restore) playFrom = 'od';
     if (!restore && odOpen && !odPlaced) odMark();      // leaving for playback: Back can put the page back as it was (not when leaving for the guide)
     odPipOff();
@@ -11489,6 +11575,7 @@
     odStart(c, g.flat, i, at, g.name);
   }
   function odStart(c, list, i, offset, name) {
+    trNativeStop(); trBack = null;                         // a programme takes the app's player: nothing to put back
     if (!odPlaced) odMark();      // Play Next and other starts too, so Back restores the page rather than rebuilding it
     var info = { list: list, i: i, name: name || '' };
     playSlot(c, 0, offset || 0, true, true, list[i].p);

@@ -9727,7 +9727,7 @@
           old.style.backgroundImage = was; old.style.backgroundSize = cs.backgroundSize; old.style.backgroundPosition = cs.backgroundPosition;
           Array.prototype.forEach.call(b.querySelectorAll('.odbgold'), function (x) { x.remove(); });
           b.appendChild(old);
-          try { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-out' }).onfinish = function () { old.remove(); }; } catch (e) { old.remove(); }
+          try { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' }).onfinish = function () { old.remove(); }; } catch (e) { old.remove(); }
         }
         b.style.backgroundImage = img; b.classList.toggle('odbgp', asPoster);
       }
@@ -9737,7 +9737,7 @@
         if (im.decode) { im.decode().then(put, put); return; }
       }
       put();
-    }, 140);
+    }, window.PHONE ? 140 : 380);                    // the TV: only once the highlight settles, so it does not keep fading while you move along
   }
   /** The show's own details (network, years, summary) and artwork, looked up once the highlight has rested on it. */
   var odMetaTimer = null;
@@ -9820,12 +9820,13 @@
   /** The see-through window, in the page's pixels; null for the whole screen. */
   function trHole(r) {
     var od = $('od'), d = window.devicePixelRatio || 1;
-    if (r) {
+    if (r === 'bg') { try { NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ } }
+    else if (r) {
       od.style.setProperty('--trx', r.left + 'px'); od.style.setProperty('--try', r.top + 'px');
       od.style.setProperty('--trw', r.width + 'px'); od.style.setProperty('--trh', r.height + 'px');
       try { NativeHttp.npRect(Math.round(r.left * d), Math.round(r.top * d), Math.round(r.width * d), Math.round(r.height * d)); } catch (e) { /* older app */ }
     } else { try { NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ } }
-    od.classList.toggle('trhole', !!r); od.classList.toggle('trfull', !r);
+    od.classList.toggle('trhole', !!r && r !== 'bg'); od.classList.toggle('trfull', !r); od.classList.toggle('trbg', r === 'bg');
     document.body.classList.add('trnp'); document.documentElement.classList.add('trnp');
   }
   function trNative(g, id, lay, done) {
@@ -9840,8 +9841,8 @@
   function trNativeEvent(type, a, b, c) {
     var n = trN;
     clearTimeout(n.stall);
-    if (type === 'waiting' && n.lay && n.started) {             // YouTube sometimes stops sending a trailer part-way: in a card it steps aside, back to the backdrop
-      n.stall = setTimeout(function () { if (trN === n) { dlog('TRAILER: stalled, stopped for ' + n.g.name); trNativeStop(); } }, 3000);
+    if (type === 'waiting' && (n.lay || n.bg) && n.started) {    // YouTube sometimes stops sending a trailer part-way: it steps aside rather than sit on a frozen frame
+      n.stall = setTimeout(function () { if (trN === n) { dlog('TRAILER: stalled, stopped for ' + n.g.name); trNativeStop(); } }, 1500);
       return;
     }
     if (type === 'playing') {
@@ -9859,7 +9860,7 @@
     var n = trN; trN = null; clearTimeout(n.stall);
     try { NativeHttp.npStop(); NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ }
     if (n.lay) n.lay.classList.remove('playing');
-    var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull');
+    var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull'); od.classList.remove('trbg');
     document.body.classList.remove('trnp'); document.documentElement.classList.remove('trnp');
   }
   /** Leaving On Demand after a trailer took the app's player: what was playing behind it comes back. */
@@ -9886,7 +9887,10 @@
   }
   function trailerStop() {
     clearTimeout(trT); trT = null;
-    if (trN && trN.lay) trNativeStop();
+    if (trN && trN.lay) {
+      if (odOpen && odView === 'show' && odSel().g === trN.g && trN.started) { trN.lay = null; trN.bg = true; trHole('bg'); return; }      // OK on the card: the trailer carries on behind the title's page
+      trNativeStop();
+    }
     if (trV) { try { trV.pause(); trV.removeAttribute('src'); trV.load(); } catch (e) { /* gone already */ } if (trV.parentNode) { trV.parentNode.classList.remove('playing'); trV.parentNode.removeChild(trV); } trV = null; }
   }
   function trailerWatch() {
@@ -10027,9 +10031,55 @@
     odSlideAt = now;
     var t = vert ? 'translateY' : 'translateX';
     for (var i = 0; i < els.length; i++) {
-      var sc = els[i].classList.contains('sel') ? ' scale(1.06)' : '';
+      var sc = getComputedStyle(els[i]).transform; sc = sc && sc !== 'none' ? ' ' + sc : '';      // the card's own resting size, so nothing snaps when the slide ends
       try { els[i].animate([{ transform: t + '(' + n + unit + ')' + sc }, { transform: t + '(0)' + sc }], { duration: dur, easing: 'ease-out' }); } catch (e) { /* no animation */ }
     }
+  }
+  /** A row moving on the TV, the smooth way: note where each card is, change the row, then let each card glide from where it was to where
+   *  it now is (only transforms, which the TV draws cheaply). Cards keep their resting size throughout, so nothing snaps when the glide ends. */
+  function odFlipFrom(cards) {
+    var m = new Map();
+    for (var i = 0; i < cards.length; i++) m.set(cards[i], cards[i].getBoundingClientRect().left);
+    return m;
+  }
+  function odFlipTo(cards, before, fixed) {
+    if (!cards[0] || !cards[0].animate) return;
+    var now = Date.now(), dur = fixed || (now - odSlideAt < 220 ? 120 : 200), shift = null, moves = [];
+    if (!fixed) odSlideAt = now;
+    for (var i = 0; i < cards.length; i++) {
+      var el = cards[i], was = before.get(el), at = el.getBoundingClientRect().left;
+      if (was !== undefined && shift === null) shift = was - at;
+      moves.push([el, was, at]);
+    }
+    moves.forEach(function (mv) {
+      var dx = mv[1] !== undefined ? mv[1] - mv[2] : (shift || 0);          // a card that has just come in moves with its neighbours
+      if (Math.abs(dx) < 1) return;
+      var base = getComputedStyle(mv[0]).transform; if (!base || base === 'none') base = '';
+      try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.25,1)' }); } catch (e) { /* no animation */ }
+    });
+  }
+  /** The TV rows: while you move along, every card stays a poster; once the highlight rests, the highlighted card opens out into its wide
+   *  landscape picture, the cards beside it easing along (a picture changing shape on every press made the row judder). */
+  var odWideT = 0;
+  /** The card kept before the highlight sits just off the left edge (the row is trimmed there). */
+  function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 15.1667) + 'vw)' : ''; }
+  function odWideArm(inRows) {
+    clearTimeout(odWideT);
+    var wide = document.querySelectorAll('#odrows .odc.wide');
+    for (var i = 0; i < wide.length; i++) { var w0 = wide[i]; if (!w0.classList.contains('sel') || !inRows) w0.classList.remove('wide'); }
+    if (window.PHONE || !inRows) return;
+    odWideT = setTimeout(function () {
+      var el = document.querySelector('#odrows .odc.sel[data-bk]');
+      if (!el || el.classList.contains('wide') || !el.animate) { if (el) el.classList.add('wide'); return; }
+      var cards = el.parentNode.children, before = odFlipFrom(cards), w0 = el.getBoundingClientRect().width;
+      el.classList.add('wide');
+      var w1 = el.getBoundingClientRect().width, r = getComputedStyle(el).borderRadius;
+      try {
+        el.animate([{ clipPath: 'inset(0 ' + Math.max(0, w1 - w0) + 'px 0 0 round ' + r + ')' }, { clipPath: 'inset(0 0 0 0 round ' + r + ')' }], { duration: 300, easing: 'cubic-bezier(.25,.8,.25,1)' });
+        var lay = el.querySelector('.odbk'); if (lay) lay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      } catch (e) { /* no animation */ }
+      odFlipTo(cards, before, 300);
+    }, 450);
   }
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
@@ -10073,7 +10123,7 @@
     var want = [];
     for (var ri = odTop; ri < Math.min(rows.length, odTop + 2); ri++) {
       var c = rows[ri], sh = odRowShows(c), n = sh ? sh.length : 0, vis = odVis(c);
-      var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? (!window.PHONE ? pos : Math.max(0, Math.min(pos - 2, n - vis))) : 0;     // Back to the Future: the highlighted card is always first
+      var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? (!window.PHONE ? (c.id === '_on' ? pos : Math.max(0, pos - 1)) : Math.max(0, Math.min(pos - 2, n - vis))) : 0;     // the TV: the highlighted card first, and the one before it kept just off the left edge so it can slide away
       want.push({ ri: ri, c: c, sh: sh, pos: pos, start: start, n: n, vis: vis });
     }
     var same = odDom.length === want.length && box.children.length === want.length;
@@ -10083,6 +10133,8 @@
         var cont = box.children[wi].lastChild, cards = cont.children, old = odDom[wi].sel, now = x.ri === odRi && inRows && x.n ? x.pos - x.start : -1;
         // a row's heading is its name only: no count beside it
         var dd = x.start - odDom[wi].start;
+        var flip = dd && x.sh && !window.PHONE && x.c.id !== '_on' ? odFlipFrom(cards) : null;
+        if (flip) for (var wq = 0; wq < cards.length; wq++) cards[wq].classList.remove('wide');      // moving on: back to posters while the row glides     // the TV rows: where every card is now, so each can glide to where it lands
         if (dd && x.sh) {
           rowIsCw = x.c === cwPseudo; odDecOn = x.c === srPseudo; odCardRid = x.c.id;
           var mk = function (i) { return x.c.id === '_on' ? odOnCard(x.sh[i], false) : odCard(x.sh[i], false); }, i2;
@@ -10091,13 +10143,15 @@
           else { for (i2 = 0; i2 < -dd; i2++) cont.removeChild(cont.lastChild); for (i2 = odDom[wi].start - 1; i2 >= x.start; i2--) cont.insertBefore(mk(i2), cont.firstChild); }
           rowIsCw = false; odDecOn = false; odCardRid = '';
           odDom[wi].start = x.start; odDom[wi].sel = -1; old = -1;
-          odSlide(cont.children, dd * (x.c.id === '_on' ? 18.4 : !window.PHONE ? 15.1667 : 13.1), 'vw');
+          if (!flip) odSlide(cont.children, dd * (x.c.id === '_on' ? 18.4 : 13.1), 'vw');
         }
         if (old !== now) {
           if (cards[old]) cards[old].classList.remove('sel');
           if (cards[now]) cards[now].classList.add('sel');
           odDom[wi].sel = now;
         }
+        if (!window.PHONE) odStripOff(cont, x);
+        if (flip) odFlipTo(cards, flip);
       });
     } else {
       var prevDom = odDom, oldNodes = Array.prototype.slice.call(box.children);
@@ -10139,6 +10193,8 @@
         if (d) odSlide(box.children[wi].lastChild.children, d * (x.c.id === '_on' ? 18.4 : !window.PHONE ? 15.1667 : 13.1), 'vw');
       });
     }
+    if (!window.PHONE) for (var tw = 0; tw < want.length && tw < box.children.length; tw++) odStripOff(box.children[tw].lastChild, want[tw]);
+    odWideArm(inRows);
     odZoomArm();
     var top = odZn === 'chips' || odZn === 'hero';
     tH1 = performance.now();
@@ -10477,6 +10533,7 @@
   var odRailSig = '', odEpSig = '', odEpBase = '', odEpTop = 0;
   function odSetView(v) {
     odView = v;
+    if (v !== 'show' && trN && trN.bg) trNativeStop();             // leaving the title's page: its background trailer stops
     if (v !== 'show') { $('od').removeAttribute('data-bp'); $('od').removeAttribute('data-bpz'); $('odshow').removeAttribute('data-bp'); if (bp.g) { bpTrailerStop(); bp.g = null; $('obp').textContent = ''; } }
     $('odhome').className = v === 'home' ? '' : 'hidden';
     $('odshow').className = v === 'show' ? '' : 'hidden';

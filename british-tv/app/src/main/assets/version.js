@@ -1,16 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.39",
-  "version": "0.56.39",
-  "code": 5639,
+  "name": "Alpha 0.56.40",
+  "version": "0.56.40",
+  "code": 5640,
   "date": "2026-12-04",
   "notes": [
-    "**No more flicker as you move along the rows.** The full-screen backdrop used to fade in from dark each time the highlight moved; it now cross-fades from the old picture to the new one.",
-    "**Smoother browsing in Back to the Future.** Its catalog rows load in the background in a burst, and each one used to redraw the page at once, even while you were pressing keys; they now redraw once the keys rest.",
-    "**A trailer that stalls steps aside.** YouTube sometimes stops sending a trailer part-way through, which left a frozen frame in the card. After three seconds without picture it now goes back to the backdrop and logo."
+    "**No bounce moving along the rows.** The highlighted card used to finish its slide a little bigger than it rests and snap back, and the row jumped part of the way before sliding. Now every card glides from where it was to exactly where it lands, at its resting size.",
+    "**The backdrop waits until you stop.** It only changes once the highlight has settled on a title, instead of fading on every press while you move along."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.39",
+      "date": "2026-12-04",
+      "notes": [
+        "**No more flicker as you move along the rows.** The full-screen backdrop used to fade in from dark each time the highlight moved; it now cross-fades from the old picture to the new one.",
+        "**Smoother browsing in Back to the Future.** Its catalog rows load in the background in a burst, and each one used to redraw the page at once, even while you were pressing keys; they now redraw once the keys rest.",
+        "**A trailer that stalls steps aside.** YouTube sometimes stops sending a trailer part-way through, which left a frozen frame in the card. After three seconds without picture it now goes back to the backdrop and logo."
+      ]
+    },
     {
       "name": "Alpha 0.56.38",
       "date": "2026-12-04",
@@ -70,17 +78,6 @@ window.RELEASE = {
       "notes": [
         "**The loading screen and the new sources page are fixed.** The sources page had borrowed two names the loading screen's TV set already used, so each picked up the other's look: the TV set was a mess, and the sources list was drawn half off its panel with the set's knobs on every line. The sources page now has names of its own, and its title is no longer cut off.",
         "AI-upscaled copies marked only with \"2160p.Ai\" in the file name are left out too."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.31",
-      "date": "2026-12-04",
-      "notes": [
-        "**A new sources page.** Find sources (and Auto play while it looks) now shows the title the way the big picture does: its backdrop across the screen, the poster, the clear logo, IMDb and TMDB scores, the details, genres, summary and cast. On the right is one list of links, under a progress bar that shows how many addons have answered and which are still being asked.",
-        "**The best links first, from all your addons together.** Each link is scored on its own: the highest resolution first (now read from the file name and picture size too), then how well it plays on this TV, then where the release came from (remux, Blu-ray, web download, web rip, TV, DVD), then HDR, Dolby Vision and lossless audio, then the bigger file. Your addon order only settles a tie. Each link names its addon, with tags such as Remux, HDR, Atmos or Debrid.",
-        "**Less clutter.** The same file offered by two addons is listed once. Cinema camera copies, screeners, samples, 3D, AI-upscaled copies and extras are left out (unless they are all there is). At most five links of each resolution are listed.",
-        "**Episodes:** a link whose file names the exact episode comes before a season pack, which may open on another episode.",
-        "**Auto play** uses the same order, so it starts the best working link (4K when there is one) instead of always looking for 1080p."
       ]
     }
   ]

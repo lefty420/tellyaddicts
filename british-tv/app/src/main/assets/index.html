@@ -108,6 +108,9 @@
   body.trnp #v { opacity: 0; }
   #od.trhole { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0) var(--trx) var(--try) / var(--trw) var(--trh) no-repeat; -webkit-mask-composite: xor; mask-composite: exclude; }
   #od.trfull { visibility: hidden; }
+  #od.trbg { background: transparent !important; }
+  #od.trbg #odbg { background-image: none !important; background-color: transparent !important; }
+  #od.trbg #odbg .odbgold { display: none; }
   body.np:not(.guide-open) #v { background: transparent; }
   body.np #v { opacity: 0; }                       /* the app's own player is showing the picture: nothing of the web video may sit over it */
   body.np #amb { display: none !important; }
@@ -1346,9 +1349,10 @@
   .odry { top: auto; bottom: calc(.8 * var(--u)); left: auto; right: calc(.8 * var(--u)); }
   /* Back to the Future: the highlighted card widens to the backdrop with the logo; after 5 s its trailer plays in it */
   .odbk { display: none; position: absolute; inset: 0; z-index: 1; background: #000 center / cover no-repeat; border-radius: inherit; overflow: hidden; }
-  #od.odnl #odrows .odc.sel[data-bk] { width: calc(32.27 * var(--uw)); }
-  #od.odnl #odrows .odc.sel .odbk { display: block; }
-  #od.odnl #odrows .odc.sel[data-bk]::after { display: none; }
+  #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(32.27 * var(--uw)); }
+  #od.odnl #odrows .odc.sel.wide .odbk { display: block; }
+  #od.odnl #odrows .odc.sel.wide[data-bk]::after { display: none; }
+  html.phone #od.odnl #odrows .odc.sel[data-bk] { width: calc(32.27 * var(--uw)); } html.phone #od.odnl #odrows .odc.sel .odbk { display: block; }
   .odbk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 55%); z-index: 1; }
   .odbk img, .odbk b { position: absolute; left: 6%; bottom: 8%; z-index: 2; max-width: 55%; max-height: 36%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(.3 * var(--u)) calc(.8 * var(--u)) rgba(0,0,0,.7)); transition: opacity .6s; }
   .odbk b { font-size: calc(3.2 * var(--u)); font-weight: 800; max-height: none; }
@@ -1359,8 +1363,9 @@
   /* ---- Back to the Future, the home rows: bigger posters, the highlighted one first and widened to its backdrop, its details under the row */
   html:not(.phone) #od.odnl #odrows .odc:not(.odon) { width: calc(14.1667 * var(--uw)); height: calc(21.25 * var(--uw)); }      /* six posters fill the same width as On now's five cards; On now keeps its smaller landscape cards */
   html:not(.phone) #od.odnl .odrow { padding-right: calc(5 * var(--uw)); }
-  html:not(.phone) #od.odnl #odrows .odcards { padding-right: 0; margin-right: 0; }      /* every row ends on the same line (95% across); the highlight ring still shows on the other sides */
-  html:not(.phone) #od.odnl #odrows .odc.sel[data-bk] { width: calc(37.78 * var(--uw)); }
+  html:not(.phone) #od.odnl #odrows .odcards { padding-right: 0; margin-right: 0; overflow: visible; }
+  html:not(.phone) #od.odnl .odrow { clip-path: inset(-6vh calc(5 * var(--uw)) -6vh calc(4.4 * var(--uw))); }      /* every row ends on the same line (95% across); the highlight ring still shows on the other sides */
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(37.78 * var(--uw)); }
   #od.odnl .odc.sel, #od.odnl .odc.sel.odzoom { transform: scale(1.02); }
   html:not(.phone) #od.odnl:not(.odtop) #odrows { top: calc(3 * var(--u)); bottom: calc(9 * var(--u)); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); }      /* the next row fades out above the snow and the car */
   /* the details sit under the highlighted row: placed by odPlaceInfo, as rows differ in height */

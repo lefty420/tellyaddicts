@@ -1,17 +1,25 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.36",
-  "version": "0.56.36",
-  "code": 5636,
+  "name": "Alpha 0.56.37",
+  "version": "0.56.37",
+  "code": 5637,
   "date": "2026-12-04",
   "notes": [
-    "**No trailer behind another app.** Pressing Home while a Back to the Future trailer was about to start could start it anyway, hidden. Going to the background now stops trailers and their timer.",
-    "**Trailers keep working on a TV left on for days.** A trailer's YouTube address was remembered for the whole session, but those addresses expire after a few hours; it is now kept for an hour and found again after that.",
-    "**An addon answer over 3 MB** is no longer cut off and silently dropped: the log says the answer was too big.",
-    "Behind the scenes: every build now first checks that no two parts of the page share a name (what broke the loading screen) and runs the tests for the source ranking, the library routing and the built-in addon. A failure stops the build."
+    "**Every episode can be reached on a title's page.** The episodes row always showed the first three big pictures, so a later one (The Witch Farm's episode 4) stayed off the screen when highlighted. The row now moves along with the highlight, as do Cast & Crew, More like this and a person's titles.",
+    "Camera copies, screeners and AI upscales (\"2160p.Ai\") are listed again in Find sources for now; they will probably be left out later. Samples, trailers, 3D and extras are still left out."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.36",
+      "date": "2026-12-04",
+      "notes": [
+        "**No trailer behind another app.** Pressing Home while a Back to the Future trailer was about to start could start it anyway, hidden. Going to the background now stops trailers and their timer.",
+        "**Trailers keep working on a TV left on for days.** A trailer's YouTube address was remembered for the whole session, but those addresses expire after a few hours; it is now kept for an hour and found again after that.",
+        "**An addon answer over 3 MB** is no longer cut off and silently dropped: the log says the answer was too big.",
+        "Behind the scenes: every build now first checks that no two parts of the page share a name (what broke the loading screen) and runs the tests for the source ranking, the library routing and the built-in addon. A failure stops the build."
+      ]
+    },
     {
       "name": "Alpha 0.56.35",
       "date": "2026-12-04",
@@ -72,15 +80,6 @@ window.RELEASE = {
         "**Home is different each time.** Every genre row (Drama, Comedy, Films, Game shows…) comes in a new order each time the app starts, and stays the same while it is open. A channel's own row keeps its order.",
         "**No Music on Home.** The Music TV row is gone from Home (it is still on the Shows tab), and A bit of everything no longer takes from the music channels.",
         "While Home is still loading, the top no longer shows a big \"Drama\" over empty cards."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.28",
-      "date": "2026-12-04",
-      "notes": [
-        "**The snow and the car show in the Back to the Future rows too.** The next row used to run to the bottom of the screen and cover them; it now fades out just above them.",
-        "**A smaller DeLorean** drives past the bottom of Back to the Future (60% of its old size).",
-        "**On now and Continue watching appear on their own while the app starts.** On Demand opens before the guide has built its schedules, and its home page was not drawn again as they came in, so those rows only showed after a key press. The page also kept the row it first drew (Drama) at the top when On now and Continue watching arrived above it, so they were scrolled out of sight: at the top of the page the first row is now always the one shown. It now redraws as channels become ready."
       ]
     }
   ]

@@ -6085,8 +6085,8 @@
     var k = t._btfk || odKnown(t) || {}, y = t.yr || (t.film ? odFilmYr(t) : '') || '';
     return '<div class="bpp' + (sel ? ' sel' : '') + '" style="background-image:url(&quot;' + bpEsc(k.poster || k.back) + '&quot;)">' + (k.poster || k.back ? '' : '<b>' + bpEsc(t.name) + '</b>') + (y ? '<i>' + y + '</i>' : '') + '</div>';
   }
-  function bpRow(arr, at, fn) {           // a window of a long row, starting a little before the highlight, so the highlight stays on screen
-    var start = Math.max(0, Math.min(at - 1, arr.length - 6)), h = '';
+  function bpRow(arr, at, fn, vis) {      // a window of a long row, starting a little before the highlight, so the highlight stays on screen (vis: how many fit across)
+    var start = Math.max(0, Math.min(at - 1, arr.length - vis)), h = '';
     for (var i = start; i < Math.min(arr.length, start + 9); i++) h += fn(arr[i], i);
     return h;
   }
@@ -6132,7 +6132,7 @@
           var rp = odResumeAt(g, ep), dur = ep.p && ep.p.dur || 0;
           return '<div class="bpep' + (i === odEi && bp.z === 'eps' ? ' sel' : '') + '" style="background-image:url(&quot;' + bpEsc(still) + '&quot;)">' + (len ? '<i>' + len + '</i>' : '') +
             (rp && dur ? '<u style="width:' + Math.min(100, Math.round(100 * rp / dur)) + '%"></u>' : '') + '</div>';
-        });
+        }, 3);
         var ep = list[odEi], m0 = ep && g.meta && g.meta[ep.s + 'x' + ep.e];
         var when = m0 && m0.a ? new Date(m0.a + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
         var info = ep ? '<div class="bpei"><b>' + ep.e + '. ' + bpEsc(odEpTitle(ep, m0)) + '</b><div><span>S' + odPad(ep.s) + 'E' + odPad(ep.e) + '</span>' + bpEsc([when, m0 && m0.l ? m0.l + ' min' : ''].filter(Boolean).join('  ·  ')) + '</div>' +
@@ -6148,7 +6148,7 @@
       bp.sig.c = cs0;
       cs.innerHTML = cast.length ? '<h2>Cast &amp; Crew</h2><div class="bpcast">' + bpRow(cast, bp.ci, function (c, i) {
         return '<div class="bpcm' + (i === bp.ci && bp.z === 'cast' ? ' sel' : '') + '"><div style="background-image:url(&quot;' + bpEsc(c.p) + '&quot;)">' + (c.p ? '' : bpEsc(c.n.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2))) + '</div><b>' + bpEsc(c.n) + '</b><span>' + bpEsc(c.c) + '</span></div>';
-      }) + '</div>' : '';
+      }, 7) + '</div>' : '';
     }
     // More like this
     var rel = D.rel;
@@ -6156,7 +6156,7 @@
     var rs0 = [g.name, rel.length, bp.ri, bp.z].join('#');
     if (bp.sig.r !== rs0) {
       bp.sig.r = rs0;
-      rs.innerHTML = rel.length ? '<h2>More like this</h2><div class="bprel">' + bpRow(rel, bp.ri, function (t, i) { return bpPoster(t, i === bp.ri && bp.z === 'rel'); }) + '</div>' +
+      rs.innerHTML = rel.length ? '<h2>More like this</h2><div class="bprel">' + bpRow(rel, bp.ri, function (t, i) { return bpPoster(t, i === bp.ri && bp.z === 'rel'); }, 6) + '</div>' +
         (bp.z === 'rel' && rel[bp.ri] ? '<div class="bpcap">' + bpEsc(rel[bp.ri].name) + '</div>' : '') : '';
     }
     // scroll the page to the section with the highlight
@@ -6171,7 +6171,7 @@
       A.innerHTML = '<div class="bpah"><div class="bpaph" style="background-image:url(&quot;' + bpEsc(a.c.p) + '&quot;)"></div><div><h1>' + bpEsc(a.c.n) + '</h1><div class="bpmeta">' +
         bpEsc([d.known_for_department || '', born ? 'Born ' + born : '', d.place_of_birth || ''].filter(Boolean).join('  ·  ')) + '</div></div></div>' +
         (d.biography ? '<p class="bpbio' + (a.more ? ' more' : '') + (bp.az === 'bio' ? ' sel' : '') + '">' + bpEsc(d.biography) + '</p>' + (a.more ? '' : '<div class="bpmore">OK to read more</div>') : '') +
-        '<h2>' + (a.d ? 'Known for' : 'Loading…') + '</h2><div class="bprel">' + bpRow(a.list, bp.ai, function (t, i) { return bpPoster(t, bp.az === 'known' && i === bp.ai); }) + '</div>' +
+        '<h2>' + (a.d ? 'Known for' : 'Loading…') + '</h2><div class="bprel">' + bpRow(a.list, bp.ai, function (t, i) { return bpPoster(t, bp.az === 'known' && i === bp.ai); }, 6) + '</div>' +
         (bp.az === 'known' && a.list[bp.ai] ? '<div class="bpcap">' + bpEsc(a.list[bp.ai].name) + (a.list[bp.ai]._role ? '<span>as ' + bpEsc(a.list[bp.ai]._role) + '</span>' : '') + '</div>' : '');
     }
   }
@@ -6436,13 +6436,15 @@
     else if (/\b(?:truehd|dts[ ._-]?(?:hd|x)|flac)\b/i.test(t)) o.push('Lossless audio');
     return o;
   }
-  /** Not worth listing: a cinema camera copy, a screener, a sample, 3D, an AI-upscaled copy or the extras. The title's own words are not counted. */
+  /** Not worth listing: a sample, a trailer, 3D or the extras. The title's own words are not counted. */
+  // shortcut: cinema camera copies and screeners (/\b(?:cam(?:rip)?|hd[ ._-]?cam|hd[ ._-]?ts|telesync|telecine|hd[ ._-]?tc|dvd[ ._-]?scr|screener)\b/i)
+  // and AI upscales (/\b(?:ai[ ._-]?(?:upscaled?|enhanced|remaster(?:ed)?)|upscaled?|uprez|re[ ._-]?graded?)\b|(?:2160p|4k|uhd)[ ._-]+ai\b/i, e.g. "2160p.Ai")
+  // are still listed for now; they should probably be left out later by adding those two patterns back below.
   function adJunk(s) {
     var t = adText(s);
     if (adCurTitle) { var tw = adCurTitle.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).join('[ ._-]+'); if (tw) t = t.replace(new RegExp(tw, 'ig'), ' '); }
-    return /\b(?:cam(?:rip)?|hd[ ._-]?cam|hd[ ._-]?ts|telesync|telecine|hd[ ._-]?tc|dvd[ ._-]?scr|screener|sample|trailer)\b/i.test(t) ||
+    return /\b(?:sample|trailer)\b/i.test(t) ||
       /\b(?:3d|h[ ._-]?sbs|h[ ._-]?ou|half[ ._-]?sbs)\b/i.test(t) ||
-      /\b(?:ai[ ._-]?(?:upscaled?|enhanced|remaster(?:ed)?)|upscaled?|uprez|re[ ._-]?graded?)\b|(?:2160p|4k|uhd)[ ._-]+ai\b/i.test(t) ||      // "2160p.Ai": an AI upscale
       /\b(?:extras|bonus[ ._-]?(?:disc|features?)?|featurettes?|behind[ ._-]the[ ._-]scenes|deleted[ ._-]scenes)\b/i.test(t);
   }
   /** How well this TV plays it: 0 for AV1 or VC-1 (the SHIELD has no AV1 decoder), Dolby Vision with no HDR to fall back on 1, else 2. */

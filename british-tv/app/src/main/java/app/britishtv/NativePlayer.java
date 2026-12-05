@@ -52,7 +52,7 @@ final class NativePlayer {
     /** A YouTube stream that has not started by then is given up on and the next server is tried. */
     private static final long YT_START_MS = 12000;
     /** How many servers are tried for one YouTube video before giving up. Raise this if too many fail. */
-    private static final int YT_TRIES = 5;
+    private static final int YT_TRIES = 3;      // each try asks every YouTube server at once (a few MB each): three, not five
 
     private final Context ctx;
     private final SurfaceView surface;
@@ -69,11 +69,20 @@ final class NativePlayer {
     private int ytTry;
     private String ytServer;
     private final java.util.HashSet<String> ytFailed = new java.util.HashSet<String>();
+    private long ytBufSeen = 0, ytBegan = 0;
     private final Runnable ytWatch = new Runnable() {
         @Override
         public void run() {
             // the stream did not start in time: this server is skipped, and the next one is tried
             if (ytServer == null || readySent || player == null) {
+                return;
+            }
+            // Still arriving (a trailer waits for 20 s in hand before it starts): give it longer, up to 36 s, rather than give up on a
+            // server that is working and ask them all again.
+            long buf = player.getBufferedPosition();
+            if (buf > ytBufSeen && System.currentTimeMillis() - ytBegan < 36000) {
+                ytBufSeen = buf;
+                main.postDelayed(ytWatch, 6000);
                 return;
             }
             final String bad = ytServer;
@@ -82,6 +91,7 @@ final class NativePlayer {
             ytFailed.add(bad);
             release();
             if (ytTry >= YT_TRIES) {
+                YoutubeResolver.markDead(ytId);
                 send("error", "YouTube " + ytId + ": none of " + YT_TRIES + " servers started it (" + ytFailed + ")");
                 return;
             }
@@ -258,6 +268,7 @@ final class NativePlayer {
                             return;      // another programme was chosen while this was being looked up
                         }
                         if (r.error != null) {
+                            YoutubeResolver.markDead(id);
                             send("error", "YouTube " + id + ": " + r.error + " (try " + ytTry + " of " + YT_TRIES + ")");
                             return;
                         }
@@ -267,6 +278,7 @@ final class NativePlayer {
                         height = 0;
                         send("note", r.label + " (try " + ytTry + " of " + YT_TRIES + ") | " + YoutubeResolver.traceNote());
                         begin(r.video, r.audio, YoutubeResolver.UA, startMs, generation);
+                        ytBufSeen = 0; ytBegan = System.currentTimeMillis();
                         main.removeCallbacks(ytWatch);
                         main.postDelayed(ytWatch, YT_START_MS);
                     }
@@ -289,8 +301,9 @@ final class NativePlayer {
                     .setMediaSourceFactory(new DefaultMediaSourceFactory(http));
             if (ytId != null) {
                 // YouTube sends in bursts with gaps of up to ~16 s between them (measured), though about twice as fast as it plays
-                // overall. Starting on the usual 2.5 s left the first gap to freeze the picture: wait for 20 s instead, and hold up to 2 min.
-                pb.setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(30000, 120000, 20000, 20000).build());
+                // overall. Starting on the usual 2.5 s left the first gap to freeze the picture: wait for 20 s instead.
+                // Up to 40 s ahead, not 2 min: every trailer gets a fresh player, and the memory a 2-minute buffer filled was thrown away at each one.
+                pb.setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(25000, 40000, 20000, 20000).build());
             }
             player = pb.build();
             player.setVideoSurfaceView(surface);

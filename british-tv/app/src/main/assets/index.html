@@ -1379,7 +1379,7 @@
      row out again or repainting it; widening the card itself re-laid out and repainted the row on every press). */
   html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(14.1667 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc(18.89 * var(--uw)) 50%; }
   html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { right: auto; width: calc(37.78 * var(--uw)); border-radius: calc(1 * var(--u)); outline: calc(.42 * var(--u)) solid #ffc83d; outline-offset: calc(.42 * var(--u)); }
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(23.6133 * var(--uw))); }
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(23.9911 * var(--uw) + .84 * var(--u))); }      /* the wide picture's extra width, plus its yellow ring (.84) and the 2% it is enlarged on its right side (.3778), so the gap after the ring matches the gap between posters */
   html:not(.phone) #od.odnl #odrows .odc { transition: outline-color .14s ease-out; will-change: transform; }
   /* each row (and the details) lays itself out on its own: a press changes one row, and the page no longer lays out everything again (the press's redraw went from 25 to 45 ms down to about 13) */
   html:not(.phone) #od.odnl #odrows .odrow, html:not(.phone) #od.odnl #odrows .odcards, html:not(.phone) #od.odnl #odhero { contain: layout style; }      /* the glide is odFlipTo's; a CSS transition on top fought it */
@@ -1507,10 +1507,10 @@
   .bpep i, .bpp i { position: absolute; left: calc(1 * var(--uw)); bottom: calc(1.2 * var(--u)); font-style: normal; font-size: calc(2.1 * var(--u)); font-weight: 700; padding: calc(.2 * var(--u)) calc(.6 * var(--uw)); border-radius: calc(.6 * var(--u)); background: rgba(0,0,0,.68); }
   .bpep u { position: absolute; left: 0; bottom: 0; height: calc(.7 * var(--u)); background: #ffc83d; }
   .bpei { margin-top: calc(2 * var(--u)); width: calc(62 * var(--uw)); }
-  .bpei b { font-size: calc(3 * var(--u)); }
+  .bpei b { display: block; font-size: calc(3 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }      /* one line, whatever the title */
   .bpei div { font-size: calc(2.3 * var(--u)); color: #b8c0d4; margin: calc(.6 * var(--u)) 0; font-weight: 600; }
   .bpei div span { color: #ffc83d; font-weight: 800; margin-right: calc(1 * var(--uw)); }
-  .bpei p { margin: 0; font-size: calc(2.3 * var(--u)); line-height: 1.4; color: #d3d8e4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bpei p { margin: 0; font-size: calc(2.3 * var(--u)); line-height: 1.4; height: calc(2 * 1.4 * 2.3 * var(--u)); color: #d3d8e4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }      /* always two lines' room: a one-line or missing description made Cast & Crew bob up and down */
   .bpcm { flex: none; width: calc(10.5 * var(--uw)); text-align: center; }
   .bpcm > div { width: calc(10.5 * var(--uw)); height: calc(10.5 * var(--uw)); border-radius: 50%; background: #161b26 center 20% / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: calc(3.4 * var(--u)); font-weight: 800; color: #b8c0d4; }
   .bpcm b { display: block; margin-top: calc(1.4 * var(--u)); font-size: calc(2.3 * var(--u)); line-height: 1.2; }

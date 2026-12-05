@@ -144,9 +144,29 @@ public class MainActivity extends Activity {
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private boolean quietA11y = false;
+
     private void buildWeb() {
-        web = new WebView(this);
+        web = new WebView(this) {
+            @Override
+            public android.view.accessibility.AccessibilityNodeProvider getAccessibilityNodeProvider() {
+                return quietA11y ? null : super.getAccessibilityNodeProvider();      // no screen reader on: no page description is built (see below)
+            }
+        };
         web.setBackgroundColor(Color.TRANSPARENT);   // the page paints its own black; transparent lets the backup player show through
+        // Remote-button apps (Home Button, TV Quick Actions...) switch accessibility on only to catch keys, and while any accessibility
+        // service is on the web view describes the whole page to Android in Java on every change: on the Streamer that threw away about
+        // 7 MB a second while moving along a row. Unless something that reads the screen aloud is on, the page is left undescribed.
+        try {
+            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+            boolean reader = am != null && am.isTouchExplorationEnabled()
+                    || am != null && !am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN
+                            | android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_BRAILLE).isEmpty();
+            quietA11y = !reader;
+            if (!reader) web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        } catch (Exception ignored) {
+            // no accessibility manager: nothing to change
+        }
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

@@ -148,15 +148,53 @@ final class YoutubeResolver {
         return resolve(id, null);
     }
 
-    /** A server whose stream never started: it is not asked first next time. */
+    /** A server whose stream never started: it is not asked first next time, and nothing it gave is reused. */
     static void markBad(String server) {
         if (server != null && server.equals(lastGood)) {
             lastGood = "";
         }
+        synchronized (GOOD) {
+            java.util.Iterator<Map.Entry<String, Object[]>> it = GOOD.entrySet().iterator();
+            while (it.hasNext()) if (server != null && server.equals(((Result) it.next().getValue()[0]).server)) it.remove();
+        }
+    }
+
+    // Each look-up asks every server at once and each answer is a few MB, so look-ups are remembered: a stream that worked for 3 hours
+    // (YouTube's links last about 6), and a video nothing could play for 30 minutes (it was being tried again on every visit to its card).
+    private static final Map<String, Object[]> GOOD = new LinkedHashMap<String, Object[]>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Object[]> e) { return size() > 80; }
+    };
+    private static final Map<String, Long> DEAD = Collections.synchronizedMap(new LinkedHashMap<String, Long>());
+
+    /** Nothing could play this video: it is not looked up again for 30 minutes. */
+    static void markDead(String id) {
+        if (id == null) return;
+        DEAD.put(id, System.currentTimeMillis());
+        synchronized (GOOD) { GOOD.remove(id); }
     }
 
     /** Blocking: call from a background thread. The servers in skip (ones whose stream already failed this time) are not asked. */
     static Result resolve(final String id, Set<String> skip) {
+        Long dead = DEAD.get(id);
+        if (dead != null && System.currentTimeMillis() - dead < 30 * 60000L) {
+            Result r = new Result();
+            r.error = "could not be played a few minutes ago (not asked again for half an hour)";
+            return r;
+        }
+        synchronized (GOOD) {
+            Object[] g = GOOD.get(id);
+            if (g != null && System.currentTimeMillis() - (Long) g[1] < 3 * 3600000L && (skip == null || !skip.contains(((Result) g[0]).server))) {
+                return (Result) g[0];
+            }
+        }
+        Result r = resolveNow(id, skip);
+        if (r.error == null && r.video != null) {
+            synchronized (GOOD) { GOOD.put(id, new Object[] { r, System.currentTimeMillis() }); }
+        }
+        return r;
+    }
+
+    private static Result resolveNow(final String id, Set<String> skip) {
         refreshLive();
         List<String> servers = new ArrayList<String>();
         servers.add("N");                                  // NewPipe's extractor, straight from this device: asked first, the public servers are the fall-back
@@ -189,37 +227,56 @@ final class YoutubeResolver {
         final Map<String, String> seen = Collections.synchronizedMap(new LinkedHashMap<String, String>());
         lastSeen = seen;
         ExecutorService pool = Executors.newFixedThreadPool(servers.size());
-        CompletionService<Result> done = new ExecutorCompletionService<Result>(pool);
-        List<Future<Result>> all = new ArrayList<Future<Result>>();
-        for (final String s : servers) {
-            all.add(done.submit(new Callable<Result>() {
-                @Override
-                public Result call() {
-                    Result r = s.charAt(0) == 'N' ? askNewPipe(id) : s.charAt(0) == 'P' ? askPiped(s.substring(1), id) : askInvidious(s.substring(1), id);
-                    r.server = s;
-                    if (r.error == null) {
-                        lastGood = s;
+        final CompletionService<Result> done = new ExecutorCompletionService<Result>(pool);
+        final List<Future<Result>> all = new ArrayList<Future<Result>>();
+        // The first two (the server that worked last and NewPipe, straight from this TV) are asked first; the rest only if neither has a
+        // stream within 4 s. Asking all twenty at once fetched twenty copies of the video's details, a few MB each, for every trailer.
+        final List<String> order = servers;
+        final class Asker {
+            void accept(final int k) {
+                final String s = order.get(k);
+                all.add(done.submit(new Callable<Result>() {
+                    @Override
+                    public Result call() {
+                        Result r = s.charAt(0) == 'N' ? askNewPipe(id) : s.charAt(0) == 'P' ? askPiped(s.substring(1), id) : askInvidious(s.substring(1), id);
+                        r.server = s;
+                        if (r.error == null) {
+                            lastGood = s;
+                        }
+                        String who = s.charAt(0) == 'N' ? "NewPipe" : host(s.substring(1));
+                        String e = r.error == null ? "" : r.error;
+                        seen.put(who, (r.error == null ? r.height + "p" : "failed " + (e.length() > 160 ? e.substring(0, 160) : e)) + " after " + (System.currentTimeMillis() - t0) + " ms");
+                        return r;
                     }
-                    String who = s.charAt(0) == 'N' ? "NewPipe" : host(s.substring(1));
-                    String e = r.error == null ? "" : r.error;
-                    seen.put(who, (r.error == null ? r.height + "p" : "failed " + (e.length() > 160 ? e.substring(0, 160) : e)) + " after " + (System.currentTimeMillis() - t0) + " ms");
-                    return r;
-                }
-            }));
+                }));
+            }
         }
+        Asker ask = new Asker();
+        int sub = Math.min(2, servers.size()), got = 0;
+        for (int k = 0; k < sub; k++) ask.accept(k);
+        long wave = System.currentTimeMillis() + 4000;
         StringBuilder why = new StringBuilder();
         long end = System.currentTimeMillis() + 20000;
         Result best = null;
         try {
-            for (int i = 0; i < servers.size(); i++) {
-                long left = end - System.currentTimeMillis();
+            while (got < sub || sub < servers.size()) {
+                long now = System.currentTimeMillis();
+                if (sub < servers.size() && best == null && (now >= wave || got >= sub)) {      // the first two have nothing: ask the rest
+                    for (int k = sub; k < servers.size(); k++) ask.accept(k);
+                    sub = servers.size();
+                }
+                long until = sub < servers.size() && best == null ? Math.min(end, wave) : end;
+                long left = until - now;
                 if (left <= 0) {
+                    if (sub < servers.size() && best == null) continue;
                     break;
                 }
                 Future<Result> f = done.poll(left, TimeUnit.MILLISECONDS);
                 if (f == null) {
+                    if (sub < servers.size() && best == null) continue;
                     break;
                 }
+                got++;
                 Result r = f.get();
                 if (r.error == null) {
                     if (best == null || r.height > best.height) {

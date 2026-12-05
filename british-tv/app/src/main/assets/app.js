@@ -5538,23 +5538,119 @@
     if (!(b.g.film && dur > 600 && pos > dur - 120)) l.unshift({ k: k, g: b.g, s: b.s, e: b.e, pos: Math.round(pos), dur: Math.round(dur || 0), t: Date.now() });
     btfCwList = l.slice(0, 20); store.set('btfcw1', btfCwList); odRowsMemo = null;      // the tab's rows are worked out again, so the row appears
   }
-  function btfCwDrop(g) { var k = btfCwKey(g); btfCwList = btfCwList.filter(function (e) { return e.k !== k; }); store.set('btfcw1', btfCwList); btfCwSig = ''; }
+  function btfCwDrop(g) {
+    var k = btfCwKey(g), sx = btfCwAll().filter(function (e) { return e.k === k && e.simkl; })[0];
+    if (sx) { simklHide[sx.g.imdb] = sx.s + 'x' + sx.e; store.set('simklhide1', simklHide); }      // Simkl's next episode: hidden until there is a newer one
+    btfCwList = btfCwList.filter(function (e) { return e.k !== k; }); store.set('btfcw1', btfCwList); btfCwSig = '';
+  }
+  // ---- Simkl's next episodes in Continue watching. For each show on your Simkl Watching list Simkl says which episode is next; every one
+  // joins the row, the most recently watched first. Where you stopped on this TV still comes first, until that episode is finished and Simkl has the next.
+  // A show that had nothing next and now has (a new episode has aired) comes to the front. Simkl's "last changed" stamps are checked at
+  // start, every 20 minutes and after anything is marked; the list itself is fetched when they change, and every 6 hours anyway, since a new
+  // episode airing changes no stamp.
+  var simklNext = store.get('simklnext1') || { stamp: '', full: 0, items: [], prev: {}, bump: {} }, simklHide = store.get('simklhide1') || {};
+  var simklNextBusy = false, simklNextAt = 0;
+  function simklNextEntries() {
+    return (simklNext.items || []).filter(function (it) { return simklHide[it.imdb] !== it.s + 'x' + it.e; }).map(function (it) {
+      var g = { name: it.title, film: false, btf: { base: 'simkl', type: 'series', id: it.imdb, addon: 'Simkl' }, imdb: it.imdb, yr: it.year || 0,
+                _btfk: { poster: it.poster ? 'https://wsrv.nl/?url=https://simkl.in/posters/' + it.poster + '_m.webp' : '', back: 'https://images.metahub.space/background/medium/' + it.imdb + '/img' },
+                btfLogo: 'https://images.metahub.space/logo/medium/' + it.imdb + '/img', btfDesc: '', btfGen: '', btfRun: '' };
+      return { k: btfCwKey(g), g: g, s: it.s, e: it.e, pos: 0, dur: 0, t: it.t, simkl: 1 };
+    });
+  }
+  function simklPbEntries() {
+    return (simklNext.pb || []).filter(function (it) { return simklHide[it.imdb] !== it.s + 'x' + it.e; }).map(function (it) {
+      var g = { name: it.film && it.year ? it.title + ' (' + it.year + ')' : it.title, film: it.film, btf: { base: 'simkl', type: it.film ? 'movie' : 'series', id: it.imdb, addon: 'Simkl' }, imdb: it.imdb, yr: it.year || 0,
+                _btfk: { poster: 'https://images.metahub.space/poster/medium/' + it.imdb + '/img', back: 'https://images.metahub.space/background/medium/' + it.imdb + '/img' },
+                btfLogo: 'https://images.metahub.space/logo/medium/' + it.imdb + '/img', btfDesc: '', btfGen: '', btfRun: '' };
+      return { k: btfCwKey(g), g: g, s: it.s, e: it.e, pos: 0, dur: 0, pct: it.pct, t: it.t, simkl: 1 };
+    });
+  }
+  /** Continue watching as shown: this TV's list, Simkl's resume points and next episodes, newest first. */
+  var btfCwMemo = null, btfCwMemoK = '';
+  function btfCwAll() {
+    if (!simkl || !((simklNext.items || []).length || (simklNext.pb || []).length)) return btfCwList;
+    var mk = btfCwList.length + ':' + (btfCwList[0] ? btfCwList[0].t + btfCwList[0].k + btfCwList[0].pos : '') + ':' + simklNext.full + ':' + Object.keys(simklHide).length;
+    if (btfCwMemo && mk === btfCwMemoK) return btfCwMemo;      // a few hundred titles: worked out once per change, not on every draw
+    btfCwMemoK = mk; return (btfCwMemo = btfCwBuild());
+  }
+  function btfCwBuild() {
+    var byImdb = {}, out = [];
+    simklNextEntries().forEach(function (x) { byImdb[x.g.imdb] = x; });
+    simklPbEntries().forEach(function (x) { var o = byImdb[x.g.imdb]; if (!o || x.t >= o.t || (x.s === o.s && x.e === o.e)) byImdb[x.g.imdb] = x; });      // a resume point beats an older next episode
+    btfCwList.forEach(function (e) {
+      var nx = e.g && e.g.imdb && byImdb[e.g.imdb];
+      if (nx && !e.g.film && e.dur && e.pos > e.dur * 0.9 && (nx.s > e.s || (nx.s === e.s && nx.e > e.e))) return;      // finished here, Simkl has the next one
+      if (nx) delete byImdb[e.g.imdb];
+      out.push(e);
+    });
+    Object.keys(byImdb).forEach(function (k) { out.push(byImdb[k]); });
+    out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    return out;
+  }
+  function simklNextCheck(force) {
+    if (!simkl || simklNextBusy || (!force && Date.now() - simklNextAt < 20 * 60000)) return;
+    simklNextBusy = true; simklNextAt = Date.now();
+    simklApi('GET', '/sync/activities').then(function (a) {
+      var stamp = [a && a.tv_shows && a.tv_shows.all, a && a.anime && a.anime.all, a && a.movies && a.movies.all].join('|');      // films too: a paused film is a resume point
+      if (!force && simklNext.v === 2 && stamp === simklNext.stamp && Date.now() - (simklNext.full || 0) < 6 * 3600000) return null;
+      return Promise.all([simklApi('GET', '/sync/all-items/shows/watching?extended=full'),
+                          simklApi('GET', '/sync/all-items/anime/watching?extended=full').catch(function () { return {}; }),
+                          simklApi('GET', '/sync/playback').catch(function () { return []; })]).then(function (r) {
+        var list = [].concat((r[0] && r[0].shows) || [], (r[1] && r[1].anime) || []), prev = simklNext.prev || {}, bump = simklNext.bump || {}, first = !simklNext.full;
+        var now = Date.now(), items = [], seen = {}, nb = {};
+        list.forEach(function (it) {
+          var m = it.show || it.anime || {}, ids = m.ids || {}, nx = /^S(\d+)E(\d+)$/i.exec(it.next_to_watch || '');
+          if (!ids.imdb || !m.title) return;
+          var key = nx ? (+nx[1]) + 'x' + (+nx[2]) : '';
+          seen[ids.imdb] = key;
+          if (!nx) return;
+          var t = Date.parse(it.last_watched_at || it.added_to_watchlist_at || '') || 0;
+          if (bump[ids.imdb] && bump[ids.imdb].k === key) t = Math.max(t, bump[ids.imdb].t);
+          else if (!first && prev[ids.imdb] === '') t = now;                       // nothing was next before: a new episode has aired
+          if (t === now || (bump[ids.imdb] && bump[ids.imdb].k === key)) nb[ids.imdb] = { k: key, t: t };
+          items.push({ imdb: ids.imdb, title: m.title, year: m.year || 0, poster: m.poster || '', s: +nx[1], e: +nx[2], t: t });
+        });
+        items.sort(function (x, y) { return y.t - x.t; });
+        var fresh = items.filter(function (x) { return x.t === now; }).length;
+        // resume points saved on Simkl (here or in another app): a percentage, worked out into a time with the title's running time
+        var pb = (Array.isArray(r[2]) ? r[2] : []).map(function (x) {
+          var m = x.movie || x.show || x.anime || {}, ids = m.ids || {}, film = !!x.movie, ep = x.episode || {};
+          if (!ids.imdb || !(x.progress > 1 && x.progress < 90)) return null;
+          return { imdb: ids.imdb, title: m.title || '', year: m.year || 0, film: film, s: film ? 0 : ep.season || 1, e: film ? 0 : ep.number || 1, pct: x.progress, t: Date.parse(x.paused_at || '') || 0 };
+        }).filter(Boolean);
+        simklNext = { v: 2, stamp: stamp, full: now, items: items, prev: seen, bump: nb, pb: pb };      // every show with a next episode: none left out
+        store.set('simklnext1', simklNext);
+        dlog('SIMKL next episodes: ' + items.length + ' shows have one, all in Continue watching' + (fresh ? ', ' + fresh + ' with a new episode' : '') + '; ' + pb.length + ' resume points');
+        btfCwSig = ''; odRowsMemo = null; if (odOpen && odView === 'home') odRenderSoon();
+      });
+    }).catch(function (e) { dlog('SIMKL next episodes did not load: ' + e.message); }).then(function () { simklNextBusy = false; });
+  }
   /** The row (first in the tab), or null when nothing is part-watched. Its cards reuse the main row's progress bar (_cw). */
   function btfCwRow() {
-    if (!btfCwList.length) return null;
-    var sig = btfCwList.map(function (e) { return e.k + e.s + e.e + e.pos; }).join(',');
+    simklNextCheck(false);
+    var all = btfCwAll();
+    if (!all.length) return null;
+    var sig = all.map(function (e) { return e.k + e.s + e.e + e.pos; }).join(',');
     if (sig !== btfCwSig || !odData._btfcw) {
       btfCwSig = sig;
-      odData._btfcw = { shows: btfCwList.map(function (e) {
+      odData._btfcw = { shows: all.map(function (e) {
         return Object.assign({ stub: true, eps: [], sea: [], flat: [], cert: '', nEps: 0, nSea: 0 }, e.g, { _cw: { pos: e.pos, dur: e.dur }, _btfcw: e });
       }) };
     }
     return btfCwPseudo;
   }
+  /** A title's running time in minutes, from its details ("94 min", "2h 53min", "47min"), or 0. */
+  function btfMins(g) {
+    var r = String((g && g.btfRun) || ''), h = /(\d+)\s*h/i.exec(r), m = /(\d+)\s*m/i.exec(r);
+    return (h ? +h[1] * 60 : 0) + (m ? +m[1] : (!h && /^\d+$/.test(r) ? +r : 0));
+  }
   /** Where to start a Back to the Future title: where it was left (the same episode, for a series), unless that was the first half-minute or the last minute. */
   function btfResumeAt(g, ep) {
-    var k = btfCwKey(g), e = btfCwList.filter(function (x) { return x.k === k; })[0];
-    return e && (g.film || (e.s === (ep.s || 0) && e.e === (ep.e || 0))) && e.pos > 30 && (!e.dur || e.pos < e.dur - 60) ? e.pos : 0;
+    var k = btfCwKey(g), e = btfCwAll().filter(function (x) { return x.k === k; })[0];
+    if (!e || !(g.film || (e.s === (ep.s || 0) && e.e === (ep.e || 0)))) return 0;
+    if (!e.pos && e.pct) { var mins = btfMins(g); return mins ? Math.round(e.pct / 100 * mins * 60) : 0; }      // Simkl's resume point: a share of the running time
+    return e.pos > 30 && (!e.dur || e.pos < e.dur - 60) ? e.pos : 0;
   }
   // ---- Simkl (Options > Back to the Future). Sign in with a QR code (Simkl's device flow: no password on the TV), then your Watching,
   // Plan to watch and Watched lists are rows in Back to the Future, and a film or episode played there to 85% is marked watched on Simkl.
@@ -5628,7 +5724,7 @@
   function simklRows() {
     return simkl ? SIMKL_ROWS.map(function (r) { return simklRowMemo[r[0]] || (simklRowMemo[r[0]] = { id: '_simkl_' + r[0], name: r[1], k: 'btf', ch: [], simkl: r[0] }); }) : [];
   }
-  function simklReset() { simklRowMemo = {}; Object.keys(odData).forEach(function (id) { if (id.indexOf('_simkl_') === 0) delete odData[id]; }); odRowsMemo = null; }
+  function simklReset() { setTimeout(function () { simklNextCheck(true); }, 1500); simklRowMemo = {}; Object.keys(odData).forEach(function (id) { if (id.indexOf('_simkl_') === 0) delete odData[id]; }); odRowsMemo = null; }
   /** One list as Back to the Future titles (their details and episodes come from Cinemeta by IMDb number), newest first. */
   function simklLoad(row) {
     if (odData[row.id] || row._busy) return;
@@ -5820,7 +5916,7 @@
   }
   /** Hold OK on a Back to the Future title (a row or the wall): play or resume it, the addons, Continue watching, Options. */
   function btfTitleMenu(g) {
-    var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
+    var bk = btfCwKey(g), be = btfCwAll().filter(function (x) { return x.k === bk; })[0];
     var ep = be && !g.film ? { s: be.s, e: be.e } : { s: g.film ? 0 : 1, e: g.film ? 0 : 1 }, ch = (cur && cur.ch) || ready()[0] || channels[0];
     var resume = be && be.pos > 30 && (!be.dur || be.pos < be.dur - 60);
     var play = function (fromStart, auto) { return function () { odmClose(); g._fromStart = fromStart; adSources(g, ep, false, ch, auto); }; };
@@ -6007,7 +6103,7 @@
   }
   /** Where Play and Find sources start: where it was left, else the first episode. */
   function bpEp(g) {
-    var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
+    var bk = btfCwKey(g), be = btfCwAll().filter(function (x) { return x.k === bk; })[0];
     return be && !g.film ? { s: be.s, e: be.e } : { s: g.film ? 0 : 1, e: g.film ? 0 : 1 };
   }
   function bpBtns(g) {
@@ -6151,7 +6247,7 @@
         var ep = list[odEi], m0 = ep && g.meta && g.meta[ep.s + 'x' + ep.e];
         var when = m0 && m0.a ? new Date(m0.a + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
         var info = ep ? '<div class="bpei"><b>' + ep.e + '. ' + bpEsc(odEpTitle(ep, m0)) + '</b><div><span>S' + odPad(ep.s) + 'E' + odPad(ep.e) + '</span>' + bpEsc([when, m0 && m0.l ? m0.l + ' min' : ''].filter(Boolean).join('  ·  ')) + '</div>' +
-          (m0 && m0.d ? '<p>' + bpEsc(m0.d) + '</p>' : '') + '</div>' : '';
+          '<p>' + (m0 && m0.d ? bpEsc(m0.d) : '') + '</p></div>' : '';      // the description line is always there (empty when there is none), so Cast & Crew below never moves
         es.innerHTML = '<h2>Episodes</h2>' + tabs + '<div class="bpeps">' + cards + '</div>' + info;
       }
     } else if (es.firstChild) es.textContent = '';
@@ -9270,8 +9366,39 @@
     cwLast = now;
     cwPut(o.name, cur.ch.id, cur.prog.url, v.currentTime, isFinite(v.duration) ? v.duration : 0);
   });
+  // Simkl "watching now" and resume points: start when a Back to the Future title plays, pause (with how far in) when it is paused or
+  // left. One call per action, never on a timer (Simkl allows one write a second and a few hundred calls a day). Finishing is still
+  // marked by simklWatched at 85%, so pause is not sent from there on.
+  var skSc = { key: '', b: null, state: '', pct: 0, at: 0 };
+  function skPct() { return isFinite(v.duration) && v.duration > 0 ? Math.min(100, v.currentTime / v.duration * 100) : 0; }
+  function simklScrobble(kind, b, pct) {
+    if (!simkl || !b || !b.g || !b.g.imdb) return;
+    var title = String(b.g.name || '').replace(/\s*\(\d{4}\)$/, ''), body = { progress: Math.round(pct * 100) / 100 };
+    if (b.g.film) body.movie = { title: title, year: b.g.yr || undefined, ids: { imdb: b.g.imdb } };
+    else { body.show = { title: title, ids: { imdb: b.g.imdb } }; body.episode = { season: b.s, number: b.e }; }
+    simklApi('POST', '/scrobble/' + kind, body).then(function () { dlog('SIMKL ' + kind + ' ' + title + (b.g.film ? '' : ' S' + b.s + 'E' + b.e) + ' at ' + Math.round(pct) + '%'); },
+      function (e) { dlog('SIMKL ' + kind + ' did not reach Simkl: ' + e.message); });
+  }
+  function skLeave() {                                     // paused, or playback ended or was left: Simkl keeps where it got to
+    if (skSc.state !== 'start') return;
+    skSc.state = 'pause';
+    if (skSc.pct > 1 && skSc.pct < 85) simklScrobble('pause', skSc.b, skSc.pct);
+  }
+  v.addEventListener('playing', function () {
+    var b = cur && cur.od && cur.od.btf;
+    if (!b || cur.ad || !simkl) return;
+    var key = (b.g && b.g.imdb) + ':' + b.s + 'x' + b.e;
+    if (skSc.key !== key) { skLeave(); skSc = { key: key, b: b, state: '', pct: skPct(), at: 0 }; }
+    if (skSc.state === 'start' || Date.now() - skSc.at < 3000) return;
+    var pct = skPct(); if (pct >= 85) return;
+    skSc.state = 'start'; skSc.at = Date.now(); skSc.pct = pct;
+    simklScrobble('start', b, pct);
+  });
+  v.addEventListener('pause', function () { if (cur && cur.od && cur.od.btf) skSc.pct = skPct() || skSc.pct; skLeave(); });
+  v.addEventListener('emptied', skLeave);
   v.addEventListener('timeupdate', function () {         // a Back to the Future title: every 10 s, remember where you are (its own list)
     var b = cur && cur.od && cur.od.btf;
+    if (b && skSc.b === b && !v.paused) skSc.pct = skPct() || skSc.pct;
     if (!b || cur.ad || v.paused || !(v.currentTime > 5)) return;
     var now = Date.now();
     if (now - btfCwLast < 10000) return;
@@ -9401,7 +9528,14 @@
     var rc = odSel().c, ch = g.chan ? g.chan.id : rc && odCh[rc.id] ? rc.id : '';      // a genre or Continue watching row's show still knows its channel
     if (at >= 0) l.splice(at, 1); else l.unshift(g.btf ? { k: k, n: g.name, ch: '', b: btfCwSnap(g) } : { k: k, n: g.name, ch: ch });
     mlList = l.slice(0, 40); store.set('mylist1', mlList); mlSig = ''; odRowsMemo = null;
-    toast(at >= 0 ? 'Removed ' + g.name + ' from Favourites' : 'Added ' + g.name + ' to Favourites', 2200);
+    var toSimkl = at < 0 && g.btf && g.imdb && simkl;
+    toast(at >= 0 ? 'Removed ' + g.name + ' from Favourites' : 'Added ' + g.name + ' to Favourites' + (toSimkl ? ' and your Simkl Plan to watch' : ''), 2600);
+    // Added: onto Simkl's Plan to watch as well. Removing is left to Simkl: its only removal also wipes the title's watched history and rating.
+    if (toSimkl) {
+      var body = { to: 'plantowatch' }; body[g.film ? 'movies' : 'shows'] = [{ to: 'plantowatch', ids: { imdb: g.imdb } }];
+      simklApi('POST', '/sync/add-to-list', body).then(function () { dlog('SIMKL plan to watch: ' + g.name); simklReset(); },
+        function (e) { dlog('SIMKL plan to watch failed for ' + g.name + ': ' + e.message); toast('Added to Favourites, but Simkl could not be reached', 4000); });
+    }
   }
   /** My list: the shows added from a show page, from the channels that are loaded. */
   var mlBtf = {};
@@ -9577,6 +9711,7 @@
       odRowList().forEach(function (r) { (odShowsOf(r) || []).forEach(function (g) { if (g && g.btf && !g.more && !have[g.name] && g._btfk && g._btfk.back) { have[g.name] = 1; pool.push(g); } }); });     // Continue watching and Simkl too
       if (odHero.length + pool.length < 5) btfRows().slice(0, 3).forEach(btfLoad);        // the catalog rows load as you reach them: the first few now, for the hero (each picks again when it lands)
       while (odHero.length < 5 && pool.length) odHero.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      odHero.forEach(function (g) { if (!g.btfDesc && !g._hyAsk) { g._hyAsk = 1; btfHydrate(g).then(null, function () { /* no details: the year and genres stay */ }); } });      // each banner title's plot is ready before its turn
       return;
     }
     odChannels().forEach(function (c) {
@@ -9872,8 +10007,12 @@
       n.started = true;
       if (n.lay) { if (!document.contains(n.lay)) { trNativeStop(); return; } trHole(n.lay.getBoundingClientRect()); n.lay.classList.add('playing'); }
       else trHole(null);
-    } else if (type === 'ready' && c) dlog('TRAILER: picture ' + b + '\u00d7' + c + ' for ' + n.g.name);
-    else if (type === 'ended' || type === 'error') {
+    } else if (type === 'ready') { n.dur = a; if (c) dlog('TRAILER: picture ' + b + '\u00d7' + c + ' for ' + n.g.name); }
+    else if (type === 'time' && n.dur > 10000 && a >= n.dur - Math.max(1500, n.dur * 0.1) && n.started) {
+      // back to the artwork before the trailer's closing credits: most end on 10 to 15 s of white names on black (Home Alone's: the last
+      // 11.5 s of 133), which sat in the card as a black picture. The last tenth goes, at least the last 1.5 s.
+      dlog('TRAILER: finished for ' + n.g.name); var cb0 = n.done; trNativeStop(); if (cb0) cb0('ended');
+    } else if (type === 'ended' || type === 'error') {
       if (type === 'error') dlog('TRAILER: would not play for ' + n.g.name + ' (' + n.id + ')');
       var cb = n.done; trNativeStop(); if (cb) cb(type);
     }
@@ -10303,6 +10442,9 @@
     var cl0 = g && !g.onnow && !g.more ? (g._cast && g._cast.length ? g._cast : g.film && g.eps && g.eps[0] ? ((filmFor(g.eps[0].p) || {}).cast || []) : []) : [];
     $('odhc').textContent = cl0.filter(function (m) { return m && m.n; }).slice(0, 5).map(function (m) { return m.n; }).join(', ');
     $('odp').textContent = g ? (g.more ? g.btfDesc : odDesc(g) || (g.film || g.onnow || g.btf ? '' : (g.stub ? g.nEps : g.eps.length) + ((g.stub ? g.nEps : g.eps.length) === 1 ? ' video' : ' videos'))) : '';
+    // A title with no description of its own (series from your Simkl lists come without one): its full details are fetched as soon as it
+    // is in the banner or under a row, not only once it is opened, so the banner and the details show its plot as films' do.
+    if (g && g.btf && !g.more && !g.btfDesc && !odDesc(g) && !g._hyAsk) { g._hyAsk = 1; btfHydrate(g).then(function () { if (odOpen && odView === 'home') odRenderSoon(); }, function () { /* no details: the year and genres stay */ }); }
     if (odKind() === 'btf' && !rows.length) {        // Back to the Future with no catalog addon yet: where to add one
       $('odh1').textContent = 'Back to the Future'; $('odm').textContent = 'Films and series from Stremio catalog addons';
       $('odp').textContent = btfAddons.length ? 'Your catalog addons are turned off (Options > Back to the Future).' : 'Add a Stremio catalog addon in Options > Back to the Future: scan the QR code with your phone, or type its link. Its catalogs show here as rows, and play through your addons.';
@@ -10618,13 +10760,17 @@
   function odBtns(g) {
     var first = g.flat[0], b = [];
     if (g.btf) {                                     // Back to the Future: part-watched, so Resume (from where it was left) or start again
-      var bk = btfCwKey(g), be = btfCwList.filter(function (x) { return x.k === bk; })[0];
+      var bk = btfCwKey(g), be = btfCwAll().filter(function (x) { return x.k === bk; })[0];
       var bep = be && g.flat.filter(function (e) { return g.film || (e.s === be.s && e.e === be.e); })[0];
       if (bep && btfResumeAt(g, bep)) {
         var se = g.film ? '' : ' S' + odPad(be.s) + 'E' + odPad(be.e);
-        b.push({ t: '\u25b6  Resume' + se + ' from ' + fmtPos(be.pos), f: function () { g._fromStart = false; odPlay(bep); } });
+        b.push({ t: '\u25b6  Resume' + se + ' from ' + fmtPos(btfResumeAt(g, bep)) + (be.pct && !be.pos ? '  \u00b7  from Simkl' : ''), f: function () { g._fromStart = false; odPlay(bep); } });
         b.push({ t: '\u21ba  ' + (g.film ? 'Play from the start' : 'Restart' + se), f: function () { g._fromStart = true; odPlay(bep); } });
         if (g.film) return b;
+      } else if (bep && !g.film) {
+        // Simkl's next episode, or the one after an episode finished here: Play goes straight to it
+        var nxt = be.simkl ? bep : (be.dur && be.pos > be.dur - 60 ? g.flat[g.flat.indexOf(bep) + 1] : bep);
+        if (nxt) b.push({ t: '\u25b6  Play S' + odPad(nxt.s) + 'E' + odPad(nxt.e) + (be.simkl ? '  \u00b7  next on Simkl' : ''), f: function () { g._fromStart = true; odPlay(nxt); } });
       }
     }
     var rs = g._cw && g.flat.filter(function (e) { return odResumeAt(g, e); })[0];

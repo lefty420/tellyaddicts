@@ -1368,7 +1368,15 @@
   html:not(.phone) #od.odnl .odrow { padding-right: calc(5 * var(--uw)); }
   html:not(.phone) #od.odnl #odrows .odcards { padding-right: 0; margin-right: 0; overflow: visible; }
   html:not(.phone) #od.odnl .odrow { clip-path: inset(-6vh calc(5 * var(--uw)) -6vh calc(4.1 * var(--uw))); }      /* every row ends on the same line (95% across); on the left the cut sits between the card kept before the highlight (ends 4.0) and the highlight ring (starts 4.2), so the whole ring shows */
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(37.78 * var(--uw)); }
+  /* The wide spot never changes the row's layout: the highlighted card keeps its poster size and its landscape picture (.odbk) is drawn
+     over it at the wide size, and the cards after it slide along by the difference (a transform, which the TV moves without laying the
+     row out again or repainting it; widening the card itself re-laid out and repainted the row on every press). */
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(14.1667 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc(18.89 * var(--uw)) 50%; }
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { right: auto; width: calc(37.78 * var(--uw)); border-radius: calc(1 * var(--u)); outline: calc(.42 * var(--u)) solid #ffc83d; outline-offset: calc(.42 * var(--u)); }
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(23.6133 * var(--uw))); }
+  html:not(.phone) #od.odnl #odrows .odc { transition: outline-color .14s ease-out; will-change: transform; }
+  /* each row (and the details) lays itself out on its own: a press changes one row, and the page no longer lays out everything again (the press's redraw went from 25 to 45 ms down to about 13) */
+  html:not(.phone) #od.odnl #odrows .odrow, html:not(.phone) #od.odnl #odrows .odcards, html:not(.phone) #od.odnl #odhero { contain: layout style; }      /* the glide is odFlipTo's; a CSS transition on top fought it */
   #od.odnl .odc.sel, #od.odnl .odc.sel.odzoom { transform: scale(1.02); }
   html:not(.phone) #od.odnl:not(.odtop) #odrows { top: calc(3 * var(--u)); bottom: calc(9 * var(--u)); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); }      /* the next row fades out above the snow and the car */
   /* the details sit under the highlighted row: placed by odPlaceInfo, as rows differ in height */
@@ -1639,6 +1647,7 @@
           <div class="grow"><div class="gch"><div class="n">13</div><div class="name">CITV</div></div><div class="tline"><div class="blk now" style="left:0;width:98%"><div class="t">SuperTed</div><div class="s">S01E03</div></div></div></div>
         </div></div></div>
       <div class="orow" id="or-season"><div class="oline"><b>Seasonal effects</b><span id="ov-season"></span></div><div class="ochips" id="oc-season"></div></div>
+      <div class="orow" id="or-snowmv"><div class="oline"><b>Snow on Home</b><span id="ov-snowmv"></span></div><div class="ochips" id="oc-snowmv"></div></div>
       <div class="orow" id="or-keep"><div class="oline"><b>Shuffle guide every</b><span id="ov-keep"></span></div><div class="ochips" id="oc-keep"></div></div>
       <div class="orow act" id="or-refresh"><div class="oline"><b>Refresh listings</b><span id="ov-refresh"></span></div><div class="ochips" id="oc-refresh"></div></div>
       <div class="orow act" id="or-unhide"><div class="oline"><b>Hidden shows</b><span id="ov-unhide"></span></div><div class="ochips" id="oc-unhide"></div></div>

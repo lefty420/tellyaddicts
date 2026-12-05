@@ -7649,7 +7649,7 @@
   var OCATS = [
     { id: 'general', rows: ['startup', 'ldscr'] },
     { id: 'picture', rows: ['ar', 'fx'] },
-    { id: 'guide', rows: ['sched', 'od', 'real', 'span', 'theme', 'season', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
+    { id: 'guide', rows: ['sched', 'od', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
     { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'scan', 'mkeep', 'mclear'] },
     { id: 'play', rows: ['player', 'buf', 'ads', 'yt'] },
     { id: 'addons', rows: ['addons', 'ammain'] },
@@ -7697,6 +7697,7 @@
     if (id === 'player') return PLAYERS[playerIdx].label + (v.canNative() ? '' : '  (needs the newest app)') + (Object.keys(npKnown).length && playerMode() === 'auto' ? '  \u00b7  rescued ' + Object.keys(npKnown).length + (Object.keys(npKnown).length === 1 ? ' video' : ' videos') + ' so far' : '');
     if (id === 'span') return SPANS[spanIdx].label;
     if (id === 'theme') return THEMES[themeIdx].label;
+    if (id === 'snowmv') return SNOW_MV.filter(function (x) { return x[0] === snowMv; })[0][1] + (snowMv === 'full' ? '  \u00b7  as before' : '');
     if (id === 'season') return seasonOn ? (SEASONS.current() ? 'On  (' + SEASONS.current().label + ' on now)' : 'On  (nothing on at the moment)') : 'Off';
     if (id === 'keep') return KEEP[keepIdx].label;
     if (id === 'refresh') return refreshArmed ? 'Press OK again to confirm' : '';
@@ -7805,6 +7806,7 @@
     dbgopen: 'Experimental. On: the debug log and Live view addresses carry no code, so the same plain address works every time. Anyone on your home network can then open them, so leave it off unless you are the only one on it. Takes effect from the next time the address is shown.',
     btftmdb: 'On, Back to the Future uses TMDB for details, artwork, episode names and pictures, cast and trailers. Needs your TMDB key (Options > Artwork). Off, TMDB only fills gaps.',
     adcut: 'Only look for sources for shows and films from before 2000, like the rest of the app.',
+    snowmv: 'How the snow looks on Home and the other On Demand screens. Lighter uses two sheets of flakes instead of four, so moving around stays smoother. Full is the snow as it was.',
     season: 'A light pixel-art decoration over the TV guide and On Demand that comes and goes with the calendar: snow from 1 November to 6 January. On draws it on both screens in that time; Off never draws it. It stays off while a video plays behind On Demand.',
     theme: 'How the TV guide looks. It only changes when you change it here.',
     yt: 'Episodes that are not on archive.org but are on YouTube, shown in On Demand. They play without adverts or a sign-in, through the app\u2019s own player, and where an episode has more than one copy the best plays first. Turn this off if they cause trouble.',
@@ -7843,6 +7845,7 @@
     if (id === 'player') return { l: PLAYERS.map(function (x) { return x.label; }), i: playerIdx };
     if (id === 'theme') return { l: THEMES.map(function (x) { return x.label; }), i: themeIdx };
     if (id === 'season') return { l: ['On', 'Off'], i: seasonOn ? 0 : 1 };
+    if (id === 'snowmv') return { l: SNOW_MV.map(function (x) { return x[1]; }), i: SNOW_MV.findIndex(function (x) { return x[0] === snowMv; }) };
     if (id === 'span') return { l: SPANS.map(function (x) { return x.label; }), i: spanIdx };
     if (id === 'keep') return { l: KEEP.map(function (x) { return x.label; }), i: keepIdx };
     if (id === 'mkeep') return { l: META_KEEP.map(function (x) { return x.label; }), i: metaIdx };
@@ -8084,6 +8087,7 @@
     else if (id === 'ads') changeAds(d);
     else if (id === 'yt') changeYt();
     else if (id === 'real') changeReal();
+    else if (id === 'snowmv') changeSnowMv();
     else if (id === 'season') { seasonOn = !seasonOn; store.set('seasonal', seasonOn ? 'auto' : 'off'); if (seasonOv) seasonOv.stop(); seasonUpdate(); odSeasonUpdate(); renderOpts(); }
     else if (id === 'player') changePlayer(d);
     else if (id === 'buf') changeBuf(d);
@@ -9729,6 +9733,8 @@
     odBgFor = want;
     var img = pic ? 'url("' + pic + '")' : (g ? odTone(g.name) : 'none');
     clearTimeout(odBgTimer);                      // a big picture takes a moment to decode: wait until the highlight rests
+    var pre = null;                               // fetch and decode it now, in the background, so it is ready when the highlight has rested
+    if (pic && window.Image && !window.PHONE) { var pim = new Image(); pim.src = pic; pre = pim.decode ? pim.decode() : null; }
     odBgTimer = setTimeout(function () {
       function put() {
         if (want !== odBgFor) return;                // the highlight moved on while the picture was decoding
@@ -9744,12 +9750,13 @@
         b.style.backgroundImage = img; b.classList.toggle('odbgp', asPoster);
       }
       // a big backdrop decoded while it is being painted holds the page up for a moment: decode it off the main thread first
+      if (pre) { pre.then(put, put); return; }
       if (pic && window.Image) {
         var im = new Image(); im.src = pic;
         if (im.decode) { im.decode().then(put, put); return; }
       }
       put();
-    }, window.PHONE ? 140 : 380);                    // the TV: only once the highlight settles, so it does not keep fading while you move along
+    }, window.PHONE ? 140 : 700);                    // the TV: only once you have stopped (0.38 s fell between presses and the fade cost frames while you moved)
   }
   /** The show's own details (network, years, summary) and artwork, looked up once the highlight has rested on it. */
   var odMetaTimer = null;
@@ -9961,7 +9968,7 @@
     $('od').classList.toggle('btfk', odKind() === 'btf');
     $('od').classList.toggle('odnl', !window.PHONE);           // the big-poster rows with details under them, everywhere on the TV
     setTimeout(trailerWatch, 0);
-    if (odSeasonOv) odSeasonOv.vehicle(odChip === BTF_CHIP ? BTF_SNOW_CAR : null);     // the Back to the Future stop on the menu: the DeLorean clears the snow, not Santa (also when Back to the Future is Home and this stop is the usual Home)
+    if (odSeasonOv) { odSnowTier(); odSeasonOv.vehicle(odChip === BTF_CHIP ? BTF_SNOW_CAR : null); }     // the Back to the Future stop on the menu: the DeLorean clears the snow, not Santa (also when Back to the Future is Home and this stop is the usual Home)
     jm('draw On Demand');
     $('odload').className = odOpen && odBusy ? '' : 'hidden';      // never for the home page: it draws at once and the rows fill in
     $('od').classList.toggle('railfocus', odZn === 'rail' && (odView === 'home' || odView === 'fav' || odView === 'grid'));
@@ -9992,6 +9999,14 @@
   var rowIsCw = false, odDecOn = false;   // odDecOn: the decade badge shows only where decades are mixed (Browse, search)
   /** One poster element per show, kept and reused: moving along a row re-attaches the ones already built (and decoded)
    *  instead of making new ones, which is what made browsing stutter on the TV. */
+  /** A card's picture at the size it is drawn (TV: poster about 270 px wide, wide card about 730), not the 500 and 1280 px addons send:
+   *  the TV decodes a picture the moment it first shows, and the bigger ones held up the frame after each press for up to 200 ms. */
+  function odSz(u, wide) {
+    if (!u || window.PHONE) return u;
+    if (/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u)) return u.replace(/\/t\/p\/(w\d+|original)\//, wide ? '/t/p/w780/' : '/t/p/w342/');
+    if (/^https:\/\/wsrv\.nl\/\?/.test(u) && !/[?&]w=/.test(u)) return u + '&w=' + (wide ? 780 : 342);
+    return u;
+  }
   function odCard(g, sel) {
     if (g.more) {                                      // the last card of a Back to the Future row: opens the whole catalog as a wall
       var mc = g._el || (g._el = odEl('div', 'odc odmore'));
@@ -10004,19 +10019,19 @@
     if (d._g !== gen) {
       d._g = gen; d.textContent = '';
       var k = odKnown(g);
-      var pu = k && (k.poster || k.back);
+      var pu = k && (k.poster ? odSz(k.poster) : odSz(k.back, true));
       if (pu) {
-        d.style.backgroundImage = 'url("' + pu + '")';
+        d.style.backgroundImage = 'url("' + pu + '"), ' + odTone(g.name);      // the title's colour under its poster: no dark tile while the poster loads
         d.setAttribute('data-t', g.name);
         var pim = new Image();                  // a poster that will not load leaves a blank tile: show the name instead
         pim.onerror = function () { if (d._g === gen) { d.style.backgroundImage = odTone(g.name); if (!d.querySelector('b')) d.appendChild(odEl('b', '', g.name)); } };
         pim.src = pu;
       } else { d.removeAttribute('data-t'); d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
-      var bk = g.btf ? g._btfk && g._btfk.back : !window.PHONE && !g.onnow && !g.more && k && k.back, clogo = g.btf ? g.btfLogo : bk ? odCardLogo(g) : '';
+      var bk = odSz(g.btf ? g._btfk && g._btfk.back : !window.PHONE && !g.onnow && !g.more && k && k.back, true), clogo = g.btf ? g.btfLogo : bk ? odCardLogo(g) : '';
       if (bk) {                                  // Back to the Future: highlighted, the card widens to the backdrop with the logo (and later the trailer)
-        var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '")';
+        var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '"), ' + odTone(g.name);      // the colour, not black, until the picture is in
         var bim = new Image();                   // fetched now, while the row is on screen, so it is ready when the card widens (the app keeps it after)
-        bim.onerror = function () { if (g.btf && g._btfk.back === bk) { g._bkBad = 1; btfTmdbArt(g); } };      // will not load: TMDB's instead
+        bim.onerror = function () { if (g.btf && odSz(g._btfk.back, true) === bk) { g._bkBad = 1; btfTmdbArt(g); } };      // will not load: TMDB's instead
         bim.src = bk;
         if (clogo) {
           var li = document.createElement('img'); li.alt = '';
@@ -10085,6 +10100,15 @@
       if (on) for (var j = i - 1; j <= i + 2; j++) odBkWarm(cards[j]);
     }
   }
+  /** The posters (and landscape pictures) of the next few titles past the right edge, fetched before they slide in, so a new card
+   *  arrives with its picture instead of filling in. */
+  var odPostDone = {};
+  function odPosterWarm(x) {
+    for (var j = x.start + x.vis; j < x.start + x.vis + 4 && j < x.n; j++) {
+      var g = x.sh[j], k = g && odKnown(g), u = k && (k.poster ? odSz(k.poster) : odSz(k.back, true)), b = g && odSz(g.btf ? g._btfk && g._btfk.back : k && k.back, true);
+      [u, b].forEach(function (w) { if (w && !odPostDone[w]) { odPostDone[w] = 1; var im = new Image(); im.src = w; } });
+    }
+  }
   /** Fetch and decode a card's landscape picture ahead of time, so when it becomes the wide card the picture is already there
    *  (a hidden picture is not loaded until it shows). */
   var odBkDone = {};
@@ -10092,7 +10116,7 @@
     var lay = el && el.querySelector && el.querySelector('.odbk'), m = lay && /url\("?([^")]+)"?\)/.exec(lay.style.backgroundImage);
     if (!m || odBkDone[m[1]]) return;
     odBkDone[m[1]] = 1;
-    var im = new Image(); im.src = m[1]; if (im.decode) im.decode().catch(function () { /* shows when it loads */ });
+    var im = new Image(); im.src = m[1];      // fetched only: decoding several ahead at once held the picture up for up to 440 ms
   }
   function odWideArm(inRows) {
     if (window.PHONE) return;
@@ -10174,7 +10198,7 @@
           if (cards[now]) cards[now].classList.add('sel');
           odDom[wi].sel = now;
         }
-        if (!window.PHONE) { odStripOff(cont, x); odWideSet(cont, inRows); }
+        if (!window.PHONE) { odStripOff(cont, x); odWideSet(cont, inRows); if (dd > 0) odPosterWarm(x); }
         if (flip) odFlipTo(cards, flip);
       });
     } else {
@@ -10603,6 +10627,17 @@
   }
   // ---- On Demand seasonal theme: the same snow, drifts and plough as the guide, over the On Demand screens, switched by the same Options > Seasonal effects setting
   var odSeasonOv = null;
+  // Snow on Home (Options > TV Guide). full: as the guide has it. lite: two sheets of flakes instead of four, far less for the TV to blend
+  // each frame (moving along a row on the Streamer stuttered up to 180 ms with full snow). Pausing the flakes while you move was tried
+  // and dropped: it did not look right.
+  var snowMv = store.get('snowmv1') === 'full' ? 'full' : 'lite';
+  var SNOW_MV = [['lite', 'Lighter'], ['full', 'Full']];
+  function odSnowTier() { SEASONS.cfg.TIER = window.PHONE || snowMv === 'full' ? snowTier : Math.max(snowTier, 2); }
+  function changeSnowMv() {
+    var i = SNOW_MV.findIndex(function (x) { return x[0] === snowMv; });
+    snowMv = SNOW_MV[(i + 1) % SNOW_MV.length][0]; store.set('snowmv1', snowMv);
+    if (odSeasonOv) { odSeasonOv.stop(); odSeasonOv = null; } odSeasonUpdate(); renderOpts();
+  }
   function odSeasonUpdate() {
     if (!window.SEASONS || !$('odsnow')) return;
     var want = seasonOn && odOpen && !!SEASONS.current();
@@ -10610,7 +10645,7 @@
       var r = $('odrows'), b = r ? r.getBoundingClientRect().bottom : window.innerHeight - 40;
       return Math.max(20, window.innerHeight - b);
     }, dlog);
-    SEASONS.cfg.TIER = snowTier;
+    odSnowTier();
     document.body.classList.toggle('odsnowing', !!want);        // the hint line's dark band steps aside so the drifts and the plough show
     if (want) odSeasonOv.start(); else if (odSeasonOv) odSeasonOv.stop();
   }

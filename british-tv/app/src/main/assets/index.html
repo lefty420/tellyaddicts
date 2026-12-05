@@ -1139,8 +1139,8 @@
   #ohead { position: absolute; left: calc(4.4 * var(--uw)); right: calc(4.4 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: baseline; justify-content: space-between; }
   #ohead h2 { margin: 0; font-size: calc(5.2 * var(--u)); font-weight: 800; letter-spacing: -.01em; }
   #over { font-size: calc(2.1 * var(--u)); color: rgba(255,255,255,.55); font-weight: 600; }
-  #orail { position: absolute; left: calc(4.4 * var(--uw)); top: calc(16 * var(--u)); width: calc(23 * var(--uw)); display: flex; flex-direction: column; gap: calc(1.1 * var(--u)); }
-  .ocat { display: flex; align-items: center; gap: calc(1.8 * var(--u)); padding: calc(1.9 * var(--u)) calc(1.3 * var(--uw)); border-radius: calc(1.7 * var(--u)); font-size: calc(2.9 * var(--u)); font-weight: 600; color: rgba(255,255,255,.8); }
+  #orail { position: absolute; left: calc(4.4 * var(--uw)); top: calc(14.5 * var(--u)); width: calc(23 * var(--uw)); display: flex; flex-direction: column; gap: calc(.55 * var(--u)); }      /* eleven sections fit above the footer */
+  .ocat { display: flex; align-items: center; gap: calc(1.8 * var(--u)); padding: calc(1.25 * var(--u)) calc(1.3 * var(--uw)); border-radius: calc(1.7 * var(--u)); font-size: calc(2.9 * var(--u)); font-weight: 600; color: rgba(255,255,255,.8); }
   .ocat svg { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); flex: none; }
   .ocat.cur { background: rgba(255,255,255,.14); color: #fff; }
   .ocat.sel { background: linear-gradient(180deg, var(--hi1), var(--hi2)); color: var(--ink); font-weight: 800; box-shadow: 0 calc(.8 * var(--u)) calc(2.6 * var(--u)) rgba(0,0,0,.4); }
@@ -1162,7 +1162,9 @@
   .orow.sel.hasc .oline span { display: none; }
   .ochip { flex: 1 1 0; min-width: calc(6 * var(--uw)); text-align: center; padding: calc(1.4 * var(--u)) calc(.8 * var(--uw)); border-radius: calc(1.4 * var(--u)); background: rgba(255,255,255,.12); font-size: calc(2.5 * var(--u)); font-weight: 600; }
   .ochip.on { background: linear-gradient(180deg, var(--hi1), var(--hi2)); color: var(--ink); font-weight: 800; }
-  #ohelp { position: absolute; left: calc(4.4 * var(--uw)); right: calc(4.4 * var(--uw)); top: calc(77.4 * var(--u)); height: calc(11.4 * var(--u)); overflow: hidden; font-size: calc(2 * var(--u)); line-height: 1.4; color: rgba(255,255,255,.88); }   /* its own strip under the panel, so a long list never pushes it out of sight */
+  .orow.ocut { visibility: hidden; }
+  #omore { position: absolute; left: calc(33.4 * var(--uw)); bottom: calc(25.6 * var(--u)); font-size: calc(2.2 * var(--u)); font-weight: 700; color: #ffc83d; letter-spacing: .03em; }
+  #ohelp { position: absolute; left: calc(31 * var(--uw)); right: calc(4.4 * var(--uw)); top: calc(77.4 * var(--u)); height: calc(11.4 * var(--u)); overflow: hidden; font-size: calc(2 * var(--u)); line-height: 1.4; color: rgba(255,255,255,.88); }   /* its own strip under the panel, so a long list never pushes it out of sight */
   .orow.dim b, .orow.dim span { opacity: .45; } .orow.dim.sel b, .orow.dim.sel span { opacity: .75; }
   #ofoot { position: absolute; left: calc(4.4 * var(--uw)); right: calc(4.4 * var(--uw)); bottom: calc(4.4 * var(--u)); display: flex; gap: calc(2.6 * var(--uw)); font-size: calc(2.5 * var(--u)); color: rgba(255,255,255,.7); }
   #ofoot b { color: #fff; }
@@ -1601,16 +1603,23 @@
 <div id="opts" class="hidden">
   <div id="ohead"><h2>Options</h2><span id="over"></span></div>
   <div id="orail">
+    <div class="ocat" id="oc-cat-general"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>General</div>
     <div class="ocat" id="oc-cat-picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>Picture</div>
     <div class="ocat" id="oc-cat-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>TV Guide</div>
     <div class="ocat" id="oc-cat-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Artwork</div>
     <div class="ocat" id="oc-cat-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Playback</div>
+    <div class="ocat" id="oc-cat-addons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v4M15 3v4"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg>Addons</div>
     <div class="ocat" id="oc-cat-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Help</div>
     <div class="ocat" id="oc-cat-exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Experimental</div>
     <div class="ocat" id="oc-cat-btf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 2"/><path d="M3 4l3 3M21 4l-3 3"/></svg>Back to the Future</div>
     <div class="ocat" id="oc-cat-debug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6M14 4l-4 16"/></svg>Debug</div>
   </div>
   <div id="opane">
+    <div class="ogrp" id="og-general">
+      <h3>General</h3>
+      <div class="orow" id="or-startup"><div class="oline"><b>Start up in</b><span id="ov-startup"></span></div><div class="ochips" id="oc-startup"></div></div>
+      <div class="orow" id="or-ldscr"><div class="oline"><b>Loading screen</b><span id="ov-ldscr"></span></div><div class="ochips" id="oc-ldscr"></div></div>
+    </div>
     <div class="ogrp" id="og-picture">
       <h3>Picture</h3>
       <div class="orow" id="or-ar"><div class="oline"><b>Aspect ratio</b><span id="ov-ar"></span></div><div class="ochips" id="oc-ar"></div></div>
@@ -1633,6 +1642,8 @@
       <div class="orow" id="or-keep"><div class="oline"><b>Shuffle guide every</b><span id="ov-keep"></span></div><div class="ochips" id="oc-keep"></div></div>
       <div class="orow act" id="or-refresh"><div class="oline"><b>Refresh listings</b><span id="ov-refresh"></span></div><div class="ochips" id="oc-refresh"></div></div>
       <div class="orow act" id="or-unhide"><div class="oline"><b>Hidden shows</b><span id="ov-unhide"></span></div><div class="ochips" id="oc-unhide"></div></div>
+      <div class="orow" id="or-rw"><div class="oline"><b>Live TV mode</b><span id="ov-rw"></span></div><div class="ochips" id="oc-rw"></div></div>
+      <div class="orow" id="or-join"><div class="oline"><b>Join in progress</b><span id="ov-join"></span></div><div class="ochips" id="oc-join"></div></div>
     </div>
     <div class="ogrp" id="og-art">
       <h3>Artwork</h3>
@@ -1652,6 +1663,11 @@
       <div class="orow" id="or-ads"><div class="oline"><b>Adverts</b><span id="ov-ads"></span></div><div class="ochips" id="oc-ads"></div></div>
       <div class="orow" id="or-yt"><div class="oline"><b>YouTube videos</b><span id="ov-yt"></span></div><div class="ochips" id="oc-yt"></div></div>
     </div>
+    <div class="ogrp" id="og-addons">
+      <h3>Addons</h3>
+      <div class="orow act" id="or-addons"><div class="oline"><b>Addons</b><span id="ov-addons"></span></div><div class="ochips" id="oc-addons"></div></div>
+      <div class="orow" id="or-ammain"><div class="oline"><b>Use addons as a main source</b><span id="ov-ammain"></span></div><div class="ochips" id="oc-ammain"></div></div>
+    </div>
     <div class="ogrp" id="og-help">
       <h3>Help</h3>
       <div class="orow act" id="or-rel"><div class="oline"><b>What&rsquo;s new</b><span id="ov-rel"></span></div><div class="ochips" id="oc-rel"></div></div>
@@ -1660,16 +1676,10 @@
     <div class="ogrp" id="og-exp">
       <h3>Experimental</h3>
       <div class="orow" id="or-exp"><div class="oline"><b>Experimental features</b><span id="ov-exp"></span></div><div class="ochips" id="oc-exp"></div></div>
-      <div class="orow" id="or-startup"><div class="oline"><b>Start up in</b><span id="ov-startup"></span></div><div class="ochips" id="oc-startup"></div></div>
-      <div class="orow" id="or-ldscr"><div class="oline"><b>Loading screen</b><span id="ov-ldscr"></span></div><div class="ochips" id="oc-ldscr"></div></div>
       <div class="orow" id="or-uisize"><div class="oline"><b>Interface size</b><span id="ov-uisize"></span></div><div class="ochips" id="oc-uisize"></div></div>
       <div class="orow" id="or-mc"><div class="oline"><b>Magic Channels</b><span id="ov-mc"></span></div><div class="ochips" id="oc-mc"></div></div>
-      <div class="orow" id="or-rw"><div class="oline"><b>Live TV mode</b><span id="ov-rw"></span></div><div class="ochips" id="oc-rw"></div></div>
       <div class="orow" id="or-uk"><div class="oline"><b>Content</b><span id="ov-uk"></span></div><div class="ochips" id="oc-uk"></div></div>
-      <div class="orow act" id="or-addons"><div class="oline"><b>Addons</b><span id="ov-addons"></span></div><div class="ochips" id="oc-addons"></div></div>
-      <div class="orow" id="or-ammain"><div class="oline"><b>Use addons as a main source</b><span id="ov-ammain"></span></div><div class="ochips" id="oc-ammain"></div></div>
             <div class="orow" id="or-depg"><div class="oline"><b>Magic EPG</b><span id="ov-depg"></span></div><div class="ochips" id="oc-depg"></div></div>
-      <div class="orow" id="or-join"><div class="oline"><b>Join in progress</b><span id="ov-join"></span></div><div class="ochips" id="oc-join"></div></div>
       <div class="orow" id="or-adlang"><div class="oline"><b>Audio language</b><span id="ov-adlang"></span></div><div class="ochips" id="oc-adlang"></div></div>
       <div class="orow" id="or-adrec"><div class="oline"><b>Saved sources</b><span id="ov-adrec"></span></div><div class="ochips" id="oc-adrec"></div></div>
       <div class="orow" id="or-dbgopen"><div class="oline"><b>Open debug address</b><span id="ov-dbgopen"></span></div><div class="ochips" id="oc-dbgopen"></div></div>
@@ -1691,6 +1701,7 @@
       <div class="orow act" id="or-hidlist"><div class="oline"><b>Hidden shows report</b><span id="ov-hidlist"></span></div><div class="ochips" id="oc-hidlist"></div></div>
     </div>
   </div>
+  <div id="omore" class="hidden"></div>
   <div id="ohelp"></div>
   <div id="ofoot"><span><b>&#9650; &#9660;</b> Move</span><span><b>&#9664; &#9654;</b> Change</span><span><b>OK</b> Select</span><span id="oback"><b>Back</b> Close</span></div>
 </div>

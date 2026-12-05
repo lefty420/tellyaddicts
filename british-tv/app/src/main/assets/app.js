@@ -1180,7 +1180,7 @@
   /** Resolves once no button has been pressed for ms: heavy background steps wait here so they never land between two presses. */
   function idleFor(ms) { return new Promise(function (r) { (function chk() { if (Date.now() - lastKeyAt >= ms && !playingOd() && !optsOpen) r(); else setTimeout(chk, 400); })(); }); }   // Options open: the background jobs wait too (a 10 s stall in the log came from them)
   /** An On Demand show is playing, or On Demand is home and anything is: the TV is busy decoding, so background jobs wait rather than land between a press and its picture. */
-  function playingOd() { return !!(cur && !v.paused && (!odOpen || odPip) && (cur.od || (expOn && startOdOn))); }
+  function playingOd() { return !!(cur && !v.paused && (!odOpen || odPip) && (cur.od || startOdOn)); }
   /** progsFromData for a long list, in small slices with a breath between them (and a longer wait while a button is
    *  being pressed), so building a big channel in the background cannot freeze the screen for a second. */
   function progsFromDataSliced(items, channelId, everything) {
@@ -1305,7 +1305,7 @@
   /** The loading screen is the splash at launch, On Demand as home or not; it is shown again when the guide is opened before every channel is in. */
   var spGuide = false, spGuideT = null;
   function guideSplashCheck() {
-    if (!(expOn && startOdOn) || spGuide) return;
+    if (!startOdOn || spGuide) return;
     var left = function () { return channels.filter(function (c) { return c.status === 'loading'; }).length; };
     if (!left()) return;
     spGuide = true; $('splash').className = ''; statusSig = ''; renderStatus();
@@ -1358,7 +1358,7 @@
       if (allIn) $('spmsg').textContent = 'Opening the guide\u2026';
       var scr = $('spscreen');
     }
-    if (!started && channels.length && expOn && startOdOn) {          // On Demand opens after a couple of channels: let the green bar creep along with the time so it visibly tunes, and finish when it is ready
+    if (!started && channels.length && startOdOn) {          // On Demand opens after a couple of channels: let the green bar creep along with the time so it visibly tunes, and finish when it is ready
       var realP = 100 * settled / channels.length, creepP = Math.min(92, performance.now() / OD_SPLASH_MIN * 92);
       $('sptrack').style.setProperty('--p', Math.round(settled >= channels.length ? 100 : Math.max(realP, creepP)) + '%');
     }
@@ -2175,7 +2175,7 @@
   // The missing ones become "virtual" programmes (no link) that play through the addons when the clock reaches them.
   // Episode lists are fetched slowly in the background and kept (epl1:<show>); the guides use what is kept when they are built.
   var depgOn = store.get('depg1') === 'on', veRun = false, veStat = { shows: 0, listed: 0, virtual: 0 };
-  function depgActive() { return depgOn && expOn && adLive().length > 0; }
+  function depgActive() { return depgOn && expOn && adLive().length > 0; }      // Magic EPG is still Experimental
   // The complete-episodes database (data/epdb.json, built by tools/build_epdb.py from the whole library) comes first;
   // a show it does not have falls back to this device's own lookups (epl1:<show>).
   var epdb = null, epdbP = null, epdbRev = '', epdbFiles = null;
@@ -2442,7 +2442,7 @@
   function changeDepg() {
     if (!expOn) { toast('Turn Experimental on first', 3000); return; }
     depgOn = !depgOn; store.set('depg1', depgOn ? 'on' : 'off'); renderOpts();
-    if (depgOn && !adLive().length) toast('Magic EPG is on. Now add an addon (Options > Experimental).', 5000);
+    if (depgOn && !adLive().length) toast('Magic EPG is on. Now add an addon (Options > Addons).', 5000);
     else toast(depgOn ? 'Magic EPG on: building episode lists, then rebuilding the guides\u2026' : 'Magic EPG off: rebuilding the guides\u2026', 3000);
     clearTimeout(spanTimer);
     spanTimer = setTimeout(function () { location.reload(); }, 2200);
@@ -2876,7 +2876,7 @@
     if (live) b.push({ t: 'Keep watching', play: 1, f: function () { closeInfo(); } });
     else b.push({ t: 'Watch now', play: 1, f: function () { infoPlay(cp.ch, p, 0); } });
     if (ref && !p.ad) b.push({ t: 'Next episode', f: function () { infoPlay(cp.ch, p, 1); } });
-    if ((ref || film) && !p.ad && expOn && adLive().length) b.push({ t: 'Find sources', f: function () { closeInfo(); adFromProg(p, cp.ch, false); } });
+    if ((ref || film) && !p.ad && adLive().length) b.push({ t: 'Find sources', f: function () { closeInfo(); adFromProg(p, cp.ch, false); } });
     if (!p.ad && !live) b.push({ t: film ? 'Hide this film' : 'Hide this show', f: function () {
       var name = film ? p.title : gmName(p);
       closeInfo(); hideShow(name, film);
@@ -4843,7 +4843,7 @@
     var ref = window.LINKS && LINKS.parseEp(p.title), film = !!p.filmKey;
     if (ref) items.push({ t: 'Stream next episode', sub: 'Play the next episode of the series', f: function () { gmClose(); gmNext(c, p); } });
     if (ref || film) items.push({ t: 'Try another version', sub: 'Look for a different copy if this one is poor', f: function () { gmClose(); gmAlt(c, p); } });
-    if (expOn && adLive().length) {
+    if (adLive().length) {
       items.push({ t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { gmClose(); adFromProg(p, c, true); } });
       items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { gmClose(); adFromProg(p, c, false); } });
     }
@@ -5073,7 +5073,7 @@
     var b = cs.rows[cs.i], c = cs.c;
     if (!b || !b.prog) return;
     var p = b.prog, items = [];
-    if (expOn && adLive().length) {
+    if (adLive().length) {
       items.push({ t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { gmClose(); csClose(); adFromProg(p, c, true); } });
       items.push({ t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { gmClose(); csClose(); adFromProg(p, c, false); } });
     }
@@ -5107,7 +5107,7 @@
   var LD = [{ id: 'classic', label: 'Classic' }, { id: 'room', label: 'Set in the room' }, { id: 'full', label: 'Whole screen' }, { id: 'mix', label: 'Surprise me' }], ldIdx = 0;
   (function () { var id = store.get('ld1'); for (var i = 0; i < LD.length; i++) if (LD[i].id === id) ldIdx = i; })();
   function applyLd() {
-    var t = expOn ? LD[ldIdx].id : 'classic';
+    var t = LD[ldIdx].id;
     if (t === 'mix') t = Math.random() < 0.5 ? 'room' : 'full';
     var sp = $('splash'); if (sp) sp.setAttribute('data-ld', t);
     var sb = $('standby'); if (sb) sb.setAttribute('data-ld', t);      // the "Please stand by" screen shown while a channel, episode or film loads
@@ -5131,7 +5131,6 @@
     applyUi(); renderOpts();
   }
   function changeLd(d) {
-    if (!expOn) { toast('Turn Experimental on first', 3000); return; }
     ldIdx = (ldIdx + (d < 0 ? -1 : 1) + LD.length) % LD.length;
     store.set('ld1', LD[ldIdx].id);
     applyLd(); renderOpts();
@@ -5178,7 +5177,7 @@
   }
   // the built-in addon searches the whole show the first time it is asked, so it gets longer than a web addon
   function adWait(a) { return a.base === (window.TELLYADDON && TELLYADDON.BASE) ? 14000 : 8000; }
-  function adLive() { return expOn ? addons.filter(function (a) { return a.on; }) : []; }
+  function adLive() { return addons.filter(function (a) { return a.on; }); }
   function adTmo(p, ms) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error('timeout')); }, ms); p.then(function (x) { clearTimeout(t); res(x); }, function (e) { clearTimeout(t); rej(e); }); }); }
   function adLan(h) { return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h); }
   /** What was pasted -> the addon's base web address, or { err }. */
@@ -5335,14 +5334,14 @@
     adRender();
   }
 
-  // ---- the addon list (Options > Experimental > Addons)
+  // ---- the addon list (Options > Addons)
   function adList(keep) {
     var rows = addons.map(function (a, i) {
       return { t: !a.on ? 'Off' : a.bad ? 'Offline' : 'On', n: a.name, s: a.version ? 'v' + a.version : '', d: i === 0 ? 'First' : '#' + (i + 1), f: function () { adMenu(i); } };
     });
     if (window.NativeHttp && NativeHttp.addonInbox) rows.push({ t: '\u2709', n: 'Add from your phone', s: 'easiest: no typing', d: '', f: adPhone });
     rows.push({ t: '+', n: 'Add an addon', s: 'type its link', d: '', f: adAsk });
-    adOpen({ title: 'Addons', sub: expOn ? 'Asked in this order' : 'Experimental is off', rows: rows, i: keep == null ? 0 : keep, foot: ['OK Choose', 'Back'], empty: '',
+    adOpen({ title: 'Addons', sub: 'Asked in this order', rows: rows, i: keep == null ? 0 : keep, foot: ['OK Choose', 'Back'], empty: '',
       back: function () { adClose(); if (!optsOpen) openOpts(); else renderOpts(); } });
   }
   /** Saved sources: everything that worked, newest first. OK plays it; if the link has died the app looks again. */
@@ -6011,7 +6010,7 @@
     var ob = odBtns(g), main = ob[0], b = [];
     if (main) b.push({ pill: 1, icon: 'play', t: main.t.replace(/^\S+\s+/, ''), f: main.f });
     ob.forEach(function (x) { if (/^↺/.test(x.t)) b.push({ icon: 'restart', t: x.t.replace(/^\S+\s+/, ''), f: x.f }); });
-    if (expOn && adLive().length) b.push({ icon: 'list', t: 'Sources', f: function () {
+    if (adLive().length) b.push({ icon: 'list', t: 'Sources', f: function () {
       if (g.btf) { adSources(g, bpEp(g), false, (cur && cur.ch) || ready()[0] || channels[0], false); return; }
       var e0 = g.film ? g.flat[0] : ((g.sea[odSea] || { eps: [] }).eps[odEi] || g.flat[0]);       // a show: the highlighted episode
       if (e0) adSources(g, { s: e0.s || 0, e: e0.e || 0 }, false, g.chan || odSel().c, false, adLibCopies(e0.p));
@@ -6298,7 +6297,7 @@
     });
     if (window.NativeHttp && NativeHttp.addonInbox) rows.push({ t: '✉', n: 'Add from your phone', s: 'easiest: no typing', d: '', f: btfPhone });
     rows.push({ t: '+', n: 'Add a catalog addon', s: 'type its link', d: '', f: btfAsk });
-    adOpen({ title: 'Catalog addons', sub: adLive().length ? 'Shown in Back to the Future' : 'Their titles play through your addons: add one in Options > Experimental',
+    adOpen({ title: 'Catalog addons', sub: adLive().length ? 'Shown in Back to the Future' : 'Their titles play through your addons: add one in Options > Addons',
              rows: rows, i: keep == null ? 0 : keep, foot: ['OK Choose', 'Back'], empty: '', back: btfBack });
   }
   function btfMenu(i) {
@@ -6580,7 +6579,7 @@
       toast('Playing the source that worked last time', 3000);
       adPlay(ch, g, ep, { s: hit.s, addon: hit.addon, label: hit.label }); return;
     }
-    if (!live.length) { toast('No addon is on (Options > Experimental > Addons)', 4000); return; }
+    if (!live.length) { toast('No addon is on (Options > Addons)', 4000); return; }
     copies = copies || [];
     var libRows = copies.map(function (c) {
       var what = c.yt ? 'YouTube' : 'archive.org', label = c.yt ? (c.ytTitle || c.title) : decodeURIComponent(String(c.url).split('/').pop());
@@ -6666,7 +6665,7 @@
     if (adFall && adFall.lib && cur) { var lm = adFall.lib.me; cur.od = (lm && lm.od) || null; if (!cur.od) cur.am = { ch: adFall.lib.ch, index: adFall.lib.index }; }
     if (g.btf && cur && cur.od) { cur.od.btf = { g: btfCwSnap(g), s: ep.s || 0, e: ep.e || 0 }; btfCwPut(cur.od.btf, offset || 0, 0); }
   }
-  // ---- Use addons as a main source (Options > Experimental): every programme with an episode number, and every film,
+  // ---- Use addons as a main source (Options > Addons): every programme with an episode number, and every film,
   // is first looked up with the addons and played from the best link; the library's own link is the fallback.
   var amOn = store.get('am1') === 'on', amSkip = false, amPre = null, amMsg = false;   // amMsg: the 'Tuning…' message (addons being asked) is on screen
   // While a programme is being found, the "Please stand by" screen is already up with what is happening on its last line, so the one
@@ -6684,7 +6683,7 @@
     }, 1000);
   }
   function sbStageEnd() { clearInterval(sbWaitTimer); sbWaitTimer = null; sbWaitT0 = 0; $('sbfoot').textContent = 'This channel is loading'; }
-  function amActive() { return amOn && expOn && adLive().length > 0; }
+  function amActive() { return amOn && adLive().length > 0; }
   function amNote(msg) {
     amMsg = true;
     if (!started || !cur || cur.ad) { toast(msg, 15000); return; }
@@ -6871,7 +6870,7 @@
   /** Find sources and auto play for a programme from the guide or the one playing (the OSD bar and the guide's hold-OK menu). */
   function adFromProg(p, ch, auto) {
     if (!p) return;
-    if (!expOn || !adLive().length) { toast('Turn on Experimental and an addon first (Options > Experimental)', 4000); return; }
+    if (!adLive().length) { toast('Turn on an addon first (Options > Addons)', 4000); return; }
     var ref = window.LINKS && LINKS.parseEp(p.title), film = !!(p.filmKey || p.afilm);
     if (!film && !ref) { toast('This needs an episode number or a film', 3500); return; }
     var name = film && p.filmKey ? (filmFor(p) || {}).title || gmName(p) : gmName(p);
@@ -6879,7 +6878,7 @@
   }
   /** On Demand's hold-OK menu: add "Find sources" when Experimental is on and an addon is on. */
   function adOdm(g, items) {
-    if (!expOn || !adLive().length) return;
+    if (!adLive().length) return;
     // the season and episode numbers are on the list entry, not on its programme (the programme's own were read as S01E01)
     var en = (odView === 'show' && g.sea && g.sea[odSea] && g.sea[odSea].eps[odEi]) || (g.flat && g.flat[0]) || {}, ep = en.p || {};
     var se = { s: en.s || ep.s, e: en.e || ep.e };
@@ -7029,7 +7028,7 @@
   };
   function popRows(g) { return OB_POP[g]; }
   /** The buttons showing now: Audio & subs only when the file has tracks to pick; Sources only with Experimental on and an addon. */
-  function obList() { return OB_ALL.filter(function (id) { return id === 'tracks' ? trHas() : id === 'gsrc' ? !!(expOn && cur && !cur.ad && cur.prog && adLive().length) : true; }); }
+  function obList() { return OB_ALL.filter(function (id) { return id === 'tracks' ? trHas() : id === 'gsrc' ? !!(cur && !cur.ad && cur.prog && adLive().length) : true; }); }
   var osdOpen = false, osdSel = 1, osdTimer = null, osdTick = null;
   var osdPop = null;                     // the open list above the bar: { g: 'gguide' | 'gsrc', i: row }
   var osdStopped = false;                // Stop pressed: the picture is held and the guide is up; Back from the guide joins the channel again
@@ -7648,12 +7647,14 @@
   // ---- Options panel (OSD > Options): picture, enhancements, adverts, Auto EPG, how long listings are kept
   // The categories down the left of Options, and the rows in each. OPTS is those rows in order.
   var OCATS = [
+    { id: 'general', rows: ['startup', 'ldscr'] },
     { id: 'picture', rows: ['ar', 'fx'] },
-    { id: 'guide', rows: ['sched', 'od', 'real', 'span', 'theme', 'season', 'keep', 'refresh', 'unhide'] },
+    { id: 'guide', rows: ['sched', 'od', 'real', 'span', 'theme', 'season', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
     { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'scan', 'mkeep', 'mclear'] },
     { id: 'play', rows: ['player', 'buf', 'ads', 'yt'] },
+    { id: 'addons', rows: ['addons', 'ammain'] },
     { id: 'help', rows: ['rel', 'about'] },
-    { id: 'exp', rows: ['exp', 'startup', 'ldscr', 'uisize', 'mc', 'rw', 'uk', 'addons', 'ammain', 'depg', 'join', 'adlang', 'adrec', 'adcut', 'dbgopen'] },
+    { id: 'exp', rows: ['exp', 'uisize', 'mc', 'uk', 'depg', 'adlang', 'adrec', 'adcut', 'dbgopen'] },
     { id: 'btf', rows: ['btfcat', 'simkl', 'btftmdb'] },
     { id: 'debug', rows: ['live', 'log', 'epg', 'gaps', 'hidlist'] }
   ];
@@ -7665,8 +7666,8 @@
   function optValue(id) {
     if (id === 'exp') return expOn ? 'On' : 'Off  \u00b7  turn on to use the dimmed rows';
     if (id === 'uisize') return expOn ? UI[uiIdx].label + (uiIdx === 1 ? '  \u00b7  as designed' : '') : 'Turn Experimental on first';
-    if (id === 'ldscr') return expOn ? LD[ldIdx].label : 'Turn Experimental on first';
-    if (id === 'startup') return !expOn ? 'Turn Experimental on first' : startBtf ? 'Back to the Future  \u00b7  as Home' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
+    if (id === 'ldscr') return LD[ldIdx].label;
+    if (id === 'startup') return startBtf ? 'Back to the Future  \u00b7  as Home' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
     if (id === 'addons') return addons.length ? addons.length + ' installed  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
     if (id === 'simkl') return !simklId ? 'Not connected  \u00b7  OK to sign in' : simkl ? 'Connected' + (simkl.name ? ' as ' + simkl.name : '') + '  \u00b7  OK for options' : 'Not connected  \u00b7  OK to sign in with a QR code';
     if (id === 'btfcat') return btfAddons.length ? btfAddons.length + ' added  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
@@ -7783,12 +7784,12 @@
     toast('Listings kept for ' + KEEP[keepIdx].label + ', then built again', 2600);
   }
 
-  var NEEDS_EXP = { startup: 1, ldscr: 1, uisize: 1, addons: 1, ammain: 1, depg: 1, join: 1 };           // greyed out while Experimental is off
+  var NEEDS_EXP = { uisize: 1, depg: 1 };           // greyed out while Experimental is off
   var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1, simkl: 1 };   // rows that do something on OK, so they show no left/right arrows
   // one line under the list saying what the highlighted row is for
   var OPT_HELP = {
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
-    btfcat: 'Stremio catalog addons for the Back to the Future tab (after Favourites). Each film or series catalog an addon lists becomes a row there, with its own posters, backgrounds and logos; any year, as the \u201cOnly before 2000\u201d setting does not apply there. Opening a title shows its details and episodes, and playing it asks your stream addons (Options > Experimental > Addons), so you need at least one of those on. Add one from your phone with the QR code, or type its link (it ends in manifest.json).',
+    btfcat: 'Stremio catalog addons for the Back to the Future tab (after Favourites). Each film or series catalog an addon lists becomes a row there, with its own posters, backgrounds and logos; any year, as the \u201cOnly before 2000\u201d setting does not apply there. Opening a title shows its details and episodes, and playing it asks your stream addons (Options > Addons), so you need at least one of those on. Add one from your phone with the QR code, or type its link (it ends in manifest.json).',
     addons: 'Paste the link of a Stremio addon (it ends in manifest.json). Your addons are asked in this order with only the title\u2019s IMDb number. Only direct web links and YouTube play; torrents and downloads never start.',
     ammain: 'With this on, every programme that has an episode number, and every film, is first looked up with your addons while the loading screen says Tuning, and plays from the best link they find. If they find nothing, or the link will not play, the library link plays instead. It plays from the start rather than joining part way through.',
     mc: 'Adds themed channels made from the whole library: movies by genre (action, horror, sci-fi, comedy, thrillers, drama), sci-fi, cops and detectives, quiz and challenge game shows, sitcoms, sketch shows, kids cartoons by era, nursery and teen TV, pop and rock music, soaps, cooking and Christmas comedy, soaps, cartoons and pop. They sit after the usual channels. Turning it on or off restarts the guides.',
@@ -7796,7 +7797,7 @@
     uk: 'Everything shows the whole library. British hides shows the scraper has marked as never shown on UK TV (mostly US drama), and keeps UK-made shows and the US ones that did air here, such as cartoons. Shows it is unsure about stay.',
     depg: 'Fills the channel guides with every episode of each show, from the episode source in Options > Artwork, even where the library has no file. Every programme is looked up with your addons first (the library link is only the fallback), and On Demand lists every episode too. An episode no addon has is skipped. Needs an addon.',
     uisize: 'Makes the whole app a little smaller (room round the edges if your TV cuts them off) or a little bigger (easier to read from the sofa). Normal is how it was designed. It changes at once.',
-    startup: 'Experimental. EPG opens the TV guide. On Demand opens its home screen. Back to the Future opens straight into it as Home (quickest: no waiting for the guide); its stop on the top menu then opens the usual Home. Takes effect from the next start.',
+    startup: 'EPG opens the TV guide. On Demand opens its home screen. Back to the Future opens straight into it as Home (quickest: no waiting for the guide); its stop on the top menu then opens the usual Home. Takes effect from the next start.',
     ldscr: 'The TV you see while the app starts. Classic is the little set on a blue screen. Set in the room puts a bigger set in front of blurred artwork. Whole screen makes the picture the TV. Surprise me picks one of those two each start.',
     join: 'For programmes played from your addons (Magic EPG episodes, and everything when Use addons as a main source is on). Off starts them from the beginning. On starts them where the guide says the programme has got to, like a real channel. A slow or unseekable source may take longer to start.',
     adlang: 'Addon results say which language they are in (flags such as the French one, or words like FRENCH, ITA, VOSTFR). English only greys out links that name another language and no English, so they are never auto-played. Links that say nothing about language, and Multi or Dual Audio ones, are kept. Any takes everything.',
@@ -7894,6 +7895,17 @@
         want = Math.max(0, Math.min(want, pn.scrollHeight - pn.clientHeight));
         if (pn.scrollTop !== want) pn.scrollTop = want;
       }
+      // On the section list only whole rows show (a half-cut last row looked broken), with a note of how many more there are.
+      var more = 0, lim = pn.scrollTop + pn.clientHeight - Math.round(window.innerHeight * 0.05);
+      if (!pn.clientHeight) setTimeout(function () { if (optsOpen) renderOpts(); }, 50);      // Options is still opening (not drawn yet): measure once it is
+      cat.rows.forEach(function (id) {
+        var r = $('or-' + id); if (!r) return;
+        var cut = !optsZone && pn.clientHeight > 0 && r.offsetTop + r.offsetHeight > lim;
+        if (r.classList.contains('ocut') !== cut) r.classList.toggle('ocut', cut);
+        if (cut) more++;
+      });
+      var mo = $('omore'), mt = more ? '\u25bc  ' + more + ' more' : '';
+      if (mo.textContent !== mt) { mo.textContent = mt; mo.className = more ? '' : 'hidden'; }
     }
     applyTheme(gChan || (cur && cur.ch));
     var pv = $('otpv'), pc = 'otpv' + (themeNow === 'classic' || !themeNow ? '' : ' gt-' + themeNow);
@@ -8048,21 +8060,21 @@
     var id = OPTS[optsSel];
     if (id === 'od') odOpenUi();
     else if (id === 'exp') changeExp();
-    else if (id === 'ammain') { if (!expOn) toast('Turn Experimental on first', 3000); else { amOn = !amOn; store.set('am1', amOn ? 'on' : 'off'); if (amOn && !adLive().length) toast('Now add an addon (Options > Experimental > Addons)', 4000); renderOpts(); } }
+    else if (id === 'ammain') { amOn = !amOn; store.set('am1', amOn ? 'on' : 'off'); if (amOn && !adLive().length) toast('Now add an addon (Options > Addons)', 4000); renderOpts(); }
     else if (id === 'ldscr') changeLd(d);
-    else if (id === 'startup') { if (!expOn) toast('Turn Experimental on first', 3000); else changeStartup(); }
+    else if (id === 'startup') changeStartup();
     else if (id === 'uisize') changeUi(d);
     else if (id === 'uk') changeUk();
     else if (id === 'mc') changeMc();
     else if (id === 'rw') changeRw();
     else if (id === 'depg') changeDepg();
-    else if (id === 'join') { if (!expOn) toast('Turn Experimental on first', 3000); else { joinOn = !joinOn; store.set('join1', joinOn ? 'on' : 'off'); renderOpts(); } }
+    else if (id === 'join') { joinOn = !joinOn; store.set('join1', joinOn ? 'on' : 'off'); renderOpts(); }
     else if (id === 'adlang') changeLang();
     else if (id === 'adrec') { closeOpts(); adRecent(); }
     else if (id === 'adcut') changeAdcut();
     else if (id === 'btftmdb') { if (!tmdbKey) toast('Add your TMDB key first: Options > Artwork', 3500); else { btfTmdbOn = !btfTmdbOn; store.set('btftmdb1', btfTmdbOn ? 'on' : 'off'); renderOpts(); } }
     else if (id === 'dbgopen') { if (!expOn) toast('Turn Experimental on first', 3000); else changeDbgOpen(); }
-    else if (id === 'addons') { if (!expOn) toast('Turn Experimental on first', 3000); else { adList(0); } }
+    else if (id === 'addons') adList(0);
     else if (id === 'btfcat') btfList(0);
     else if (id === 'simkl') { if (!simklId) keyAsk('simkl'); else if (simkl) simklMenu(); else simklConnect(); }
     else if (id === 'sched') csOpen((cur && cur.ch) || gChan, 'opts');
@@ -9620,7 +9632,7 @@
   var odKidsSet = {}, odKidsSig = '', odKidsGen = 0;
   /** The current tab: '' on Home, else 'tv', 'film' or 'kids'. */
   function odKind() {
-    if (expOn && startBtf && (odChip === 0 || odChip === BTF_CHIP)) return odChip === 0 ? 'btf' : '';      // starting in Back to the Future: it is Home, and its menu stop is the usual Home
+    if (startBtf && (odChip === 0 || odChip === BTF_CHIP)) return odChip === 0 ? 'btf' : '';      // starting in Back to the Future: it is Home, and its menu stop is the usual Home
     return odChip === BTF_CHIP ? 'btf' : ['', 'tv', 'film', 'kids'][odChip] || '';
   }
   /** Every title on a children's channel, by name (rebuilt as those channels load). */
@@ -10541,7 +10553,7 @@
     if (rs) b.push({ t: '▶  Resume' + (rs.s && rs.e > 0 ? (odDated(g.name) ? ' ' + odMdText(rs.e) + ' ' + rs.s : ' S' + odPad(rs.s) + 'E' + odPad(rs.e)) : ''), f: function () { odPlay(rs); } });
     var f0 = g.flat.filter(function (e) { return e.s > 0; })[0] || first;
     b.push({ t: '▶  ' + (g.film ? 'Play film' : rs ? 'Start from ' + (f0 && f0.s > 0 ? (odDated(g.name) ? odMdText(f0.e) + ' ' + f0.s : 'S' + f0.s + ' E' + f0.e) : 'the beginning') : 'Play from the start'), f: function () { if (f0 || first) odPlay(f0 || first); } });
-    if (g.film && expOn && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] || channels[0] : null, false, adLibCopies(e0.p)); } });
+    if (g.film && adLive().length) b.push({ t: '\u2315  Find sources', f: function () { var e0 = g.flat[0] || {}; adSources(g, { s: 0, e: 0 }, false, g.btf ? (cur && cur.ch) || ready()[0] || channels[0] : null, false, adLibCopies(e0.p)); } });
     if (g.film && !g.btf && g.flat[0]) b.push({ t: '\u24d8  Cast & info', f: function () { openInfo({ prog: g.flat[0].p, ch: g.chan }); } });
     b.push({ t: b.length >= 3 ? (mlHas(g) ? '★  Saved' : '☆  Save') : mlHas(g) ? '★  In Favourites' : '☆  Favourite', f: function () { mlToggle(g); odRender(); } });     // short when the row is full, so it stays one line
     return b;
@@ -10604,7 +10616,7 @@
   }
   function odOpenUi(noJump) {
     var chs = odChannels();
-    if (!chs.length && !(expOn && startBtf)) { toast('On Demand is not ready yet', 2500); return; }      // Back to the Future as Home needs no channels
+    if (!chs.length && !startBtf) { toast('On Demand is not ready yet', 2500); return; }      // Back to the Future as Home needs no channels
     // opened from the guide with a programme under the cursor: go to that show (or film), as when it is opened from what is playing
     var gjC = null, gjP = null;
     if (guideOpen && !noJump && gChan && gChan.status === 'ready' && gChan.id !== 'adbreak' && gChan.sched) {
@@ -10710,7 +10722,7 @@
     });
   }
   /** Start up in is On Demand: it is home, so Back at its top does not go on to the TV guide; like the guide's own home, a second quick Back asks to quit. */
-  function odHomeMode() { return expOn && startOdOn; }
+  function odHomeMode() { return startOdOn; }
   function odBackHome() {
     if (backAgain()) { lastBack = 0; openQuit(); return; }
     lastBack = keyAt; pressBackToExit();
@@ -10786,7 +10798,7 @@
     odRender();
   }
   function odSetChip(i) {
-    if (i !== 0 || !(expOn && startBtf)) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));
+    if (i !== 0 || !startBtf) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));
     if (i !== odChip) { odHero = []; odHeroI = 0; }      // each tab has its own hero
     odChip = i; odCi = i; odRowsMemo = null; odRi = 0; odRc = null;
     odHeroPick();
@@ -11290,7 +11302,7 @@
     var c = g.chan; if (!c) return;
     var items = [
       { t: 'Watch live', sub: c.n + '  ' + c.name, f: function () { odmClose(); odWatchLive(c); } }];
-    if (expOn && adLive().length && g.prog && !g.prog.ad) items.push(
+    if (adLive().length && g.prog && !g.prog.ad) items.push(
       { t: 'Auto play with debrid', sub: 'Find a source with your addons and play it', f: function () { odmClose(); adFromProg(g.prog, c, true); } },
       { t: 'Find sources', sub: 'Ask your addons and choose from what they find', f: function () { odmClose(); adFromProg(g.prog, c, false); } });
     var shw = { name: g.prog ? gmName(g.prog) || g.name : g.name, chan: c };      // the show that is on, as the guide's menu adds it
@@ -11744,7 +11756,7 @@
     var list = ready();
     // Starting in On Demand needs no guide: open as soon as a handful of channels have their library (odChannels), without waiting
     // for any schedule to be built (that took 30 s or more); the guide carries on building behind it.
-    var odStart = expOn && startOdOn;
+    var odStart = startOdOn;
     if (!list.length && !(odStart && (startBtf || odChannels().length))) return;
     // The channel we would rather open on: the one that was on last, or else the first in the guide. On This Day
     // needs no requests at all, so it is ready before anything else; without this wait the app would always open on
@@ -11768,7 +11780,7 @@
       $('splash').className = 'hidden';
       clearInterval(spNoiseTimer); spNoiseTimer = null; clearInterval(bootTimer); clearInterval(spSurfTimer);   // nothing needs waking up 9 times a second now
       dlog('START: start-up setting ' + (startBtf ? 'Back to the Future' : startOdOn ? 'On Demand' : 'EPG') + ', Experimental ' + (expOn ? 'on' : 'off') + ', ' + odChannels().length + ' On Demand channels ready');
-      if (expOn && startOdOn && (startBtf || odChannels().length)) {
+      if (startOdOn && (startBtf || odChannels().length)) {
         odOpenUi(true);          // Experimental start-up in On Demand: its home screen, not a programme from the top
       } else {
         if (odSnapOn) { odSnapOn = false; $('od').className = 'hidden'; }
@@ -11937,7 +11949,7 @@
         renderStatus();
         odChannelLanded(finished === channels.length);
         if (finished === channels.length) setTimeout(seedLinks, 4000);
-        if (finished === channels.length) { if (expOn && startOdOn) veWaiting = true; else setTimeout(veFill, 30000); }       // On Demand is home: the guide's episode look-ups wait until the guide is opened
+        if (finished === channels.length) { if (startOdOn) veWaiting = true; else setTimeout(veFill, 30000); }       // On Demand is home: the guide's episode look-ups wait until the guide is opened
         if (finished === channels.length) setTimeout(artScanStart, 60000);
         if (finished === channels.length) setTimeout(odWarm, 4000);
         if (finished === channels.length) setTimeout(ytWarm, 20000);
@@ -11968,5 +11980,5 @@
     if (why) dlog('START: the guide starts loading now (' + why + ')');
     startLoading();
   }
-  if (!(expOn && startBtf)) guideNeeded('');
+  if (!startBtf) guideNeeded('');
 })();

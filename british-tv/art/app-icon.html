@@ -1,9 +1,9 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- The app's banner (Google TV home row) and launcher icon. Render: ?banner (1280x720) or ?icon (432x432 adaptive foreground)
+<!-- The app icon: the banner (home screen row) and launcher icon. The PNGs in app/src/main/res are rendered from this page. Render: ?banner (1280x720) or ?icon (432x432 adaptive foreground)
      or ?legacy (512x512 square icon). Brand: ink #0b0d12, gold #ffc83d, Archivo (the app's own font). -->
 <style>
-@font-face { font-family: Archivo; src: url("../british-tv/app/src/main/assets/fonts/archivo-wdth.woff2") format("woff2"); font-stretch: 62% 125%; font-weight: 100 900; }
+@font-face { font-family: Archivo; src: url("../app/src/main/assets/fonts/archivo-wdth.woff2") format("woff2"); font-stretch: 62% 125%; font-weight: 100 900; }
 html, body { margin: 0; background: transparent; }
 .b { width: 1280px; height: 720px; display: flex; align-items: center; justify-content: center; gap: 30px; }      /* transparent: the home screen shows apps as logos on its own picture */
 .b .tv { width: 214px; margin-top: -14px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }

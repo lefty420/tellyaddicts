@@ -9864,9 +9864,13 @@
     return (g.art && g.art.s) || '';
   }
   var odBgTimer = null, odLastG = '', odLastS = '';
+  // The background first shown for a title stays its background: its pictures come from several places that answer at different times
+  // (the artwork list, its details, TVmaze, TMDB), and the banner used to swap to the next one a moment later (Midsomer Murders).
+  var odBgPick = {};
   function odSetBg(g) {
     var k = odKnown(g);
     var pic = k && k.back || '', asPoster = false;          // a background (backdrop or fan art), never a poster: none, and the colour stands in
+    if (g && pic) { var pk = g.name; if (odBgPick[pk] && !(g._bkBad && odBgPick[pk] === pic)) pic = odBgPick[pk]; else odBgPick[pk] = pic; }
     var want = g ? g.name + '|' + pic : '';
     if (want === odBgFor) return;
     odBgFor = want;

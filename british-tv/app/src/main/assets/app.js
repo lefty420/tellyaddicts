@@ -4042,7 +4042,7 @@
       var lent = cur.prog && cur.prog.addon;          // an addon's film or episode only borrows a channel to play on: say where it came from instead
       $('sbnum').textContent = lent ? '' : cur.ch.n;
       $('sbosd').textContent = lent ? 'OD' : 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
-      $('sbname').textContent = lent ? (cur.prog.btf ? 'Back to the Future' : 'On Demand') : cur.ch.name;
+      $('sbname').textContent = lent ? (cur.prog.btf ? 'On Demand' : 'Back to the Future') : cur.ch.name;
       $('sbp').textContent = String(100 + cur.ch.n);
       var art = knownArt(cur.prog), sb = $('standby'), me = cur;
       if (!sb.className || /hidden/.test(sb.className)) applyLd();      // a new loading screen: Surprise me picks again
@@ -4799,7 +4799,7 @@
     Object.keys(odData).forEach(function (id) { var r = odData[id]; if (r && r.shows) r.shows = r.shows.filter(function (x) { return LIBROUTE.norm(x.name) !== k; }); });
     odRowsMemo = null;
     dlog('HIDDEN on this TV: ' + name);
-    toast('Hidden: ' + name + '. Gone from On Demand now, and from the guide after Refresh listings. Undo in Options > TV Guide.', 7000);
+    toast('Hidden: ' + name + '. Gone from Back to the Future now, and from the guide after Refresh listings. Undo in Options > TV Guide.', 7000);
     if (odOpen) { odmClose(); if (odView === 'show') odShowView(false); Object.keys(odData).forEach(function (id) { if (/^_g_/.test(id)) delete odData[id]; }); odHero = odHero.filter(function (x) { return LIBROUTE.norm(x.name) !== k; }); odRender(); }
   }
   var unhideArmed = false, unhideTimer = null;
@@ -4834,7 +4834,7 @@
     ];
     var p = b.prog, name = gmName(p), now = Date.now(), live = b.startMs <= now && now < b.endMs;
     var items = [];
-    items.push({ t: 'Episodes', sub: 'Open ' + name + ' in On Demand', f: function () {
+    items.push({ t: 'Episodes', sub: 'Open ' + name + ' in Back to the Future', f: function () {
       gmClose();
       if (odChannels().indexOf(c) < 0) { toast('Nothing on demand for ' + c.name, 3000); return; }
       odOpenUi(true); odJump(c, p);
@@ -5706,17 +5706,17 @@
           return simklApi('GET', '/users/settings').then(function (u) { simkl.name = (u && u.user && u.user.name) || ''; store.set('simkl1', simkl); }, function () { /* the name is only for show */ });
         }).then(function () {
           dlog('SIMKL connected' + (simkl.name ? ' as ' + simkl.name : ''));
-          simklReset(); back(); toast('Simkl connected' + (simkl.name ? ' as ' + simkl.name : '') + '. Your lists are in Back to the Future.', 5000);
+          simklReset(); back(); toast('Simkl connected' + (simkl.name ? ' as ' + simkl.name : '') + '. Your lists are in On Demand.', 5000);
         }, function (e) {
           busy = false;
-          if (/HTTP 401/.test(e.message)) { back(); toast('Simkl did not accept the app ID. Check it in Options > Back to the Future.', 6000); }     // 400: not approved yet, ask again
+          if (/HTTP 401/.test(e.message)) { back(); toast('Simkl did not accept the app ID. Check it in Options > On Demand.', 6000); }     // 400: not approved yet, ask again
         });
       }, (d.interval || 5) * 1000);
     }).then(null, function (e) { toast('Could not get a Simkl sign-in code (' + e.message + '). Check the Simkl app ID.', 5000); dlog('SIMKL sign-in code failed: ' + e.message); });
   }
   function simklMenu() {
     adOpen({ title: 'Simkl', sub: simkl && simkl.name ? 'signed in as ' + simkl.name : 'signed in', back: function () { adClose(); openOpts(); }, foot: ['OK Select', 'Back'], i: 0, rows: [
-      { t: '\u21bb', n: 'Refresh your lists', f: function () { simklReset(); adClose(); openOpts(); toast('Your Simkl lists will load again in Back to the Future', 3500); } },
+      { t: '\u21bb', n: 'Refresh your lists', f: function () { simklReset(); adClose(); openOpts(); toast('Your Simkl lists will load again in On Demand', 3500); } },
       { t: '\u270e', n: 'Change the Simkl app ID', f: function () { keyAsk('simkl'); } },
       { t: '\u2715', n: 'Sign out of Simkl on this TV', f: function () { simkl = null; store.set('simkl1', null); simklReset(); adClose(); openOpts(); toast('Signed out of Simkl', 3000); } }] });
   }
@@ -5759,7 +5759,7 @@
     if (on) odSeen(g.name); else if (seen[k]) { delete seen[k]; store.set('seen1', seen); }
     odRowsMemo = null; if (odOpen) odRender();
     var what = film ? '' : ep && ep.s > 0 ? ' S' + odPad(ep.s) + 'E' + odPad(ep.e) : ' (the whole show)', done = on ? 'Marked as watched' : 'Marked as unwatched';
-    if (!simkl) { toast(done + ' on this TV. Sign in to Simkl (Options > Back to the Future) to keep it there too.', 5000); return; }
+    if (!simkl) { toast(done + ' on this TV. Sign in to Simkl (Options > On Demand) to keep it there too.', 5000); return; }
     var e0 = (g.flat && g.flat[0]) || (g.eps && g.eps[0]) || {}, p = e0.p || {};
     adResolve(g.btf ? g.name : odArtName(g), film, film ? (g.yr || g.year || filmYear(p) || 0) : 0, g.imdb || p.imdb).then(function (r) {
       if (!r || !r.imdb) throw new Error('no IMDb number for it');
@@ -6397,7 +6397,7 @@
     });
     if (window.NativeHttp && NativeHttp.addonInbox) rows.push({ t: '✉', n: 'Add from your phone', s: 'easiest: no typing', d: '', f: btfPhone });
     rows.push({ t: '+', n: 'Add a catalog addon', s: 'type its link', d: '', f: btfAsk });
-    adOpen({ title: 'Catalog addons', sub: adLive().length ? 'Shown in Back to the Future' : 'Their titles play through your addons: add one in Options > Addons',
+    adOpen({ title: 'Catalog addons', sub: adLive().length ? 'Shown in On Demand' : 'Their titles play through your addons: add one in Options > Addons',
              rows: rows, i: keep == null ? 0 : keep, foot: ['OK Choose', 'Back'], empty: '', back: btfBack });
   }
   function btfMenu(i) {
@@ -6425,7 +6425,7 @@
     var why = dup ? 'Already added' : flags.adult ? 'This addon says it is for adults only; those are not allowed here' : !cats.length ? 'It has no film or series catalogs to show' : flags.configurationRequired ? 'This addon needs setting up on its own website first' : '';
     var rows = [{ t: 'Add', n: 'Add “' + m.name + '”', s: m.version ? 'v' + m.version : '', dim: !!why, why: why, f: function () {
       btfAddons.push({ base: base, name: m.name, version: m.version || '', on: true, catalogs: cats, meta: adRes(m, 'meta') });
-      btfSave(); toast(m.name + ' added: see Back to the Future', 3500); btfList(btfAddons.length - 1); } }];
+      btfSave(); toast(m.name + ' added: see On Demand', 3500); btfList(btfAddons.length - 1); } }];
     cats.slice(0, 6).forEach(function (c) { rows.push({ t: c.type === 'series' ? 'Series' : 'Films', n: c.name, dim: true, f: function () {} }); });
     if (cats.length > 6) rows.push({ t: '', n: 'and ' + (cats.length - 6) + ' more', dim: true, f: function () {} });
     rows.push({ t: 'Back', n: 'Cancel', f: function () { btfList(btfAddons.length); } });
@@ -7123,7 +7123,7 @@
   // During an ad break Next reads "Skip adverts" (it always skipped the break there).
   var OB_ALL = ['pp', 'next', 'restart', 'stop', 'gguide', 'gsrc', 'tracks', 'options'];     // every button stays on the bar; only the look is slimmer
   var OB_POP = {
-    gguide: [{ id: 'guide', t: 'TV Guide', key: 'GUIDE' }, { id: 'sched', t: 'Channel schedule' }, { id: 'od', t: 'On Demand' }],
+    gguide: [{ id: 'guide', t: 'TV Guide', key: 'GUIDE' }, { id: 'sched', t: 'Channel schedule' }, { id: 'od', t: 'Back to the Future' }],
     gsrc: [{ id: 'src', t: 'Auto play from addons' }, { id: 'find', t: 'Find sources' }]
   };
   function popRows(g) { return OB_POP[g]; }
@@ -7767,7 +7767,7 @@
     if (id === 'exp') return expOn ? 'On' : 'Off  \u00b7  turn on to use the dimmed rows';
     if (id === 'uisize') return expOn ? UI[uiIdx].label + (uiIdx === 1 ? '  \u00b7  as designed' : '') : 'Turn Experimental on first';
     if (id === 'ldscr') return LD[ldIdx].label;
-    if (id === 'startup') return startBtf ? 'Back to the Future  \u00b7  as Home' : startOdOn ? 'On Demand' : 'EPG  \u00b7  the TV guide';
+    if (id === 'startup') return startBtf ? 'On Demand  \u00b7  your catalogs' : startOdOn ? 'Back to the Future  \u00b7  the classic library' : 'TV guide';
     if (id === 'addons') return addons.length ? addons.length + ' installed  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
     if (id === 'simkl') return !simklId ? 'Not connected  \u00b7  OK to sign in' : simkl ? 'Connected' + (simkl.name ? ' as ' + simkl.name : '') + '  \u00b7  OK for options' : 'Not connected  \u00b7  OK to sign in with a QR code';
     if (id === 'btfcat') return btfAddons.length ? btfAddons.length + ' added  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
@@ -7846,7 +7846,7 @@
     ytOn = !ytOn; store.set('yt1', ytOn ? 'on' : 'off');
     ytP = null; odData = {}; odRowsMemo = null; odKGen++;
     renderOpts();
-    toast(ytOn ? 'YouTube videos are on in On Demand' : 'YouTube videos are off', 3000);
+    toast(ytOn ? 'YouTube videos are on in Back to the Future' : 'YouTube videos are off', 3000);
   }
   function changeMetaKeep(d) {
     metaIdx = (metaIdx + (d < 0 ? META_KEEP.length - 1 : 1)) % META_KEEP.length;
@@ -7890,7 +7890,7 @@
   // one line under the list saying what the highlighted row is for
   var OPT_HELP = {
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
-    btfcat: 'Stremio catalog addons for the Back to the Future tab (after Favourites). Each film or series catalog an addon lists becomes a row there, with its own posters, backgrounds and logos; any year, as the \u201cOnly before 2000\u201d setting does not apply there. Opening a title shows its details and episodes, and playing it asks your stream addons (Options > Addons), so you need at least one of those on. Add one from your phone with the QR code, or type its link (it ends in manifest.json).',
+    btfcat: 'Stremio catalog addons for On Demand, the Home with your catalogs. Each film or series catalog an addon lists becomes a row there, with its own posters, backgrounds and logos; any year, as the \u201cOnly before 2000\u201d setting does not apply there. Opening a title shows its details and episodes, and playing it asks your stream addons (Options > Addons), so you need at least one of those on. Add one from your phone with the QR code, or type its link (it ends in manifest.json).',
     addons: 'Paste the link of a Stremio addon (it ends in manifest.json). Your addons are asked in this order with only the title\u2019s IMDb number. Only direct web links and YouTube play; torrents and downloads never start.',
     ammain: 'With this on, every programme that has an episode number, and every film, is first looked up with your addons while the loading screen says Tuning, and plays from the best link they find. If they find nothing, or the link will not play, the library link plays instead. It plays from the start rather than joining part way through.',
     mc: 'Adds themed channels made from the whole library: movies by genre (action, horror, sci-fi, comedy, thrillers, drama), sci-fi, cops and detectives, quiz and challenge game shows, sitcoms, sketch shows, kids cartoons by era, nursery and teen TV, pop and rock music, soaps, cooking and Christmas comedy, soaps, cartoons and pop. They sit after the usual channels. Turning it on or off restarts the guides.',
@@ -7898,22 +7898,22 @@
     uk: 'Everything shows the whole library. British hides shows the scraper has marked as never shown on UK TV (mostly US drama), and keeps UK-made shows and the US ones that did air here, such as cartoons. Shows it is unsure about stay.',
     depg: 'Fills the channel guides with every episode of each show, from the episode source in Options > Artwork, even where the library has no file. Every programme is looked up with your addons first (the library link is only the fallback), and On Demand lists every episode too. An episode no addon has is skipped. Needs an addon.',
     uisize: 'Makes the whole app a little smaller (room round the edges if your TV cuts them off) or a little bigger (easier to read from the sofa). Normal is how it was designed. It changes at once.',
-    startup: 'EPG opens the TV guide. On Demand opens its home screen. Back to the Future opens straight into it as Home (quickest: no waiting for the guide); its stop on the top menu then opens the usual Home. Takes effect from the next start.',
+    startup: 'On Demand opens your catalogs straight away (the quickest: nothing waits for the guide); its Back to the Future stop on the top menu opens the classic library. Back to the Future opens the classic library\u2019s home, and its On Demand stop opens your catalogs. TV guide opens the guide. Takes effect from the next start.',
     ldscr: 'The TV you see while the app starts. Classic is the little set on a blue screen. Set in the room puts a bigger set in front of blurred artwork. Whole screen makes the picture the TV. Surprise me picks one of those two each start.',
     join: 'For programmes played from your addons (Magic EPG episodes, and everything when Use addons as a main source is on). Off starts them from the beginning. On starts them where the guide says the programme has got to, like a real channel. A slow or unseekable source may take longer to start.',
     adlang: 'Addon results say which language they are in (flags such as the French one, or words like FRENCH, ITA, VOSTFR). English only greys out links that name another language and no English, so they are never auto-played. Links that say nothing about language, and Multi or Dual Audio ones, are kept. Any takes everything.',
     adrec: 'Every source that worked is kept here, so a title you watched before can start again straight away. If a saved link has stopped working, the app looks again by itself.',
     dbgopen: 'Experimental. On: the debug log and Live view addresses carry no code, so the same plain address works every time. Anyone on your home network can then open them, so leave it off unless you are the only one on it. Takes effect from the next time the address is shown.',
-    btftmdb: 'On, Back to the Future uses TMDB for details, artwork, episode names and pictures, cast and trailers. Needs your TMDB key (Options > Artwork). Off, TMDB only fills gaps.',
+    btftmdb: 'On, On Demand uses TMDB for details, artwork, episode names and pictures, cast and trailers. Needs your TMDB key (Options > Artwork). Off, TMDB only fills gaps.',
     adcut: 'Only look for sources for shows and films from before 2000, like the rest of the app.',
-    snowmv: 'How the snow looks on Home and the other On Demand screens. Lighter uses two sheets of flakes instead of four, so moving around stays smoother. Full is the snow as it was.',
-    season: 'A light pixel-art decoration over the TV guide and On Demand that comes and goes with the calendar: snow from 1 November to 6 January. On draws it on both screens in that time; Off never draws it. It stays off while a video plays behind On Demand.',
+    snowmv: 'How the snow looks on On Demand and Back to the Future. Lighter uses two sheets of flakes instead of four, so moving around stays smoother. Full is the snow as it was.',
+    season: 'A light pixel-art decoration over the TV guide, On Demand and Back to the Future that comes and goes with the calendar: snow from 1 November to 6 January. On draws it on both screens in that time; Off never draws it. It stays off while a video plays behind On Demand.',
     theme: 'How the TV guide looks. It only changes when you change it here.',
-    yt: 'Episodes that are not on archive.org but are on YouTube, shown in On Demand. They play without adverts or a sign-in, through the app\u2019s own player, and where an episode has more than one copy the best plays first. Turn this off if they cause trouble.',
+    yt: 'Episodes that are not on archive.org but are on YouTube, shown in Back to the Future. They play without adverts or a sign-in, through the app\u2019s own player, and where an episode has more than one copy the best plays first. Turn this off if they cause trouble.',
     real: 'Lays each channel out like a real week of television: programmes on the hour and half hour, short ones in the morning and at lunchtime, half hours through the early evening, hour-long programmes and films in prime time and on weekend afternoons, and Saturday and Sunday different from the weekdays. A series plays in order, one episode after another. Channels with a plan of their own (News, Saturday Night, Soaps, Drama, Video Shop) keep it. Off is the endless shuffle.',
     mkeep: 'How long artwork and episode details are remembered before they are looked up again. Permanent keeps them until you clear them.',
     mclear: 'Forgets the saved artwork, episode details and downloaded pictures, so they are fetched again fresh. Shows what is stored now.',
-    od: 'Browse every channel\u2019s shows, series and episodes, and play any of them from the start.',
+    od: 'Back to the Future, the classic library: browse every channel\u2019s shows, series and episodes, and play any of them from the start.',
     ar: 'Auto, Smart, 4:3, 16:9, Zoom or Stretch. Auto shows each programme in the ratio it was made in. Smart keeps old 4:3 pictures the right shape and fills the sides with a soft copy of the picture.',
     fx: 'A period look for the picture: VHS softness, vivid colour or extra sharpness. VHS OLED is the VHS look with its lines swapped with the gaps every ten minutes, so an OLED screen wears evenly.',
     gart: 'Posters and backdrops in the guide and on the bar. Off keeps things plain.',
@@ -7921,7 +7921,7 @@
     ads: 'Adverts between programmes, matched to the year of what you are watching. UK first, and never on the BBC.',
     player: 'A few videos have no sound, or will not play at all, in the normal player. When that happens the app can switch to a second, built-in player that handles them. Automatic does this by itself, only for the videos that need it, and remembers them. Never keeps the normal player for everything. Always uses the second player for every video (the VHS and Smart ratio looks do not work with it).',
     buf: 'Downloads the next part of a programme to this device before you reach it, so it keeps playing through slow spells on your internet. A bigger amount copes with slower connections but uses more space. Off plays straight from archive.org.',
-    span: 'How much airtime each channel\u2019s guide is built to cover before it repeats. Shorter picks a varied mix; longer shows more days. On Demand always lists everything.',
+    span: 'How much airtime each channel\u2019s guide is built to cover before it repeats. Shorter picks a varied mix; longer shows more days. Back to the Future always lists everything.',
     keep: 'How often each channel\u2019s line-up of programmes is shuffled into a new running order. Shorter means the guide changes more often.',
     scan: 'Looks up every show in the library that is missing a poster, a backdrop or its episode pictures, and (with a TheTVDB key) every film missing a backdrop, one at a time, with TheTVDB first when a key is entered and TVmaze otherwise. Takes a few minutes the first time. OK again while it runs to cancel. Shows are skipped when they already have everything, so a second scan is quick.',
     epsrc: 'Where episode lists come from (for the Magic EPG experiment). TVmaze needs no key; the others use your keys below.',
@@ -7935,7 +7935,7 @@
     log: 'What failed to play and why, ready to send when something goes wrong.',
     live: 'On: the debug log, the screen and a remote can be opened from a browser on the same Wi-Fi at the address shown here (no code), so a problem can be looked at without sending anything. Once it is on it stays on: it starts again by itself each time the app launches, until you switch it off here.',
     gaps: 'Shows with episodes or seasons missing, set against the episode guide.',
-    simkl: 'Your Simkl lists (Watching, Plan to watch, Watched) as rows in Back to the Future, and what you finish there marked watched on Simkl. Sign in by scanning a QR code with your phone.',
+    simkl: 'Your Simkl lists (Watching, Plan to watch, Watched) as rows in On Demand, and what you finish there marked watched on Simkl. Sign in by scanning a QR code with your phone.',
     hidlist: 'Every show and film hidden on this TV and when, ready to send to the scraper so they can be taken out of the library. Nothing is removed from here.'
   };
   var optsShown = {};     // what each row last said, so a key press only touches the rows that changed
@@ -8371,7 +8371,7 @@
     var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
     var lent = cur.prog && cur.prog.addon;          // an addon's title only borrows a channel: say where it came from instead
     $('onum').textContent = lent ? 'OD' : cur.ch.n;
-    $('ochan').textContent = lent ? (cur.prog.btf ? 'Back to the Future' : 'On Demand') : cur.ch.name;
+    $('ochan').textContent = lent ? (cur.prog.btf ? 'On Demand' : 'Back to the Future') : cur.ch.name;
     // where the picture comes from: a badge beside the channel name
     var sb = osdSource(cur.prog);
     if (sb) { var bd = document.createElement('span'); bd.className = 'srcb ' + sb.c; bd.textContent = sb.t; $('ochan').appendChild(bd); }
@@ -9433,7 +9433,7 @@
   var srPseudo = { id: '_sr', n: '', name: 'Search' }, odQuery = '', odNone = '', odNoneI = 0;   // odNone: the search that found nothing, shown as a page of its own
   function odSearchAsk() {
     guideNeeded('Search');
-    kbOpen({ title: 'Search On Demand', label: 'Search', value: odQuery, save: odSearchRun });
+    kbOpen({ title: 'Search', label: 'Search', value: odQuery, save: odSearchRun });
   }
   function odSearchRun(q) {
     odQuery = q; odNone = '';
@@ -10312,7 +10312,7 @@
     ch.textContent = '';
     var bo = odBarOn(), cur = odBarCur(), ph = !!window.PHONE;
     OD_CHIPS.forEach(function (t, i) { ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t)); });
-    if (!ph) ch.appendChild(odEl('div', 'odchip' + (cur === BTF_CHIP ? ' on' : '') + (bo && odCi === BTF_CHIP ? ' sel' : ''), 'Back to the Future'));
+    if (!ph) ch.appendChild(odEl('div', 'odchip' + (cur === BTF_CHIP ? ' on' : '') + (bo && odCi === BTF_CHIP ? ' sel' : ''), startBtf ? 'Back to the Future' : 'On Demand'));      // the stop to the other Home, named for where it goes
     if (!ph) ch.insertBefore(odGuideEl, ch.children[1] || null);                             // on the TV Guide sits next to Home
     [$('odsrch'), odGuideEl, $('odopts')].forEach(function (el, j) { el.className = 'odchip' + (bo && odCi === 6 + j ? ' sel' : '') + (ph && j ? ' odx' : ''); });
     var sd = $('odside'); sd.textContent = '';
@@ -10450,8 +10450,8 @@
     // is in the banner or under a row, not only once it is opened, so the banner and the details show its plot as films' do.
     if (g && g.btf && !g.more && !g.btfDesc && !odDesc(g) && !g._hyAsk) { g._hyAsk = 1; btfHydrate(g).then(function () { if (odOpen && odView === 'home') odRenderSoon(); }, function () { /* no details: the year and genres stay */ }); }
     if (odKind() === 'btf' && !rows.length) {        // Back to the Future with no catalog addon yet: where to add one
-      $('odh1').textContent = 'Back to the Future'; $('odm').textContent = 'Films and series from Stremio catalog addons';
-      $('odp').textContent = btfAddons.length ? 'Your catalog addons are turned off (Options > Back to the Future).' : 'Add a Stremio catalog addon in Options > Back to the Future: scan the QR code with your phone, or type its link. Its catalogs show here as rows, and play through your addons.';
+      $('odh1').textContent = 'On Demand'; $('odm').textContent = 'Films and series from Stremio catalog addons';
+      $('odp').textContent = btfAddons.length ? 'Your catalog addons are turned off (Options > On Demand).' : 'Add a Stremio catalog addon in Options > On Demand: scan the QR code with your phone, or type its link. Its catalogs show here as rows, and play through your addons.';
     }
     var dots = $('oddots');
     if (top && odHero.length > 1) {
@@ -10855,7 +10855,7 @@
   }
   function odOpenUi(noJump) {
     var chs = odChannels();
-    if (!chs.length && !startBtf) { toast('On Demand is not ready yet', 2500); return; }      // Back to the Future as Home needs no channels
+    if (!chs.length && !startBtf) { toast('Back to the Future is not ready yet', 2500); return; }      // Back to the Future as Home needs no channels
     // opened from the guide with a programme under the cursor: go to that show (or film), as when it is opened from what is playing
     var gjC = null, gjP = null;
     if (guideOpen && !noJump && gChan && gChan.status === 'ready' && gChan.id !== 'adbreak' && gChan.sched) {
@@ -11376,7 +11376,7 @@
   function odmFavCard(c) {
     odm = { mode: 'menu', g: null, i: 0, title: c.name, items: [
       { t: 'Watch live', sub: 'Tune to ' + c.name, f: function () { odmClose(); odWatchLive(c); } },
-      { t: 'Open in On Demand', sub: 'Browse its shows', f: function () { odmClose(); odGFav = false; odGridOpen(); var at = odGridChans().indexOf(c); if (at >= 0) { odGl = at; odGKey = ''; odGridLoad(); } odRender(); } },
+      { t: 'Open in Back to the Future', sub: 'Browse its shows', f: function () { odmClose(); odGFav = false; odGridOpen(); var at = odGridChans().indexOf(c); if (at >= 0) { odGl = at; odGKey = ''; odGridLoad(); } odRender(); } },
       { t: 'Remove from favourites', sub: c.n + '  ' + c.name, f: function () { odmClose(); favToggle(c); odFi = Math.max(0, Math.min(odFi, odFavList().length - 1)); odRender(); } }] };
     odmRender();
   }
@@ -11952,7 +11952,7 @@
     store.set('startup1', nx);
     dlog('START-UP: set to ' + nx + ', saved as ' + JSON.stringify(store.get('startup1')));
     renderOpts();
-    toast(nx === 'btf' ? 'Starts in Back to the Future next time' : nx === 'od' ? 'Starts in On Demand next time' : 'Starts in the TV guide next time', 2600);
+    toast(nx === 'btf' ? 'Starts in On Demand next time' : nx === 'od' ? 'Starts in Back to the Future next time' : 'Starts in the TV guide next time', 2600);
   }
   var FIRST_WAIT = 60000;     // the loading screen stays until every channel has answered, so the guide opens complete and never stalls while channels fill in; this is only the safety limit for a connection that never answers (the guide then opens on what is ready and tunes to the last channel once it is, see lateTune)
   var OD_START_MIN = 2;       // starting in On Demand: channels that must be ready before it opens

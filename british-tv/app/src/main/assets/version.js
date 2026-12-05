@@ -1,15 +1,23 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.42",
-  "version": "0.56.42",
-  "code": 5642,
+  "name": "Alpha 0.56.43",
+  "version": "0.56.43",
+  "code": 5643,
   "date": "2026-12-05",
   "notes": [
-    "**No poster flash when the next card turns wide.** Moving along, the card that takes the wide spot used to show its poster for a moment while its landscape picture faded in. The picture now appears at once, and the landscape pictures of the cards around you are loaded in advance. The card you leave no longer slides off as a poster beside it; it goes at once.",
-    "**A new app icon.** A simple gold TV and the Telly Addicts name in the app's own font, as a clean logo like the other apps on the home screen, instead of the busy cartoon picture."
+    "**Continue watching (and other short rows) no longer empty themselves.** Moving back and forth near the end of a short row dropped a card each time until the row was blank, though nothing was removed from the list.",
+    "**The row below stays still.** Moving along a row, the next row used to jump up and down as each title's description ran to a different number of lines (or had no cast line). The details now always keep the same room."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.42",
+      "date": "2026-12-05",
+      "notes": [
+        "**No poster flash when the next card turns wide.** Moving along, the card that takes the wide spot used to show its poster for a moment while its landscape picture faded in. The picture now appears at once, and the landscape pictures of the cards around you are loaded in advance. The card you leave no longer slides off as a poster beside it; it goes at once.",
+        "**A new app icon.** A simple gold TV and the Telly Addicts name in the app's own font, as a clean logo like the other apps on the home screen, instead of the busy cartoon picture."
+      ]
+    },
     {
       "name": "Alpha 0.56.41",
       "date": "2026-12-05",
@@ -70,14 +78,6 @@ window.RELEASE = {
       "date": "2026-12-04",
       "notes": [
         "**Starting in Back to the Future no longer hangs after it opens.** The guide's 66 channels used to load behind it straight away, and that held the screen still for the first twenty seconds or so. In this start-up mode the guide now waits until something needs it: the usual Home (the Back to the Future stop on the menu), the other tabs, Favourites, Search, the guide or a channel. Back to the Future titles play without it."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.34",
-      "date": "2026-12-04",
-      "notes": [
-        "**Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.",
-        "**The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options."
       ]
     }
   ]

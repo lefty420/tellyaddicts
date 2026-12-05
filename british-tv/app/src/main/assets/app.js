@@ -10146,8 +10146,13 @@
           rowIsCw = x.c === cwPseudo; odDecOn = x.c === srPseudo; odCardRid = x.c.id;
           var mk = function (i) { return x.c.id === '_on' ? odOnCard(x.sh[i], false) : odCard(x.sh[i], false); }, i2;
           for (var q0 = 0; q0 < cards.length; q0++) cards[q0].classList.remove('sel');
-          if (dd > 0) { for (i2 = 0; i2 < dd; i2++) cont.removeChild(cont.firstChild); for (i2 = odDom[wi].start + x.vis; i2 < x.start + x.vis && i2 < x.n; i2++) cont.appendChild(mk(i2)); }
-          else { for (i2 = 0; i2 < -dd; i2++) cont.removeChild(cont.lastChild); for (i2 = odDom[wi].start - 1; i2 >= x.start; i2--) cont.insertBefore(mk(i2), cont.firstChild); }
+          if (dd > 0) { for (i2 = 0; i2 < dd && cont.firstChild; i2++) cont.removeChild(cont.firstChild); }
+          else { for (i2 = odDom[wi].start - 1; i2 >= x.start; i2--) cont.insertBefore(mk(i2), cont.firstChild); }
+          // then the end: exactly the cards from x.start that fit. A short row near its end holds fewer than a full window, and
+          // trimming as if it were full lost a card on every move back (Continue watching emptied itself).
+          var fit = Math.min(x.vis, x.n - x.start);
+          while (cont.children.length > fit) cont.removeChild(cont.lastChild);
+          for (i2 = x.start + cont.children.length; cont.children.length < fit; i2++) cont.appendChild(mk(i2));
           rowIsCw = false; odDecOn = false; odCardRid = '';
           odDom[wi].start = x.start; odDom[wi].sel = -1; old = -1;
           if (!flip) odSlide(cont.children, dd * (x.c.id === '_on' ? 18.4 : 13.1), 'vw');
@@ -10249,8 +10254,12 @@
   /** The new look on the TV: in the rows, the details sit just under the highlighted row and the next row waits below them. */
   function odPlaceInfo(top) {
     var hero = $('odhero'), r0 = $('odrows').firstChild;
-    if (window.PHONE || top || !r0) { hero.style.top = ''; if (r0) r0.style.marginBottom = ''; return; }
+    if (window.PHONE || top || !r0) { hero.style.top = ''; $('odp').style.minHeight = $('odp').style.maxHeight = ''; if (r0) r0.style.marginBottom = ''; return; }
     var u = window.innerHeight / 100, rows = $('odrows'), at = rows.offsetTop + r0.offsetTop + r0.offsetHeight + 2.5 * u;
+    // The same room for every title (three lines of description, one of cast, shown or not), so the row below never moves
+    // when a description runs to fewer lines.
+    var p = $('odp'), cs = getComputedStyle(p), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    p.style.minHeight = p.style.maxHeight = Math.ceil(3 * lh) + 'px';
     hero.style.top = Math.round(at) + 'px';
     r0.style.marginBottom = Math.round(hero.offsetHeight + 5 * u) + 'px';
   }

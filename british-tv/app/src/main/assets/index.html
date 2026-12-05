@@ -1375,6 +1375,10 @@
   #od.odnl:not(.odtop) #odp { -webkit-line-clamp: 3; }
   #od.odnl:not(.odtop) #odbar { opacity: 0; }      /* in the rows the menu steps away, as the row heading takes the top */
   #odhc { display: none; }
+  /* In the rows the details under the highlighted row are always the same height, whatever has loaded (the ratings chips arrive a
+     moment after the year) and whether there is a cast line, so the row below never moves. The description is held at three lines in app.js. */
+  html:not(.phone) #od.odnl:not(.odtop) #odm { height: calc(3 * var(--u)); align-items: center; }
+  html:not(.phone) #od.odnl:not(.odtop) #odhc { display: block; height: calc(2.8 * var(--u)); margin-top: calc(1 * var(--u)); }
   #od.odnl #odhc:not(:empty) { display: block; margin-top: calc(1 * var(--u)); font-size: calc(2.2 * var(--u)); color: #b8c0d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #od.odnl #odm { white-space: nowrap; overflow: hidden; }
   .odscore { display: inline-block; margin-left: calc(1 * var(--uw)); padding: calc(.2 * var(--u)) calc(.7 * var(--uw)); border-radius: calc(2 * var(--u)); background: rgba(255,255,255,.12); font-weight: 700; }

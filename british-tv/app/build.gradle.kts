@@ -10,8 +10,8 @@ android {
         applicationId = "app.britishtv"
         minSdk = 22
         targetSdk = 34
-        versionCode = 5650
-        versionName = "0.56.50"
+        versionCode = 5651
+        versionName = "0.56.51"
         // ARM only: the TVs are ARM (SHIELD arm64, Google TV Streamer 32-bit armeabi-v7a). The x86 copies of the FFmpeg
         // decoder were only for the Android emulator, which is not used.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -67,6 +67,7 @@ dependencies {
     // (AC3, E-AC3, DTS, TrueHD ...) that the web view's player lacks. The decoders are GPL-3.0: see the licence note
     // in the README. Keep the two on matching Media3 versions.
     implementation("androidx.media3:media3-exoplayer:1.5.0")
+    implementation("androidx.media3:media3-exoplayer-hls:1.5.0")      // Freeview: the live channels are HLS
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1")
 
     // YouTube: asks YouTube straight from the device (YoutubeResolver.java and NewPipeSource.java), the way the NewPipe app does.

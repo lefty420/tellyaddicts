@@ -8663,7 +8663,7 @@
   window.addEventListener('pointerdown', uiTouched, true);
   setInterval(function () {
     if (!started || Date.now() - uiAt < 300000) return;
-    var still = guideOpen || odOpen || osdOpen || optsOpen || infoOpen || relOpen || !!tt || !!cs || !!gm || quitOpen || !!(cur && v.paused);      // a paused frame is the stillest picture of all
+    var still = guideOpen || (odOpen && !fvN) || osdOpen || optsOpen || infoOpen || relOpen || !!tt || !!cs || !!gm || quitOpen || !!(cur && v.paused);      // a paused frame is the stillest picture of all
     document.body.classList.toggle('idle-dim', !!still);
   }, 20000);
   var lastKeyAt = 0;
@@ -9462,11 +9462,11 @@
   // are loaded, one channel at a time, so opening On Demand never builds everything at once.
   var OD_CHIPS = ['Home', 'Shows', 'Films', 'Kids', 'Channels', 'Favourites'], OD_TOOLS = ['Search', 'Guide', 'Options'];
   /** The stops on the top bar that exist here: all nine on TV; on a phone the rail has the rest. */
-  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 7, 1, 2, 3, 4, 5, BTF_CHIP, 6, 8]; }      // Back to the Future sits after Favourites (TV only)      // on the TV the bar reads Home, Guide, Shows, Films, Kids, Channels, Favourites, then Search and Options
+  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 7, 1, 2, 3, 4, FV_CHIP, 5, BTF_CHIP, 6, 8]; }      // Freeview after Channels (TV only)      // Back to the Future sits after Favourites (TV only)      // on the TV the bar reads Home, Guide, Shows, Films, Kids, Channels, Favourites, then Search and Options
   /** The bar has focus: on the home page, in Browse, or in Favourites. */
-  function odBarOn() { return odView === 'home' ? odZn === 'chips' : odView === 'grid' ? odGz === 'bar' : odView === 'fav' ? odFz === 'bar' : false; }
+  function odBarOn() { return odView === 'home' ? odZn === 'chips' : odView === 'grid' ? odGz === 'bar' : odView === 'fav' ? odFz === 'bar' : odView === 'fv' ? fvZ === 'bar' : false; }
   /** Which tab is the current one. */
-  function odBarCur() { return odView === 'grid' ? 4 : odView === 'fav' ? 5 : odChip; }
+  function odBarCur() { return odView === 'grid' ? 4 : odView === 'fav' ? 5 : odView === 'fv' ? FV_CHIP : odChip; }
   var OD_GENRES = [
     { id: '_g_drama', name: 'Drama', k: 'tv', ch: ['drama', 'usdrama', 'mc_crime', 'mc_period', 'mc_action_tv', 'mc_scifi'] },
     { id: '_g_mix', name: 'A bit of everything', k: 'mix', mix: 60, ch: ['drama', 'sitcoms', 'gameshows', 'comedy', 'usdrama', 'soaps', 'cooking', 'entertainment', 'tv70s', 'tv80s', 'tv90s', 'mc_scifi', 'mc_crime', 'mc_period', 'mc_sketch', 'mc_toons_classic', 'mc_xmas_comedy', 'videoshop', 'mc_horror', 'mc_comedy_movies', 'mc_thriller', 'kidsmovies'] },      // no music channels: Music TV is not on Home
@@ -10120,8 +10120,8 @@
     $('odload').className = odOpen && odBusy ? '' : 'hidden';      // never for the home page: it draws at once and the rows fill in
     $('od').classList.toggle('railfocus', odZn === 'rail' && (odView === 'home' || odView === 'fav' || odView === 'grid'));
     odRenderBar();
-    $('odbar').style.display = odView === 'home' || (!window.PHONE && (odView === 'grid' || odView === 'fav')) ? '' : 'none'; $('odside').style.display = odView === 'home' || odView === 'fav' || odView === 'grid' ? '' : 'none';
-    if (odView === 'show') odRenderShow(); else if (odView === 'grid') odRenderGrid(); else if (odView === 'fav') odRenderFav(); else if (odView === 'wall') btfWallRender(); else odRenderHome();
+    $('odbar').style.display = odView === 'home' || (!window.PHONE && (odView === 'grid' || odView === 'fav' || odView === 'fv')) ? '' : 'none'; $('odside').style.display = odView === 'home' || odView === 'fav' || odView === 'grid' ? '' : 'none';
+    if (odView === 'show') odRenderShow(); else if (odView === 'grid') odRenderGrid(); else if (odView === 'fav') odRenderFav(); else if (odView === 'wall') btfWallRender(); else if (odView === 'fv') odRenderFv(); else odRenderHome();
     posterLook(odView === 'show' || (odView === 'home' && odZn === 'rows') ? odSel().g : odView === 'grid' && odGz === 'grid' ? (odGShows() || [])[odGp] : null);
     var nm = odView === 'home' && odNone;
     $('odnomatch').className = nm ? '' : 'hidden'; $('odrows').style.visibility = $('odhero').style.visibility = nm ? 'hidden' : '';
@@ -10133,6 +10133,7 @@
       : odView === 'grid' && odGz === 'rail' ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Open'], ['Back', 'Close']]
       : odView === 'grid' ? [['\u25b2 \u25bc \u25c0 \u25b6', 'Move'], ['OK', 'Open'], ['Back', 'Home']]
       : odView === 'fav' && odFz === 'rail' ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Open'], ['Back', 'Close']]
+      : odView === 'fv' ? [['\u25b2 \u25bc', 'Channels'], ['0-9', 'Channel number'], ['OK', 'Watch'], ['Back', 'Home']]
       : odView === 'fav' ? (odFavList().length ? [['OK', 'Watch live'], ['Hold OK', 'Menu'], ['\u25b2 \u25bc \u25c0 \u25b6', 'Move'], ['Back', 'Home']] : [['\u25c0 \u25b6', 'Choose'], ['OK', 'Select'], ['Back', 'Home']])
       : nm ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Select'], ['Back', 'Browse']]
       : odZn === 'rail' ? [['\u25b2 \u25bc', 'Choose'], ['OK', 'Open'], ['Back', 'Close']]
@@ -10311,7 +10312,10 @@
     if (odGuideEl.parentNode === ch) $('odtools').insertBefore(odGuideEl, $('odopts'));       // back in its place before the tabs are drawn again
     ch.textContent = '';
     var bo = odBarOn(), cur = odBarCur(), ph = !!window.PHONE;
-    OD_CHIPS.forEach(function (t, i) { ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t)); });
+    OD_CHIPS.forEach(function (t, i) {
+      ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t));
+      if (i === 4 && !ph) ch.appendChild(odEl('div', 'odchip' + (cur === FV_CHIP ? ' on' : '') + (bo && odCi === FV_CHIP ? ' sel' : ''), 'Freeview'));
+    });
     if (!ph) ch.appendChild(odEl('div', 'odchip' + (cur === BTF_CHIP ? ' on' : '') + (bo && odCi === BTF_CHIP ? ' sel' : ''), startBtf ? 'Back to the Future' : 'On Demand'));      // the stop to the other Home, named for where it goes
     if (!ph) ch.insertBefore(odGuideEl, ch.children[1] || null);                             // on the TV Guide sits next to Home
     [$('odsrch'), odGuideEl, $('odopts')].forEach(function (el, j) { el.className = 'odchip' + (bo && odCi === 6 + j ? ' sel' : '') + (ph && j ? ' odx' : ''); });
@@ -10796,6 +10800,7 @@
     $('odgrid').className = v === 'grid' ? '' : 'hidden';
     $('odfav').className = v === 'fav' ? '' : 'hidden';
     $('odwall').className = v === 'wall' ? '' : 'hidden';
+    $('odfv').className = v === 'fv' ? '' : 'hidden';
   }
   /** Going onto a show's page remembers where it came from (hero, Browse); Back there puts it all back. */
   function odShowView(on) {
@@ -10968,7 +10973,7 @@
   }
   function odClose(restore) {
     guideNeeded('left On Demand');
-    trailerStop(); trG = null; bpTrailerStop(); trNativeStop(); trPutBack(restore);
+    trailerStop(); trG = null; bpTrailerStop(); trNativeStop(); fvStop(); trPutBack(restore);
     if (!restore) playFrom = 'od';
     if (!restore && odOpen && !odPlaced) odMark();      // leaving for playback: Back can put the page back as it was (not when leaving for the guide)
     odPipOff();
@@ -11055,6 +11060,7 @@
     else if (k === 'ArrowDown') {
       if (odView === 'grid') odGz = 'list';
       else if (odView === 'fav') odFz = 'cards';
+      else if (odView === 'fv') fvZ = 'list';
       else { odZn = odHero.length ? 'hero' : 'rows'; if (odZn === 'rows') odEnter(); }
     } else if (ok) {
       var i = odCi;
@@ -11062,6 +11068,7 @@
       if (i < 4 || i === BTF_CHIP) { if (odView !== 'home') { odSetView('home'); odGz = 'list'; odFz = 'cards'; odHeroI = 0; } odZn = 'chips'; odSetChip(i); return true; }
       if (i === 4) { if (odView === 'grid') { odGz = 'list'; odRender(); return true; } odZn = 'rows'; odFz = 'cards'; odGridOpen(); odGz = 'bar'; odRender(); return true; }
       if (i === 5) { if (odView === 'fav') { odFz = 'cards'; odRender(); return true; } odZn = 'rows'; odFavOpen(); odFz = 'bar'; odRender(); return true; }
+      if (i === FV_CHIP) { if (odView === 'fv') fvZ = 'list'; else fvOpen(); odRender(); return true; }
       if (i === 6) { odSearchAsk(); return true; }
       odClose(false); if (i === 7) openGuide(); else openOpts();
       return true;
@@ -11092,6 +11099,7 @@
     var kn = Date.now(); odKeyGap = kn - odKeyPrev; odKeyPrev = kn;
     odZoomOff();
     if (odm) return k === 'Info' ? true : odmKey(k);
+    if (odView === 'fv') return fvKey(k);
     if (k === 'Menu' || k === 'ContextMenu' || k === 'Info') {      // a held OK arrives as Info (see MainActivity)
       if (odView === 'home' && odZn === 'hero') { odOpenHero(); return true; }
       if (odView === 'home' && odZn === 'rows' && !odNone) { var q = odSel().g; if (q && q.onnow) odmOnNow(q); else if (q) odmOpen(); }
@@ -11302,6 +11310,150 @@
     }
     odRender();
     return true;
+  }
+  // ---- Freeview: live channels with an official open stream (freeview.js) at their Freeview numbers, listings from Sky's
+  // public feed, played full screen in the app's own player. Up and Down change channel, OK shows what is on, Back returns.
+  var FV_CHIP = 10, FV_ROWS = 7;
+  var fvI = 0, fvZ = 'list', fvEv = {}, fvAt = 0, fvN = null, fvGen = 950000, fvBarT = null, fvDig = '', fvDigT = null;
+  function fvList() { return window.FREEVIEW || []; }
+  function fvDay(ms) { var d = new Date(ms); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  /** Today's and tomorrow's listings, fetched at most every two hours. */
+  function fvLoad() {
+    if (Date.now() - fvAt < 7200000) return;
+    fvAt = Date.now();
+    var sids = fvList().filter(function (c) { return c.sky; }).map(function (c) { return c.sky; }).join(','), got = {};
+    Promise.all([0, 1].map(function (d) {
+      // fetched by the page itself (Sky allows it): the app's own requests only go to the sites the guide uses
+      return fetch('https://awk.epgsky.com/hawk/linear/schedule/' + fvDay(Date.now() + d * 86400000) + '/' + sids).then(function (r) { return r.json(); }).then(function (j) {
+        (j.schedule || []).forEach(function (sc) {
+          got[sc.sid] = (got[sc.sid] || []).concat((sc.events || []).map(function (e) { return { t: e.t, s: e.st * 1000, e: (e.st + e.d) * 1000, sy: e.sy || '' }; }));
+        });
+      }, function (e) { dlog('FREEVIEW: listings failed: ' + (e && e.message)); });
+    })).then(function () {
+      if (Object.keys(got).length) fvEv = got; else fvAt = 0;          // nothing came: try again next time
+      if (odOpen && odView === 'fv') odRender();
+      if (fvN) fvBanner(true, true);
+    });
+  }
+  /** What is on now and next on a channel (nulls when Sky does not list it). */
+  function fvNow(c) {
+    var ev = (c.sky && fvEv[c.sky]) || [], t = Date.now();
+    for (var i = 0; i < ev.length; i++) if (ev[i].s <= t && t < ev[i].e) {
+      var end = ev[i].e;
+      return { now: ev[i], next: ev.filter(function (x) { return x.s >= end; }).sort(function (a, b) { return a.s - b.s; })[0] || null };
+    }
+    return { now: null, next: null };
+  }
+  function fvLogo(c) {
+    var lg = odEl('span', 'fvl');
+    if (c.logo) { var im = document.createElement('img'); im.src = window.FREEVIEW_LOGOS + c.logo + '.png'; im.alt = c.name; lg.appendChild(im); }
+    else lg.textContent = c.name;
+    return lg;
+  }
+  /** The programme lines: title, times and next, with how far through it is. */
+  function fvWhat(c, box) {
+    var w = fvNow(c);
+    box.appendChild(odEl('b', '', w.now ? w.now.t : c.name));
+    box.appendChild(odEl('small', '', w.now ? fmtTime(w.now.s) + ' – ' + fmtTime(w.now.e) + (w.next ? '    Next  ' + fmtTime(w.next.s) + '  ' + w.next.t : '') : 'Live'));
+    if (w.now) { var pg = odEl('div', 'odpg'), bar = odEl('i'); bar.style.width = Math.max(0, Math.min(100, Math.round(100 * (Date.now() - w.now.s) / (w.now.e - w.now.s)))) + '%'; pg.appendChild(bar); box.appendChild(pg); }
+    return w;
+  }
+  function fvOpen() { odSetView('fv'); fvZ = 'list'; fvLoad(); }
+  function odRenderFv() {
+    odSetBg(null);
+    var box = $('odfv'), cs = fvList(); box.textContent = '';
+    fvI = Math.max(0, Math.min(fvI, cs.length - 1));
+    var top = Math.max(0, Math.min(fvI - 3, cs.length - FV_ROWS)), sel = null;
+    for (var i = top; i < Math.min(cs.length, top + FV_ROWS); i++) {
+      var r = odEl('div', 'fvr' + (i === fvI ? ' on' : '') + (i === fvI && fvZ === 'list' ? ' sel' : ''));
+      r.appendChild(odEl('span', 'fvn', String(cs[i].n)));
+      r.appendChild(fvLogo(cs[i]));
+      var tx = odEl('div', 'fvt'), w = fvWhat(cs[i], tx);
+      r.appendChild(tx); box.appendChild(r);
+      if (i === fvI) sel = w;
+    }
+    box.appendChild(odEl('p', 'fvd', sel && sel.now && sel.now.sy ? sel.now.sy : ''));
+  }
+  /** Digits pick a channel by its Freeview number, as on a Freeview box. */
+  function fvDigit(k, play) {
+    fvDig = (fvDig + k).slice(-3); clearTimeout(fvDigT);
+    var cs = fvList(), want = +fvDig, at = -1;
+    for (var i = 0; i < cs.length; i++) if (cs[i].n === want) at = i;
+    if (at >= 0) { fvI = at; if (play) fvPlay(at); }
+    toast(fvDig + (at >= 0 ? '  ' + cs[at].name : ''), 1500);
+    fvDigT = setTimeout(function () { fvDig = ''; }, 1500);
+  }
+  function fvKey(k) {
+    var back = k === 'GoBack' || k === 'Escape' || k === 'Backspace', ok = k === 'Enter' || k === ' ', cs = fvList();
+    if (fvN) return fvKeyLive(k, back, ok);
+    if (k.length === 1 && k >= '0' && k <= '9') { fvDigit(k, false); odRender(); return true; }
+    if (fvZ === 'bar') {
+      if (back) { odSetView('home'); odZn = 'chips'; odCi = odChip; odRender(); return true; }
+      return odBarKey(k);
+    }
+    if (back) { odSetView('home'); odZn = 'chips'; odCi = odChip; }
+    else if (k === 'ArrowUp') { if (fvI > 0) fvI--; else { fvZ = 'bar'; odCi = FV_CHIP; } }
+    else if (k === 'ArrowDown') fvI = Math.min(cs.length - 1, fvI + 1);
+    else if (k === 'ChannelUp') fvI = Math.max(0, fvI - FV_ROWS);
+    else if (k === 'ChannelDown') fvI = Math.min(cs.length - 1, fvI + FV_ROWS);
+    else if (ok) { fvPlay(fvI); return true; }
+    odRender(); return true;
+  }
+  function fvKeyLive(k, back, ok) {
+    var n = fvList().length;
+    if (back) fvStop();
+    else if (k === 'ArrowUp' || k === 'ChannelUp') fvPlay((fvI + 1) % n);           // up: the next channel number, as live TV does here
+    else if (k === 'ArrowDown' || k === 'ChannelDown') fvPlay((fvI + n - 1) % n);
+    else if (k.length === 1 && k >= '0' && k <= '9') fvDigit(k, true);
+    else if (ok || k === 'Info' || k === 'ArrowLeft' || k === 'ArrowRight') fvBanner(true);
+    return true;
+  }
+  (function () {
+    var prev = window.__np;
+    window.__np = function (gen, type, a, b, c) {
+      if (fvN && gen === fvN.gen) { fvEvent(type, a); return; }
+      if (prev) prev(gen, type, a, b, c);
+    };
+  })();
+  function fvPlay(i) {
+    var c = fvList()[i];
+    if (!c) return;
+    if (!trNativeOk()) { toast('Freeview needs the app’s own player', 3000); return; }
+    trNativeStop(true);
+    try { if (!v.paused) v.pause(); } catch (e) { /* nothing playing */ }
+    fvI = i; fvN = { gen: ++fvGen, c: c };
+    try { NativeHttp.npOpen(c.url, 0, fvN.gen); NativeHttp.npMute(false); } catch (e) { fvN = null; return; }
+    trHole(null);                                    // the whole screen: the page steps aside for the picture
+    fvBanner(true);
+    dlog('FREEVIEW: ' + c.n + ' ' + c.name);
+  }
+  function fvEvent(type, a) {
+    if (type !== 'error' && type !== 'ended') return;
+    var c = fvN.c;
+    dlog('FREEVIEW: ' + c.name + ' ' + type + ' ' + (a || ''));
+    fvStop();
+    toast(c.name + (type === 'error' ? ' would not play just now' : ' has stopped'), 3500);
+  }
+  function fvStop() {
+    if (!fvN) return;
+    fvN = null;
+    try { NativeHttp.npStop(); NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ }
+    var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull'); od.classList.remove('trbg');
+    document.body.classList.remove('trnp'); document.documentElement.classList.remove('trnp');
+    fvBanner(false);
+    if (odOpen) odRender();
+  }
+  /** The banner over the picture: number, logo, what is on and next. It goes after five seconds. */
+  function fvBanner(on, keep) {
+    var b = $('fvbar'); clearTimeout(fvBarT);
+    if (!on || !fvN) { b.className = 'hidden'; return; }
+    if (keep && b.className === 'hidden') return;          // listings arriving while it is away do not bring it back
+    b.textContent = '';
+    b.appendChild(odEl('span', 'fvn', String(fvN.c.n)));
+    b.appendChild(fvLogo(fvN.c));
+    var tx = odEl('div', 'fvt'); fvWhat(fvN.c, tx); b.appendChild(tx);
+    b.className = '';
+    fvBarT = setTimeout(function () { b.className = 'hidden'; }, 5000);
   }
   // ---- the Favourites screen: the favourite channels with what is on now and next, and the shows of the one in focus
   var odFi = 0, odFz = 'cards', odFp = 0, odFb = 0, odFm = 0;     // odFb: the button on the empty page

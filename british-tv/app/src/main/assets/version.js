@@ -1,14 +1,21 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.50",
-  "version": "0.56.50",
-  "code": 5650,
+  "name": "Alpha 0.56.51",
+  "version": "0.56.51",
+  "code": 5651,
   "date": "2026-12-05",
   "notes": [
-    "**The two Homes have their right names.** On Demand is the Home with your catalogs, Simkl and trailers (the default); Back to the Future is the classic library. Options > Start up in now offers On Demand, Back to the Future and TV guide, each starting where its name says (your setting is unchanged). The Options section for catalogs, Simkl and TMDB is called On Demand, the top menu's stop to the other Home is named for where it goes, and the guide's button and the messages follow suit."
+    "**Freeview, on the top menu.** A new stop after Channels lists the Freeview channels that have an official open stream, at their Freeview numbers: BBC One, Two, Three and Four, QVC, TJC, Blaze, HobbyMaker, CBBC, CBeebies, Pop, Tiny Pop, Pop Up, BBC News and BBC Parliament. Each shows its logo, what is on now with how far through it is, and what is next, from Sky's public listings. OK plays the channel full screen in the app's own player; Up and Down change channel, the number keys go straight to a channel, OK shows what is on, and Back returns to the list. BBC channels need a TV licence."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.50",
+      "date": "2026-12-05",
+      "notes": [
+        "**The two Homes have their right names.** On Demand is the Home with your catalogs, Simkl and trailers (the default); Back to the Future is the classic library. Options > Start up in now offers On Demand, Back to the Future and TV guide, each starting where its name says (your setting is unchanged). The Options section for catalogs, Simkl and TMDB is called On Demand, the top menu's stop to the other Home is named for where it goes, and the guide's button and the messages follow suit."
+      ]
+    },
     {
       "name": "Alpha 0.56.49",
       "date": "2026-12-05",
@@ -77,14 +84,6 @@ window.RELEASE = {
       "notes": [
         "**Continue watching (and other short rows) no longer empty themselves.** Moving back and forth near the end of a short row dropped a card each time until the row was blank, though nothing was removed from the list.",
         "**The row below stays still.** Moving along a row, the next row used to jump up and down as each title's description ran to a different number of lines (or had no cast line). The details now always keep the same room."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.42",
-      "date": "2026-12-05",
-      "notes": [
-        "**No poster flash when the next card turns wide.** Moving along, the card that takes the wide spot used to show its poster for a moment while its landscape picture faded in. The picture now appears at once, and the landscape pictures of the cards around you are loaded in advance. The card you leave no longer slides off as a poster beside it; it goes at once.",
-        "**A new app icon.** A simple gold TV and the Telly Addicts name in the app's own font, as a clean logo like the other apps on the home screen, instead of the busy cartoon picture."
       ]
     }
   ]

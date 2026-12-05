@@ -10062,19 +10062,30 @@
    *  highlighted, and every other card is a poster. Moving along, the next card takes the wide spot at once while the row glides
    *  (odFlipTo), so the highlight never starts as a poster and then grows. */
   function odWideSet(cont, inRows) {
-    var cards = cont.children;
+    var cards = cont.children, at = -1;
+    for (var k = 0; k < cards.length; k++) if (cards[k].classList.contains('sel')) at = k;
     for (var i = 0; i < cards.length; i++) {
+      // the card you have just left (kept off the left edge) is hidden at once: sliding off as a poster showed beside the new wide card
+      cards[i].classList.toggle('odgone', at > 0 && i < at);
       var el = cards[i], on = inRows && el.classList.contains('sel') && el.hasAttribute('data-bk');
       if (on === el.classList.contains('wide')) continue;
-      el.classList.toggle('wide', on);
-      var lay = on && el.animate && el.querySelector('.odbk');
-      if (lay) try { lay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); } catch (e) { /* no animation */ }
+      el.classList.toggle('wide', on);      // no fade: fading the landscape in let the poster underneath show for a moment
+      if (on) for (var j = i - 1; j <= i + 2; j++) odBkWarm(cards[j]);
     }
+  }
+  /** Fetch and decode a card's landscape picture ahead of time, so when it becomes the wide card the picture is already there
+   *  (a hidden picture is not loaded until it shows). */
+  var odBkDone = {};
+  function odBkWarm(el) {
+    var lay = el && el.querySelector && el.querySelector('.odbk'), m = lay && /url\("?([^")]+)"?\)/.exec(lay.style.backgroundImage);
+    if (!m || odBkDone[m[1]]) return;
+    odBkDone[m[1]] = 1;
+    var im = new Image(); im.src = m[1]; if (im.decode) im.decode().catch(function () { /* shows when it loads */ });
   }
   function odWideArm(inRows) {
     if (window.PHONE) return;
     var rows = document.querySelectorAll('#odrows .odcards');
-    for (var i = 0; i < rows.length; i++) odWideSet(rows[i], inRows);
+    for (var i = 0; i < rows.length; i++) { odWideSet(rows[i], inRows); for (var j = 0; j < 4; j++) odBkWarm(rows[i].children[j]); }      // the rows above and below too: moving up or down lands on one of their first cards
   }
   /** The card kept before the highlight sits just off the left edge (the row is trimmed there). */
   function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 15.1667) + 'vw)' : ''; }

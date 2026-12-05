@@ -1,16 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.41",
-  "version": "0.56.41",
-  "code": 5641,
+  "name": "Alpha 0.56.42",
+  "version": "0.56.42",
+  "code": 5642,
   "date": "2026-12-05",
   "notes": [
-    "**The highlighted card is always the wide picture.** On Back to the Future and On Demand rows, the card you are on shows its landscape picture and title logo from the moment you land on it, and every other card is a poster. Moving along, the next card takes the wide spot straight away while the row glides, instead of starting as a poster and growing half a second later.",
-    "**Trailers no longer freeze a few seconds in.** YouTube sends a trailer in bursts with long gaps between them; the player started with only 2.5 seconds in hand, so the first gap froze the picture. Trailers now wait until 20 seconds are in hand before they start. And a trailer that does stop coming now steps aside to the picture as intended (a timing slip had kept that from ever happening).",
-    "**The yellow highlight is no longer cut off on the left** of the first card in a row."
+    "**No poster flash when the next card turns wide.** Moving along, the card that takes the wide spot used to show its poster for a moment while its landscape picture faded in. The picture now appears at once, and the landscape pictures of the cards around you are loaded in advance. The card you leave no longer slides off as a poster beside it; it goes at once.",
+    "**A new app icon.** A simple gold TV and the Telly Addicts name in the app's own font, as a clean logo like the other apps on the home screen, instead of the busy cartoon picture."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.41",
+      "date": "2026-12-05",
+      "notes": [
+        "**The highlighted card is always the wide picture.** On Back to the Future and On Demand rows, the card you are on shows its landscape picture and title logo from the moment you land on it, and every other card is a poster. Moving along, the next card takes the wide spot straight away while the row glides, instead of starting as a poster and growing half a second later.",
+        "**Trailers no longer freeze a few seconds in.** YouTube sends a trailer in bursts with long gaps between them; the player started with only 2.5 seconds in hand, so the first gap froze the picture. Trailers now wait until 20 seconds are in hand before they start. And a trailer that does stop coming now steps aside to the picture as intended (a timing slip had kept that from ever happening).",
+        "**The yellow highlight is no longer cut off on the left** of the first card in a row."
+      ]
+    },
     {
       "name": "Alpha 0.56.40",
       "date": "2026-12-04",
@@ -70,17 +78,6 @@ window.RELEASE = {
       "notes": [
         "**Start in Back to the Future** (Options > Experimental > Start-up: EPG, On Demand, or Back to the Future). Back to the Future becomes Home: its catalogs need no channels, so the app opens straight into it without waiting for the guide. Its stop on the top menu then opens the usual Home (On now, Continue watching, the genre rows) with the time-travel jump, while the guide finishes loading behind it.",
         "**The top menu wraps round:** right from Options goes to Home, and left from Home goes to Options."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.33",
-      "date": "2026-12-04",
-      "notes": [
-        "**On Demand has the new look too.** Every show and film opens the same page as Back to the Future: the backdrop across the screen, its logo, details, genres, summary and cast, a big Play with round buttons (Sources, Trailer, Favourites, More), and further down the episodes as big pictures with each one's name, date, length and summary, the cast as round photos (OK opens the person and what else they are in), and More like this. With a TMDB key, a show's cast and similar shows, a film's cast photos, scores and trailers come from TMDB.",
-        "**On Demand's rows match Back to the Future:** bigger posters, the highlighted one first and widened to its backdrop and logo, its details under the row, the backdrop across the whole screen.",
-        "On now keeps its smaller landscape cards (the bigger posters are for the other rows), and every row now ends on the same line: six posters fill exactly the width of On now's five cards.",
-        "**Home's big picture follows On now:** it turns over through what is on each channel now, and OK on it watches that channel.",
-        "The sources page keeps the cast line on screen (the details stay on one line and the summary on three)."
       ]
     }
   ]

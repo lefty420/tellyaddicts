@@ -10065,24 +10065,34 @@
   /** A row moving on the TV, the smooth way: note where each card is, change the row, then let each card glide from where it was to where
    *  it now is (only transforms, which the TV draws cheaply). Cards keep their resting size throughout, so nothing snaps when the glide ends. */
   function odFlipFrom(cards) {
+    // A press during a glide: the last glide is finished at once first, so this one starts from where the cards really are and moves one
+    // place. Measuring them mid-glide carried the lag into every new glide, and holding a direction slid the whole row off the screen.
+    for (var f = 0; f < cards.length; f++) if (cards[f].getAnimations) cards[f].getAnimations().forEach(function (a) { if (a.id === 'odflip') a.finish(); });
     var m = new Map();
     for (var i = 0; i < cards.length; i++) m.set(cards[i], cards[i].getBoundingClientRect().left);
     return m;
   }
   function odFlipTo(cards, before, fixed) {
     if (!cards[0] || !cards[0].animate) return;
-    var now = Date.now(), dur = fixed || (now - odSlideAt < 220 ? 120 : 200), shift = null, moves = [];
+    // Held down, presses come faster than a glide: each glide then lasts until the next press and runs at an even speed, so the row
+    // moves continuously instead of starting and stopping on every press.
+    var now = Date.now(), gap = now - odSlideAt, held = !fixed && gap < 220, dur = fixed || (held ? Math.max(60, gap) : 200), shift = null, moves = [];
+    var step = window.innerWidth * 0.151667;                               // one poster and its gap
     if (!fixed) odSlideAt = now;
     for (var i = 0; i < cards.length; i++) {
       var el = cards[i], was = before.get(el), at = el.getBoundingClientRect().left;
-      if (was !== undefined && shift === null) shift = was - at;
+      if (was !== undefined && shift === null && !el.classList.contains('sel')) shift = was - at;
       moves.push([el, was, at]);
     }
     moves.forEach(function (mv) {
+      // The wide spot stays put: the card that takes it shows there at once (it used to fly in from three places along); every other
+      // card glides at most one place, the poster leaving the spot coming out from under the new picture.
+      if (mv[0].classList.contains('sel') && mv[0].classList.contains('wide')) return;
       var dx = mv[1] !== undefined ? mv[1] - mv[2] : (shift || 0);          // a card that has just come in moves with its neighbours
+      if (Math.abs(dx) > step) dx = dx > 0 ? step : -step;
       if (Math.abs(dx) < 1) return;
       var base = getComputedStyle(mv[0]).transform; if (!base || base === 'none') base = '';
-      try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.25,1)' }); } catch (e) { /* no animation */ }
+      try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: held ? 'linear' : 'cubic-bezier(.25,.8,.25,1)', id: 'odflip' }); } catch (e) { /* no animation */ }
     });
   }
   /** The TV rows: the highlighted card is always the wide landscape picture (with the title's logo), from the moment it is
@@ -10251,7 +10261,7 @@
     var g = top && odHero.length ? odHero[Math.min(odHeroI, odHero.length - 1)] : s.g;
     odSetBg(g);
     tH2 = performance.now();
-    if ((g && g.name) !== odLastG) { odLastG = g && g.name; ['odh1', 'odlogo', 'odm', 'odp'].forEach(function (id) { odFade($(id)); }); }
+    if ((g && g.name) !== odLastG) { odLastG = g && g.name; if (odKeyGap > 220) ['odh1', 'odlogo', 'odm', 'odp'].forEach(function (id) { odFade($(id)); }); }      // held down: no fade on every press, it flickered
     $('odh1').textContent = g ? g.name : (top ? '' : s.c ? s.c.name : '');      // at the top with no hero yet: nothing, not the first row's name
     odLogo($('odlogo'), $('odh1'), g);
     var hb = $('odhb'); hb.textContent = '';
@@ -10883,7 +10893,9 @@
       c.classList.add('odzoom'); c.parentNode.parentNode.classList.add('odzrow');
     }, 5000);
   }
+  var odKeyPrev = 0, odKeyGap = 1e9;      // time between the last two keys: under about 0.2 s the button is being held
   function odKey(k) {
+    var kn = Date.now(); odKeyGap = kn - odKeyPrev; odKeyPrev = kn;
     odZoomOff();
     if (odm) return k === 'Info' ? true : odmKey(k);
     if (k === 'Menu' || k === 'ContextMenu' || k === 'Info') {      // a held OK arrives as Info (see MainActivity)

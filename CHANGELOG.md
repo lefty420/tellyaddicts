@@ -7,7 +7,14 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.41 — 2026-12-05
+- **The highlighted card is always the wide picture.** On Back to the Future and On Demand rows, the card you are on shows its landscape picture and title logo from the moment you land on it, and every other card is a poster. Moving along, the next card takes the wide spot straight away while the row glides, instead of starting as a poster and growing half a second later.
+- **Trailers no longer freeze a few seconds in.** YouTube sends a trailer in bursts with long gaps between them; the player started with only 2.5 seconds in hand, so the first gap froze the picture. Trailers now wait until 20 seconds are in hand before they start. And a trailer that does stop coming now steps aside to the picture as intended (a timing slip had kept that from ever happening).
+- **The yellow highlight is no longer cut off on the left** of the first card in a row.
+
 ## Alpha 0.56.40 — 2026-12-04
+- **Posters while you move, the wide picture when you stop.** Every card stays a poster as you move along a row, so it steps evenly; half a second after you stop, the highlighted card opens out into its landscape picture and the cards beside it ease along. The card you leave slides off to the left instead of vanishing.
+- **The trailer carries on behind a title's page** when you press OK on its card, and steps aside after a second and a half if YouTube stops sending it.
 - **No bounce moving along the rows.** The highlighted card used to finish its slide a little bigger than it rests and snap back, and the row jumped part of the way before sliding. Now every card glides from where it was to exactly where it lands, at its resting size.
 - **The backdrop waits until you stop.** It only changes once the highlight has settled on a title, instead of fading on every press while you move along.
 

@@ -9840,7 +9840,7 @@
   }
   function trNativeEvent(type, a, b, c) {
     var n = trN;
-    clearTimeout(n.stall);
+    if (type !== 'time') clearTimeout(n.stall);      // the twice-a-second position updates used to cancel the stall check, so a frozen trailer never stepped aside
     if (type === 'waiting' && (n.lay || n.bg) && n.started) {    // YouTube sometimes stops sending a trailer part-way: it steps aside rather than sit on a frozen frame
       n.stall = setTimeout(function () { if (trN === n) { dlog('TRAILER: stalled, stopped for ' + n.g.name); trNativeStop(); } }, 1500);
       return;
@@ -10058,29 +10058,26 @@
       try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.25,1)' }); } catch (e) { /* no animation */ }
     });
   }
-  /** The TV rows: while you move along, every card stays a poster; once the highlight rests, the highlighted card opens out into its wide
-   *  landscape picture, the cards beside it easing along (a picture changing shape on every press made the row judder). */
-  var odWideT = 0;
+  /** The TV rows: the highlighted card is always the wide landscape picture (with the title's logo), from the moment it is
+   *  highlighted, and every other card is a poster. Moving along, the next card takes the wide spot at once while the row glides
+   *  (odFlipTo), so the highlight never starts as a poster and then grows. */
+  function odWideSet(cont, inRows) {
+    var cards = cont.children;
+    for (var i = 0; i < cards.length; i++) {
+      var el = cards[i], on = inRows && el.classList.contains('sel') && el.hasAttribute('data-bk');
+      if (on === el.classList.contains('wide')) continue;
+      el.classList.toggle('wide', on);
+      var lay = on && el.animate && el.querySelector('.odbk');
+      if (lay) try { lay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); } catch (e) { /* no animation */ }
+    }
+  }
+  function odWideArm(inRows) {
+    if (window.PHONE) return;
+    var rows = document.querySelectorAll('#odrows .odcards');
+    for (var i = 0; i < rows.length; i++) odWideSet(rows[i], inRows);
+  }
   /** The card kept before the highlight sits just off the left edge (the row is trimmed there). */
   function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 15.1667) + 'vw)' : ''; }
-  function odWideArm(inRows) {
-    clearTimeout(odWideT);
-    var wide = document.querySelectorAll('#odrows .odc.wide');
-    for (var i = 0; i < wide.length; i++) { var w0 = wide[i]; if (!w0.classList.contains('sel') || !inRows) w0.classList.remove('wide'); }
-    if (window.PHONE || !inRows) return;
-    odWideT = setTimeout(function () {
-      var el = document.querySelector('#odrows .odc.sel[data-bk]');
-      if (!el || el.classList.contains('wide') || !el.animate) { if (el) el.classList.add('wide'); return; }
-      var cards = el.parentNode.children, before = odFlipFrom(cards), w0 = el.getBoundingClientRect().width;
-      el.classList.add('wide');
-      var w1 = el.getBoundingClientRect().width, r = getComputedStyle(el).borderRadius;
-      try {
-        el.animate([{ clipPath: 'inset(0 ' + Math.max(0, w1 - w0) + 'px 0 0 round ' + r + ')' }, { clipPath: 'inset(0 0 0 0 round ' + r + ')' }], { duration: 300, easing: 'cubic-bezier(.25,.8,.25,1)' });
-        var lay = el.querySelector('.odbk'); if (lay) lay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-      } catch (e) { /* no animation */ }
-      odFlipTo(cards, before, 300);
-    }, 450);
-  }
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
@@ -10133,8 +10130,7 @@
         var cont = box.children[wi].lastChild, cards = cont.children, old = odDom[wi].sel, now = x.ri === odRi && inRows && x.n ? x.pos - x.start : -1;
         // a row's heading is its name only: no count beside it
         var dd = x.start - odDom[wi].start;
-        var flip = dd && x.sh && !window.PHONE && x.c.id !== '_on' ? odFlipFrom(cards) : null;
-        if (flip) for (var wq = 0; wq < cards.length; wq++) cards[wq].classList.remove('wide');      // moving on: back to posters while the row glides     // the TV rows: where every card is now, so each can glide to where it lands
+        var flip = (dd || old !== now) && x.sh && !window.PHONE && x.c.id !== '_on' ? odFlipFrom(cards) : null;      // the TV rows: where every card is now, so each can glide to where it lands
         if (dd && x.sh) {
           rowIsCw = x.c === cwPseudo; odDecOn = x.c === srPseudo; odCardRid = x.c.id;
           var mk = function (i) { return x.c.id === '_on' ? odOnCard(x.sh[i], false) : odCard(x.sh[i], false); }, i2;
@@ -10150,7 +10146,7 @@
           if (cards[now]) cards[now].classList.add('sel');
           odDom[wi].sel = now;
         }
-        if (!window.PHONE) odStripOff(cont, x);
+        if (!window.PHONE) { odStripOff(cont, x); odWideSet(cont, inRows); }
         if (flip) odFlipTo(cards, flip);
       });
     } else {

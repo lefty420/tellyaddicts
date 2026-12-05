@@ -1,15 +1,26 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.40",
-  "version": "0.56.40",
-  "code": 5640,
-  "date": "2026-12-04",
+  "name": "Alpha 0.56.41",
+  "version": "0.56.41",
+  "code": 5641,
+  "date": "2026-12-05",
   "notes": [
-    "**No bounce moving along the rows.** The highlighted card used to finish its slide a little bigger than it rests and snap back, and the row jumped part of the way before sliding. Now every card glides from where it was to exactly where it lands, at its resting size.",
-    "**The backdrop waits until you stop.** It only changes once the highlight has settled on a title, instead of fading on every press while you move along."
+    "**The highlighted card is always the wide picture.** On Back to the Future and On Demand rows, the card you are on shows its landscape picture and title logo from the moment you land on it, and every other card is a poster. Moving along, the next card takes the wide spot straight away while the row glides, instead of starting as a poster and growing half a second later.",
+    "**Trailers no longer freeze a few seconds in.** YouTube sends a trailer in bursts with long gaps between them; the player started with only 2.5 seconds in hand, so the first gap froze the picture. Trailers now wait until 20 seconds are in hand before they start. And a trailer that does stop coming now steps aside to the picture as intended (a timing slip had kept that from ever happening).",
+    "**The yellow highlight is no longer cut off on the left** of the first card in a row."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.40",
+      "date": "2026-12-04",
+      "notes": [
+        "**Posters while you move, the wide picture when you stop.** Every card stays a poster as you move along a row, so it steps evenly; half a second after you stop, the highlighted card opens out into its landscape picture and the cards beside it ease along. The card you leave slides off to the left instead of vanishing.",
+        "**The trailer carries on behind a title's page** when you press OK on its card, and steps aside after a second and a half if YouTube stops sending it.",
+        "**No bounce moving along the rows.** The highlighted card used to finish its slide a little bigger than it rests and snap back, and the row jumped part of the way before sliding. Now every card glides from where it was to exactly where it lands, at its resting size.",
+        "**The backdrop waits until you stop.** It only changes once the highlight has settled on a title, instead of fading on every press while you move along."
+      ]
+    },
     {
       "name": "Alpha 0.56.39",
       "date": "2026-12-04",
@@ -70,14 +81,6 @@ window.RELEASE = {
         "On now keeps its smaller landscape cards (the bigger posters are for the other rows), and every row now ends on the same line: six posters fill exactly the width of On now's five cards.",
         "**Home's big picture follows On now:** it turns over through what is on each channel now, and OK on it watches that channel.",
         "The sources page keeps the cast line on screen (the details stay on one line and the summary on three)."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.32",
-      "date": "2026-12-04",
-      "notes": [
-        "**The loading screen and the new sources page are fixed.** The sources page had borrowed two names the loading screen's TV set already used, so each picked up the other's look: the TV set was a mess, and the sources list was drawn half off its panel with the set's knobs on every line. The sources page now has names of its own, and its title is no longer cut off.",
-        "AI-upscaled copies marked only with \"2160p.Ai\" in the file name are left out too."
       ]
     }
   ]

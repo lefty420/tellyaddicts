@@ -20,6 +20,7 @@ import androidx.media3.common.VideoSize;
 import androidx.media3.common.text.Cue;
 import androidx.media3.common.text.CueGroup;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
@@ -284,9 +285,14 @@ final class NativePlayer {
                     .setConnectTimeoutMs(20000)
                     .setReadTimeoutMs(30000)
                     .setAllowCrossProtocolRedirects(true);
-            player = new ExoPlayer.Builder(ctx, renderers)
-                    .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
-                    .build();
+            ExoPlayer.Builder pb = new ExoPlayer.Builder(ctx, renderers)
+                    .setMediaSourceFactory(new DefaultMediaSourceFactory(http));
+            if (ytId != null) {
+                // YouTube sends in bursts with gaps of up to ~16 s between them (measured), though about twice as fast as it plays
+                // overall. Starting on the usual 2.5 s left the first gap to freeze the picture: wait for 20 s instead, and hold up to 2 min.
+                pb.setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(30000, 120000, 20000, 20000).build());
+            }
+            player = pb.build();
             player.setVideoSurfaceView(surface);
             TrackSelectionParameters.Builder tp = player.getTrackSelectionParameters().buildUpon()
                     .setPreferredAudioLanguage(prefAudio)

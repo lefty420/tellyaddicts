@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The app's banner (Google TV home row) and launcher icon. Render: ?banner (1280x720) or ?icon (432x432 adaptive foreground)
+     or ?legacy (512x512 square icon). Brand: ink #0b0d12, gold #ffc83d, Archivo (the app's own font). -->
+<style>
+@font-face { font-family: Archivo; src: url("../british-tv/app/src/main/assets/fonts/archivo-wdth.woff2") format("woff2"); font-stretch: 62% 125%; font-weight: 100 900; }
+html, body { margin: 0; background: transparent; }
+.b { width: 1280px; height: 720px; display: flex; align-items: center; justify-content: center; gap: 30px; }      /* transparent: the home screen shows apps as logos on its own picture */
+.b .tv { width: 214px; margin-top: -14px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+.b .word { font-family: Archivo; font-stretch: 78%; font-weight: 800; color: #fff; font-size: 158px; line-height: 1; letter-spacing: -1px;
+  white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.b .word span { color: #ffc83d; }
+.i { width: 432px; height: 432px; position: relative; }
+.i .tv { position: absolute; left: 111px; top: 116px; width: 210px; }
+.l { width: 512px; height: 512px; position: relative; border-radius: 112px; overflow: hidden;
+  background: radial-gradient(120% 120% at 30% 25%, #1c2130 0%, #0b0d12 65%); }
+.l .tv { position: absolute; left: 106px; top: 112px; width: 300px; }
+</style></head><body>
+<template id="tv">
+<svg viewBox="0 0 330 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- antennae -->
+  <path d="M165 70 L112 14" stroke="#ffc83d" stroke-width="16" stroke-linecap="round"/>
+  <path d="M165 70 L222 8" stroke="#ffc83d" stroke-width="16" stroke-linecap="round"/>
+  <!-- cabinet -->
+  <rect x="8" y="64" width="314" height="210" rx="46" fill="#ffc83d"/>
+  <!-- screen: a rounded CRT, ink -->
+  <rect x="38" y="92" width="206" height="154" rx="34" fill="#0b0d12"/>
+  <!-- the picture: one bold play mark, slightly off-centre like a channel ident -->
+  <path d="M120 138 L120 200 L172 169 Z" fill="#ffc83d"/>
+  <!-- dials -->
+  <circle cx="284" cy="128" r="16" fill="#0b0d12"/>
+  <circle cx="284" cy="176" r="10" fill="#0b0d12"/>
+  <rect x="268" y="206" width="32" height="10" rx="5" fill="#0b0d12"/>
+  <!-- feet -->
+  <rect x="62" y="270" width="40" height="22" rx="8" fill="#ffc83d"/>
+  <rect x="228" y="270" width="40" height="22" rx="8" fill="#ffc83d"/>
+</svg>
+</template>
+<div id="root"></div>
+<script>
+var k = location.search.slice(1) || 'banner', root = document.getElementById('root'), tv = document.getElementById('tv').innerHTML;
+if (k === 'banner') root.innerHTML = '<div class="b"><div class="tv">' + tv + '</div><div class="word">Telly <span>Addicts</span></div></div>';
+else if (k === 'icon') root.innerHTML = '<div class="i"><div class="tv">' + tv + '</div></div>';
+else root.innerHTML = '<div class="l"><div class="tv">' + tv + '</div></div>';
+</script>
+</body></html>

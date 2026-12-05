@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- The app icon: the banner (home screen row) and launcher icon. The PNGs in app/src/main/res are rendered from this page. Render: ?banner (1280x720) or ?icon (432x432 adaptive foreground)
-     or ?legacy (512x512 square icon). Brand: ink #0b0d12, gold #ffc83d, Archivo (the app's own font). -->
+     or ?legacy (512x512 square icon), or ?logo (the logo alone, 2000x400, cropped tight afterwards: the loading screens and Options). Brand: ink #0b0d12, gold #ffc83d, Archivo (the app's own font). -->
 <style>
 @font-face { font-family: Archivo; src: url("../app/src/main/assets/fonts/archivo-wdth.woff2") format("woff2"); font-stretch: 62% 125%; font-weight: 100 900; }
 html, body { margin: 0; background: transparent; }
@@ -10,6 +10,10 @@ html, body { margin: 0; background: transparent; }
 .b .word { font-family: Archivo; font-stretch: 78%; font-weight: 800; color: #fff; font-size: 158px; line-height: 1; letter-spacing: -1px;
   white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.45); }
 .b .word span { color: #ffc83d; }
+.lg { width: 2000px; height: 400px; display: flex; align-items: center; gap: 40px; padding-left: 20px; box-sizing: border-box; }
+.lg .tv { width: 290px; margin-top: -18px; }
+.lg .word { font-family: Archivo; font-stretch: 78%; font-weight: 800; color: #fff; font-size: 214px; line-height: 1; letter-spacing: -1px; white-space: nowrap; }
+.lg .word span { color: #ffc83d; }
 .i { width: 432px; height: 432px; position: relative; }
 .i .tv { position: absolute; left: 111px; top: 116px; width: 210px; }
 .l { width: 512px; height: 512px; position: relative; border-radius: 112px; overflow: hidden;
@@ -40,6 +44,7 @@ html, body { margin: 0; background: transparent; }
 <script>
 var k = location.search.slice(1) || 'banner', root = document.getElementById('root'), tv = document.getElementById('tv').innerHTML;
 if (k === 'banner') root.innerHTML = '<div class="b"><div class="tv">' + tv + '</div><div class="word">Telly <span>Addicts</span></div></div>';
+else if (k === 'logo') root.innerHTML = '<div class="lg"><div class="tv">' + tv + '</div><div class="word">Telly <span>Addicts</span></div></div>';
 else if (k === 'icon') root.innerHTML = '<div class="i"><div class="tv">' + tv + '</div></div>';
 else root.innerHTML = '<div class="l"><div class="tv">' + tv + '</div></div>';
 </script>

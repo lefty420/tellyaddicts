@@ -1,14 +1,24 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.46",
-  "version": "0.56.46",
-  "code": 5646,
+  "name": "Alpha 0.56.47",
+  "version": "0.56.47",
+  "code": 5647,
   "date": "2026-12-05",
   "notes": [
-    "**Holding a direction no longer empties the row.** Pressing faster than a card glides started each glide from where the cards were mid-way, so the lag grew with every press and the whole row slid off the screen until you stopped. Each press now finishes the last glide first and moves exactly one place."
+    "**Home opens whole.** At start-up Home is drawn behind the loading screen, which stays until Continue watching's posters, the wide picture and the background are ready (two seconds at most), so the colours no longer flick over to pictures in front of you. The rows below fill in after.",
+    "**A bigger picture cache.** It was full at 300 MB, pushing out pictures you had already seen; it now keeps up to 1.5 GB (less if the TV would be left with under 2 GB free).",
+    "**No gap after the wide picture when you hold a direction.** The posters slid to close the space on every press and never caught up while the button was held; held down, they now step one place a press."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.46",
+      "date": "2026-12-05",
+      "notes": [
+        "**Holding a direction no longer empties the row.** Pressing faster than a card glides started each glide from where the cards were mid-way, so the lag grew with every press and the whole row slid off the screen until you stopped. Each press now finishes the last glide first and moves exactly one place.",
+        "**The wide spot stays put.** The card that takes it shows there at once instead of flying in from three places along, and the posters glide one place. Held down, the row moves at an even speed and the details stop fading on every press."
+      ]
+    },
     {
       "name": "Alpha 0.56.45",
       "date": "2026-12-05",
@@ -70,15 +80,6 @@ window.RELEASE = {
         "**No more flicker as you move along the rows.** The full-screen backdrop used to fade in from dark each time the highlight moved; it now cross-fades from the old picture to the new one.",
         "**Smoother browsing in Back to the Future.** Its catalog rows load in the background in a burst, and each one used to redraw the page at once, even while you were pressing keys; they now redraw once the keys rest.",
         "**A trailer that stalls steps aside.** YouTube sometimes stops sending a trailer part-way through, which left a frozen frame in the card. After three seconds without picture it now goes back to the backdrop and logo."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.38",
-      "date": "2026-12-04",
-      "notes": [
-        "**1080p trailers.** Back to the Future's trailers (in the widened card and full screen from a title's page) now play through the app's own player, which joins YouTube's sharp picture with its sound; the page's player could only get 360p. What was playing behind On Demand comes back when you leave it.",
-        "**Santa and the DeLorean follow the menu.** Santa's plough drives across Home and the DeLorean across the Back to the Future stop, also when the app starts in Back to the Future (where Home shows it and that stop shows the usual Home).",
-        "The quit message no longer names a particular TV box: \"You will go back to your TV’s home screen.\""
       ]
     }
   ]

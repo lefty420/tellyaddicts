@@ -20,10 +20,11 @@ import java.util.Map;
  * Posters, backdrops and logos kept on the TV. The page asks for hundreds of pictures from servers whose caching rules make the
  * WebView fetch or re-check them on every start (the AIOMetadata poster cache, wsrv.nl), so a backdrop lagged each time a card
  * widened. Every https request the page makes for an image comes through here: served from disk when it is kept, else fetched,
- * kept and served. 300 MB at most, the oldest used going first. Anything that is not a plain image answer is left to the WebView.
+ * kept and served. Up to 1.5 GB (less if the TV would have under 2 GB free), the oldest used going first. Anything that is not a plain image answer is left to the WebView.
  */
 final class ImageCache {
-    private static final long MAX_BYTES = 300L * 1024 * 1024;
+    private static final long MAX_BYTES = 1536L * 1024 * 1024;
+    private static final long KEEP_FREE = 2048L * 1024 * 1024;      // always left free on the TV for apps and system updates
     private final File dir;
     private int added = 0;
 
@@ -42,47 +43,103 @@ final class ImageCache {
     }
 
     WebResourceResponse serve(String url) {
-        String name = sha1(url);
-        File f = new File(dir, name), ct = new File(dir, name + ".ct");
+        final String name = sha1(url);
+        final File f = new File(dir, name), ct = new File(dir, name + ".ct");
         try {
             if (f.isFile() && f.length() > 0 && ct.isFile()) {
                 f.setLastModified(System.currentTimeMillis());          // used: last to go when room is made
                 return answer(read(ct), new FileInputStream(f));
             }
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(20000);
-            c.setInstanceFollowRedirects(true);
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android TV) TellyAddicts");
-            int status = c.getResponseCode();
-            String type = c.getContentType();
-            if (status != 200 || type == null || !type.startsWith("image/")) {
-                c.disconnect();
-                return null;                                            // not a picture after all: the WebView asks again itself
-            }
-            File tmp = new File(dir, name + "." + Thread.currentThread().getId() + ".part");
-            InputStream in = c.getInputStream();
-            OutputStream out = new FileOutputStream(tmp);
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                out.write(buf, 0, n);
-            }
-            out.close();
-            in.close();
-            c.disconnect();
-            write(ct, type);
-            if (!tmp.renameTo(f)) {
-                tmp.delete();
-            }
-            if (++added % 40 == 0) {
-                prune();
-            }
-            return f.isFile() ? answer(type, new FileInputStream(f)) : null;
         } catch (Exception e) {
-            return null;                                                // a network error: the WebView tries it the usual way
+            return null;
         }
+        // Not kept yet: answer at once and stream the picture in as it downloads (kept as well). Downloading it in full before answering
+        // held one of the WebView's few request slots for the whole download, so at start-up pictures already on the TV (Continue
+        // watching's posters) queued behind a couple of hundred downloads for four seconds.
+        final File tmp = new File(dir, name + "." + System.nanoTime() + ".part");
+        final Tail in;
+        try {
+            new FileOutputStream(tmp).close();
+            in = new Tail(tmp);
+        } catch (Exception e) {
+            return null;
+        }
+        final String u = url;
+        FETCH.execute(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                OutputStream out = null;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setInstanceFollowRedirects(true);
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android TV) TellyAddicts");
+                    int status = c.getResponseCode();
+                    String type = c.getContentType();
+                    if (status == 200 && type != null && type.startsWith("image/")) {
+                        InputStream net = c.getInputStream();
+                        out = new FileOutputStream(tmp);
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = net.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            out.flush();
+                        }
+                        out.close();
+                        out = null;
+                        net.close();
+                        write(ct, type);
+                        ok = tmp.renameTo(f);
+                    }
+                    c.disconnect();
+                } catch (Exception e) {
+                    // a network error: the picture shows as missing, and the page falls back as for any broken picture
+                } finally {
+                    try { if (out != null) out.close(); } catch (Exception ignored) { /* closing anyway */ }
+                    in.finish();
+                    if (!ok) tmp.delete();
+                }
+                if (ok && ++added % 40 == 0) {
+                    prune();
+                }
+            }
+        });
+        return answer(guessType(url), in);
     }
+
+    /** The picture's type before it has arrived, from its address; the WebView reads the picture itself to be sure. */
+    private static String guessType(String url) {
+        String l = url.toLowerCase();
+        if (l.contains(".png")) return "image/png";
+        if (l.contains(".webp")) return "image/webp";
+        if (l.contains(".gif")) return "image/gif";
+        return "image/jpeg";
+    }
+
+    /** Reads a file that is still being written, waiting for more until the writer says it has finished. It never holds the writer
+     *  up (a pipe could, if the page stopped reading). */
+    private static final class Tail extends InputStream {
+        private final java.io.RandomAccessFile raf;
+        private volatile boolean done;
+        private final long t0 = System.currentTimeMillis();
+        Tail(File f) throws Exception { raf = new java.io.RandomAccessFile(f, "r"); }
+        void finish() { done = true; }
+        @Override public int read() throws java.io.IOException { byte[] b = new byte[1]; int n = read(b, 0, 1); return n <= 0 ? -1 : b[0] & 255; }
+        @Override public int read(byte[] b, int off, int len) throws java.io.IOException {
+            while (true) {
+                boolean fin = done;                                    // read before trying, so nothing written before "finished" is missed
+                int n = raf.read(b, off, len);
+                if (n > 0) return n;
+                if (fin || System.currentTimeMillis() - t0 > 40000) return -1;
+                try { Thread.sleep(15); } catch (InterruptedException e) { return -1; }
+            }
+        }
+        @Override public void close() throws java.io.IOException { raf.close(); }
+    }
+
+    private static final java.util.concurrent.ExecutorService FETCH = java.util.concurrent.Executors.newFixedThreadPool(6);
 
     /** Options > Artwork > clear: every kept picture goes. */
     void clear() {
@@ -103,7 +160,8 @@ final class ImageCache {
         for (File x : l) {
             total += x.length();
         }
-        if (total <= MAX_BYTES) {
+        long max = Math.max(100L * 1024 * 1024, Math.min(MAX_BYTES, total + dir.getUsableSpace() - KEEP_FREE));      // 1.5 GB, or less to keep 2 GB free
+        if (total <= max) {
             return;
         }
         Arrays.sort(l, new Comparator<File>() {
@@ -113,7 +171,7 @@ final class ImageCache {
             }
         });
         for (File x : l) {
-            if (total <= MAX_BYTES * 9 / 10) {
+            if (total <= max * 9 / 10) {
                 break;
             }
             if (x.getName().endsWith(".ct")) {

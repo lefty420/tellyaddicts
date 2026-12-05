@@ -134,6 +134,7 @@
   #nosignal h1 { font-size: calc(7 * var(--u)); letter-spacing: .12em; margin: 0 0 calc(2 * var(--u)); }
   #nosignal p { font-size: calc(3 * var(--u)); margin: calc(.6 * var(--u)) 0; color: var(--dim); }
   /* start-up: an old set tuning in the channels one by one */
+  #splash.over { z-index: 60; }      /* start-up: in front of Home while Home draws behind it */
   #splash { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2.4 * var(--u));
     background: radial-gradient(ellipse at 50% 55%, #232b5c 0%, #151b3d 55%, #0d1129 100%); color: #fff; }
   #splash.hidden { display: none; }
@@ -183,7 +184,7 @@
   #spfeet { display: flex; justify-content: space-between; padding: 0 calc(5 * var(--uw)); }
   #spfeet i { width: calc(5 * var(--uw)); height: calc(1.8 * var(--u)); background: #120d09; border-radius: 0 0 calc(1 * var(--u)) calc(1 * var(--u)); }
   #spside { flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  #logo { height: calc(15 * var(--u)); width: auto; flex: none; }
+  #logo { height: calc(8.5 * var(--u)); width: auto; flex: none; }      /* the wide logo (gold TV and the name): its height set for its 4.8 : 1 shape */
   #spmsg { font-size: calc(3.4 * var(--u)); margin: 0; color: var(--dim); white-space: pre-line; text-align: center; }
   #bars { display: flex; gap: calc(.6 * var(--u)); margin: calc(2 * var(--u)) 0 calc(1 * var(--u)); }
   #bars i { width: calc(4 * var(--u)); height: calc(1 * var(--u)); background: var(--cream); opacity: .25; transition: background .2s, opacity .2s; }
@@ -278,9 +279,9 @@
   #splash[data-ld="room"]::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(10,6,16,.1) 25%, rgba(10,6,16,.8) 100%); }
   #splash[data-ld="room"] > :not(#spbg), #splash[data-ld="full"] > :not(#spbg) { position: relative; z-index: 1; }
   #splash[data-ld="room"] #sptv { width: min(calc(54 * var(--uw)), calc(80 * var(--u))); position: relative; }      /* the set's height is about 0.65 of its width: 80u wide is 52u tall, so logo, set and message always fit the screen */
-  #splash[data-ld="room"] #logo { height: calc(10 * var(--u)); margin-bottom: calc(6 * var(--u)); }      /* clear of the set's aerials */
+  #splash[data-ld="room"] #logo { height: calc(6.5 * var(--u)); margin-bottom: calc(6 * var(--u)); }      /* clear of the set's aerials */
   #splash[data-ld="room"] #spmsg { font-size: calc(3.2 * var(--u)); color: #f3e9d8; }
-  #splash[data-ld="full"] #logo { position: absolute; left: calc(4 * var(--uw)); top: calc(4 * var(--u)); height: calc(9 * var(--u)); z-index: 5; }
+  #splash[data-ld="full"] #logo { position: absolute; left: calc(4 * var(--uw)); top: calc(4 * var(--u)); height: calc(6 * var(--u)); z-index: 5; }
   #splash[data-ld="full"] #sptv { position: absolute; inset: 0; width: auto; }
   #splash[data-ld="full"] #spcab { position: absolute; inset: 0; padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; }
   #splash[data-ld="full"] #spscreen { position: absolute; inset: 0; aspect-ratio: auto; border-radius: calc(9 * var(--u)) / calc(7 * var(--u)); box-shadow: none; }
@@ -473,7 +474,7 @@
   #sbbars i:nth-child(4) { background: #00d23c; } #sbbars i:nth-child(5) { background: #e000d8; } #sbbars i:nth-child(6) { background: #e01c1c; } #sbbars i:nth-child(7) { background: #1a2bd8; }
   #sbstrip { width: 100%; height: calc(3 * var(--u)); flex: none; background: linear-gradient(90deg, #1a2bd8 0 14.28%, #000 14.28% 28.57%, #e000d8 28.57% 42.85%, #000 42.85% 57.14%, #00e5e5 57.14% 71.4%, #000 71.4% 85.7%, #f2f2f2 85.7% 100%); }
   #sbmain { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 0 calc(6 * var(--uw)) calc(27 * var(--u)); }   /* the bottom calc(27 * var(--u)) stays clear for the programme banner */
-  #sblogo { height: calc(13 * var(--u)); width: auto; margin-bottom: calc(3 * var(--u)); filter: drop-shadow(0 calc(.6 * var(--u)) calc(1.4 * var(--u)) rgba(0,0,0,.5)); }
+  #sblogo { height: calc(7.5 * var(--u)); width: auto; margin-bottom: calc(3 * var(--u)); filter: drop-shadow(0 calc(.6 * var(--u)) calc(1.4 * var(--u)) rgba(0,0,0,.5)); }
   #sbhead { font-size: calc(9 * var(--u)); font-weight: 900; font-style: italic; letter-spacing: .06em; text-transform: uppercase; line-height: 1;
     color: #ffe14d; text-shadow: calc(.5 * var(--u)) calc(.5 * var(--u)) 0 #e0188c, calc(1 * var(--u)) calc(1 * var(--u)) 0 rgba(0,0,0,.45); }
   #sbchan { margin-top: calc(4 * var(--u)); font-size: calc(4.6 * var(--u)); font-weight: 700; }
@@ -1000,6 +1001,8 @@
   #odload.hidden { display: none; }
   .odspin { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; border: calc(1 * var(--u)) solid rgba(255,255,255,.18); border-top-color: #fff; animation: spin .9s linear infinite; }
   .odc.odsk { background: #151a26; }
+  .odpic { position: absolute; inset: 0; background: center / cover no-repeat; border-radius: inherit; opacity: 0; transition: opacity .22s ease-out; pointer-events: none; }
+  .odpic.in { opacity: 1; } .odpic.now { transition: none; }
   /* On now: a wide card with the channel, what is on, how far through it is and what comes next */
   .odc.odon { width: calc(17.4 * var(--uw)); height: calc(10.1 * var(--uw)); }
   /* the home rows: six big posters across (the grid, favourites and the show page keep their own sizes) */
@@ -1136,9 +1139,12 @@
   #oc-cat-help::before { content: ''; position: absolute; left: calc(1.3 * var(--uw)); right: calc(1.3 * var(--uw)); top: calc(-1.6 * var(--u)); height: calc(.2 * var(--u)); background: rgba(255,255,255,.16); }
   #oaddr { margin: calc(.6 * var(--u)) 0 calc(1.2 * var(--u)) calc(1.2 * var(--uw)); padding: calc(1.4 * var(--u)) calc(1.2 * var(--uw)); border-radius: calc(1.4 * var(--u)); background: #02082a; color: #7dffa0; font: 700 calc(3.6 * var(--u)) ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; word-break: break-all; }
   #oaddr.hidden { display: none; }
-  #ohead { position: absolute; left: calc(4.4 * var(--uw)); right: calc(4.4 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: baseline; justify-content: space-between; }
+  #ohead { position: absolute; left: calc(4.4 * var(--uw)); right: calc(4.4 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: center; justify-content: space-between; }
   #ohead h2 { margin: 0; font-size: calc(5.2 * var(--u)); font-weight: 800; letter-spacing: -.01em; }
   #over { font-size: calc(2.1 * var(--u)); color: rgba(255,255,255,.55); font-weight: 600; }
+  #obrand { display: flex; align-items: center; gap: calc(1.6 * var(--uw)); }
+  #ologo { height: calc(4.6 * var(--u)); width: auto; }
+  html.phone #ologo { display: none; }
   #orail { position: absolute; left: calc(4.4 * var(--uw)); top: calc(14.5 * var(--u)); width: calc(23 * var(--uw)); display: flex; flex-direction: column; gap: calc(.55 * var(--u)); }      /* eleven sections fit above the footer */
   .ocat { display: flex; align-items: center; gap: calc(1.8 * var(--u)); padding: calc(1.25 * var(--u)) calc(1.3 * var(--uw)); border-radius: calc(1.7 * var(--u)); font-size: calc(2.9 * var(--u)); font-weight: 600; color: rgba(255,255,255,.8); }
   .ocat svg { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); flex: none; }
@@ -1609,7 +1615,7 @@
   </div>
 </div>
 <div id="opts" class="hidden">
-  <div id="ohead"><h2>Options</h2><span id="over"></span></div>
+  <div id="ohead"><h2>Options</h2><div id="obrand"><img id="ologo" src="logo.png" alt="Telly Addicts"><span id="over"></span></div></div>
   <div id="orail">
     <div class="ocat" id="oc-cat-general"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>General</div>
     <div class="ocat" id="oc-cat-picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>Picture</div>

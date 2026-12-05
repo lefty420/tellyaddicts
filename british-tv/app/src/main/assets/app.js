@@ -1207,11 +1207,15 @@
   var spPort = {}, spSlot = 0, spLast = 0, spUsed = 0, doneSeen = {}, lastDone = null, spPics = [], spPosters = [], spCand = [], spSeen = {}, spPicsTried = 0, spPhase = 0, spTick = 0, spPic = false, spJit = false;
   /** Pull a handful of artwork from the scraper's art list so the set can flick through "channels" while it tunes. */
   /** Load the next few pictures from the shuffled list (each one is used once per start-up while there are any left). */
+  // The loading screen's pictures still downloading are dropped once Home is about to show: about 75 of them queued in front of
+  // Continue watching's posters and held them up for two seconds.
+  var spImgs = [];
+  function spCancel() { spCand = []; spImgs.forEach(function (im) { if (!im.complete) im.src = ''; }); spImgs = []; }
   function spMore(n) {
     while (n-- > 0 && spCand.length) {
       var c = spCand.shift();
       if (spPics.indexOf(c.u) >= 0 || spPosters.indexOf(c.u) >= 0) continue;
-      (function (url, pl) { var im = new Image(); im.onload = function () { if (pl.indexOf(url) < 0) { pl.push(url); spFill(); } }; im.src = url; })(c.u, c.back ? spPics : spPosters);
+      (function (url, pl) { var im = new Image(); im.onload = function () { if (pl.indexOf(url) < 0) { pl.push(url); spFill(); } }; im.src = url; spImgs.push(im); })(c.u, c.back ? spPics : spPosters);
     }
   }
   function spLoadPics() {
@@ -1237,7 +1241,7 @@
         var f = store.get(k), u = f && f.poster;
         if (!u || fn >= 14) return;
         fn++; u = u.replace('/original/', '/w500/');
-        (function (url) { var im = new Image(); im.onload = function () { if (spPosters.indexOf(url) < 0) { spPosters.push(url); spFill(); } }; im.src = url; })(u);
+        (function (url) { var im = new Image(); im.onload = function () { if (spPosters.indexOf(url) < 0) { spPosters.push(url); spFill(); } }; im.src = url; spImgs.push(im); })(u);
       });
     } catch (e) { /* no films saved yet */ }
     var cachedIdx = null;
@@ -9756,7 +9760,7 @@
         if (im.decode) { im.decode().then(put, put); return; }
       }
       put();
-    }, window.PHONE ? 140 : 700);                    // the TV: only once you have stopped (0.38 s fell between presses and the fade cost frames while you moved)
+    }, window.PHONE ? 140 : Date.now() - lastKeyAt < 1500 ? 700 : 60);      // the TV: only once you have stopped (0.38 s fell between presses and the fade cost frames while you moved); at once with no key lately (start-up)
   }
   /** The show's own details (network, years, summary) and artwork, looked up once the highlight has rested on it. */
   var odMetaTimer = null;
@@ -10007,6 +10011,11 @@
     if (/^https:\/\/wsrv\.nl\/\?/.test(u) && !/[?&]w=/.test(u)) return u + '&w=' + (wide ? 780 : 342);
     return u;
   }
+  // Start-up: only the first row's pictures are asked for until Home is on screen. The WebView reads only a few pictures at a time, and
+  // the couple of hundred the rows below asked for held up Continue watching's own posters (already on the TV) by two to four seconds.
+  var odGate = true, odGateRid = null, odGateList = [];
+  function odGateOpen() { if (!odGate) return; odGate = false; var l = odGateList; odGateList = []; l.forEach(function (f) { f(); }); }
+  setTimeout(odGateOpen, 8000);                      // whatever happens at start-up, never longer than this
   function odCard(g, sel) {
     if (g.more) {                                      // the last card of a Back to the Future row: opens the whole catalog as a wall
       var mc = g._el || (g._el = odEl('div', 'odc odmore'));
@@ -10020,17 +10029,28 @@
       d._g = gen; d.textContent = '';
       var k = odKnown(g);
       var pu = k && (k.poster ? odSz(k.poster) : odSz(k.back, true));
+      if (odGate && odGateRid === null) odGateRid = odCardRid;          // the first row drawn is the one shown first
+      var held = odGate && odCardRid !== odGateRid;
       if (pu) {
-        d.style.backgroundImage = 'url("' + pu + '"), ' + odTone(g.name);      // the title's colour under its poster: no dark tile while the poster loads
-        d.setAttribute('data-t', g.name);
-        var pim = new Image();                  // a poster that will not load leaves a blank tile: show the name instead
-        pim.onerror = function () { if (d._g === gen) { d.style.backgroundImage = odTone(g.name); if (!d.querySelector('b')) d.appendChild(odEl('b', '', g.name)); } };
-        pim.src = pu;
+        // One change only: the card stays its plain dark until its poster is in, then the poster fades in over it (or is simply there,
+        // when it was already on the TV). Going from clear to the title's colour to the poster flickered.
+        d.style.backgroundImage = ''; d.setAttribute('data-t', g.name);
+        var pic = odEl('div', 'odpic'); d.appendChild(pic);
+        var show = function (dd, pp, url, gn) {
+          var pim = new Image();
+          pim.onload = function () { if (dd._g === gn) { pp.style.backgroundImage = 'url("' + url + '")'; pp.classList.add('in'); } };
+          pim.onerror = function () { if (dd._g === gn) { pp.remove(); dd.style.backgroundImage = odTone(g.name); if (!dd.querySelector('b')) dd.appendChild(odEl('b', '', g.name)); } };      // will not load: the name instead
+          pim.src = url;
+          if (pim.complete && pim.naturalWidth) { pp.style.backgroundImage = 'url("' + url + '")'; pp.classList.add('in', 'now'); }      // already here: no fade
+        };
+        if (held) (function (dd, pp, url, gn) { odGateList.push(function () { show(dd, pp, url, gn); }); })(d, pic, pu, gen);      // a lower row at start-up: once Home is showing
+        else show(d, pic, pu, gen);
       } else { d.removeAttribute('data-t'); d.style.backgroundImage = odTone(g.name); d.appendChild(odEl('b', '', g.name)); }
       var bk = odSz(g.btf ? g._btfk && g._btfk.back : !window.PHONE && !g.onnow && !g.more && k && k.back, true), clogo = g.btf ? g.btfLogo : bk ? odCardLogo(g) : '';
       if (bk) {                                  // Back to the Future: highlighted, the card widens to the backdrop with the logo (and later the trailer)
-        var lay = odEl('div', 'odbk'); lay.style.backgroundImage = 'url("' + bk + '"), ' + odTone(g.name);      // the colour, not black, until the picture is in
-        var bim = new Image();                   // fetched now, while the row is on screen, so it is ready when the card widens (the app keeps it after)
+        var lay = odEl('div', 'odbk'); lay.style.backgroundImage = held ? odTone(g.name) : 'url("' + bk + '"), ' + odTone(g.name);      // the colour, not black, until the picture is in
+        if (held) (function (ll, url, gg) { odGateList.push(function () { ll.style.backgroundImage = 'url("' + url + '"), ' + odTone(gg.name); }); })(lay, bk, g);
+        var bim = held ? {} : new Image();                   // fetched now, while the row is on screen, so it is ready when the card widens (the app keeps it after)
         bim.onerror = function () { if (g.btf && odSz(g._btfk.back, true) === bk) { g._bkBad = 1; btfTmdbArt(g); } };      // will not load: TMDB's instead
         bim.src = bk;
         if (clogo) {
@@ -10074,11 +10094,12 @@
   }
   function odFlipTo(cards, before, fixed) {
     if (!cards[0] || !cards[0].animate) return;
-    // Held down, presses come faster than a glide: each glide then lasts until the next press and runs at an even speed, so the row
-    // moves continuously instead of starting and stopping on every press.
-    var now = Date.now(), gap = now - odSlideAt, held = !fixed && gap < 220, dur = fixed || (held ? Math.max(60, gap) : 200), shift = null, moves = [];
+    // Held down, presses come faster than a glide: the posters then simply step one place a press. Gliding them left a gap the width
+    // of a poster after the wide picture the whole time the button was held (they never caught up before the next press).
+    var now = Date.now(), gap = now - odSlideAt, held = !fixed && gap < 220, dur = fixed || 200, shift = null, moves = [];
     var step = window.innerWidth * 0.151667;                               // one poster and its gap
     if (!fixed) odSlideAt = now;
+    if (held) return;
     for (var i = 0; i < cards.length; i++) {
       var el = cards[i], was = before.get(el), at = el.getBoundingClientRect().left;
       if (was !== undefined && shift === null && !el.classList.contains('sel')) shift = was - at;
@@ -10092,7 +10113,7 @@
       if (Math.abs(dx) > step) dx = dx > 0 ? step : -step;
       if (Math.abs(dx) < 1) return;
       var base = getComputedStyle(mv[0]).transform; if (!base || base === 'none') base = '';
-      try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: held ? 'linear' : 'cubic-bezier(.25,.8,.25,1)', id: 'odflip' }); } catch (e) { /* no animation */ }
+      try { mv[0].animate([{ transform: 'translateX(' + dx + 'px) ' + base }, { transform: base || 'none' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.25,1)', id: 'odflip' }); } catch (e) { /* no animation */ }
     });
   }
   /** The TV rows: the highlighted card is always the wide landscape picture (with the title's logo), from the moment it is
@@ -10114,6 +10135,7 @@
    *  arrives with its picture instead of filling in. */
   var odPostDone = {};
   function odPosterWarm(x) {
+    if (odGate) return;
     for (var j = x.start + x.vis; j < x.start + x.vis + 4 && j < x.n; j++) {
       var g = x.sh[j], k = g && odKnown(g), u = k && (k.poster ? odSz(k.poster) : odSz(k.back, true)), b = g && odSz(g.btf ? g._btfk && g._btfk.back : k && k.back, true);
       [u, b].forEach(function (w) { if (w && !odPostDone[w]) { odPostDone[w] = 1; var im = new Image(); im.src = w; } });
@@ -10123,6 +10145,7 @@
    *  (a hidden picture is not loaded until it shows). */
   var odBkDone = {};
   function odBkWarm(el) {
+    if (odGate) return;
     var lay = el && el.querySelector && el.querySelector('.odbk'), m = lay && /url\("?([^")]+)"?\)/.exec(lay.style.backgroundImage);
     if (!m || odBkDone[m[1]]) return;
     odBkDone[m[1]] = 1;
@@ -10308,6 +10331,27 @@
     p.style.minHeight = p.style.maxHeight = Math.ceil(3 * lh) + 'px';
     hero.style.top = Math.round(at) + 'px';
     r0.style.marginBottom = Math.round(hero.offsetHeight + 5 * u) + 'px';
+  }
+  /** Start-up: Home is drawn behind the loading screen, which stays until the first row's posters, its wide picture and the background
+   *  are decoded (2 s at most), so Home appears whole instead of its colours flicking over to pictures; later rows fill in after. */
+  function odFirstPaint(done) {
+    var t0 = Date.now(), fin = false;
+    var end = function (why) {
+      if (fin) return; fin = true;
+      dlog('START: Home shown ' + (Date.now() - t0) + ' ms after it was drawn (' + why + ')');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { done(); setTimeout(odGateOpen, 300); }); });      // one more frame, so what was decoded is on screen; then the rows below get their pictures
+    };
+    setTimeout(function () { end('timed out'); }, 2000);
+    setTimeout(function () {                                   // just after the first draw, once the background has been set
+      var urls = [], add = function (bg) { var m = bg && /url\("?([^")]+)"?\)/.exec(bg); if (m && urls.indexOf(m[1]) < 0) urls.push(m[1]); };
+      var r0 = document.querySelector('#odrows .odrow');
+      if (r0) Array.prototype.forEach.call(r0.querySelectorAll('.odc, .odbk'), function (e) { add(e.style.backgroundImage); });
+      add($('odbg').style.backgroundImage);
+      var pics = r0 ? r0.querySelectorAll('.odpic') : [];
+      var others = Promise.all(urls.map(function (u) { var im = new Image(); im.src = u; return im.decode ? im.decode().catch(function () { /* shows when it can */ }) : null; }));
+      var postersIn = function () { return Array.prototype.every.call(pics, function (p) { return p.classList.contains('in') || !p.parentNode; }); };
+      others.then(function wait() { if (fin) return; if (postersIn()) end(pics.length + ' posters and ' + urls.length + ' pictures ready'); else setTimeout(wait, 40); });
+    }, 200);
   }
   // The home screen is kept as it was last drawn, so starting in On Demand can show it at once while the channels load behind it.
   var odSnapAt = 0, odSnapOn = false;
@@ -11822,13 +11866,20 @@
     dlog('START: guide opening ' + Math.round(performance.now() / 100) / 10 + ' s after launch, ' + list.length + ' of ' + channels.length + ' channels ready');
     var pick = (prefer && prefer.status === 'ready' ? prefer : null) || list[0];
     if (!odStart && prefer && pick !== prefer && prefer.status === 'loading') lateWant = prefer;
-    var land = function () {
-      landedAt = Date.now();
+    var reveal = function () {
       $('splash').className = 'hidden';
       clearInterval(spNoiseTimer); spNoiseTimer = null; clearInterval(bootTimer); clearInterval(spSurfTimer);   // nothing needs waking up 9 times a second now
+    };
+    var land = function () {
+      landedAt = Date.now();
+      var homeFirst = startOdOn && (startBtf || odChannels().length);
+      if (homeFirst) $('splash').classList.add('over');      // Home draws behind the loading screen and is shown once its first pictures are in
+      else reveal();
       dlog('START: start-up setting ' + (startBtf ? 'Back to the Future' : startOdOn ? 'On Demand' : 'EPG') + ', Experimental ' + (expOn ? 'on' : 'off') + ', ' + odChannels().length + ' On Demand channels ready');
-      if (startOdOn && (startBtf || odChannels().length)) {
-        odOpenUi(true);          // Experimental start-up in On Demand: its home screen, not a programme from the top
+      if (homeFirst) {
+        spCancel();
+        odOpenUi(true);          // start-up in On Demand: its home screen, not a programme from the top
+        odFirstPaint(reveal);
       } else {
         if (odSnapOn) { odSnapOn = false; $('od').className = 'hidden'; }
         tune(pick, false, true);   // start on the last channel (its picture shows in the guide's window) ...

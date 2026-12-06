@@ -1,26 +1,52 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.51",
-  "version": "0.56.51",
-  "code": 5651,
-  "date": "2026-12-05",
+  "name": "Alpha 0.56.52",
+  "version": "0.56.52",
+  "code": 5652,
+  "date": "2026-12-06",
   "notes": [
-    "**Freeview, on the top menu.** A new stop after Channels lists Freeview channels at their Freeview numbers, each with its logo, what is on now with how far through it is, and what is next, from Sky's public listings.",
-    "**The top menu stays on one line** with the extra stop.",
-    "**Play finds the best source and plays it.** Play (and Resume, Play from the start, and the next episode) now brings up the “Please stand by” TV with the title's backdrop, tuning in through static, while your addons are asked, and plays the best source by the usual ranking as soon as a good one arrives. It used to show the sources list and wait there: automatic play had stopped starting anything. Back cancels; if nothing playable is found, the sources page shows why. Sources on the title page still lets you choose.",
-    "**Rows arrive with their posters.** The next three rows below the one you are on load their titles and fetch a screenful of posters ahead of time, and keep them decoded, so the cards of a row you move to show their posters at once instead of fading them in one by one.",
-    "**Catalog rows hold up to 75 titles; the wall has the rest.** Each catalog row on Home now fills up to 75 titles: catalogs send a page at a time (often 20), so the row shows its first page at once and asks for the next until it has 75 or the catalog runs out (Top movies of the week stays at its 10, with no See more). A catalog that is too slow to answer no longer leaves its row empty for the rest of the session: it is asked again the next time you come to it. See more opens the whole catalog as a wall, which keeps every page it has loaded: opening it again starts with all of them and only asks the catalog for what comes next. The wall also fetches the next two rows of posters before they scroll in, and the highlighted title's backdrop now shows clearly behind it (it was almost hidden under the shading).",
-    "**Title details are kept on the TV.** What TMDB says about a title (description, genres, running time, rating, network, logo, backdrop, trailers, cast, similar titles) is saved for a week, so the banner and the details under the rows fill in at once on later visits instead of asking TMDB again after every start. Up to 800 titles are kept.",
-    "**No cut-off posters.** On Home the highlighted row is now the landscape picture and exactly three posters, with no part of a fourth at the edge. On a title's page, Episodes, Cast & Crew and More like this show only what fits across (three episodes, eight people, seven posters), so nothing is cut off at the right.",
-    "**More of the screen used.** Home, a title's page and the wall now keep a 2.5% margin at each side instead of 5%, and their posters, episodes and cast grow to fill the room, so the rows still end exactly at the edge.",
-    "**The banner's logo stays below the top menu.** A tall logo with a long details line (The Umbrella Academy) reached up under Home on the menu; the banner now stops short of the menu and only the logo gets smaller to fit.",
-    "**Shows with many seasons.** The season tabs on a title's page are one strip that glides along to keep the highlighted season in view, so you can move through every season smoothly (South Park, Bob's Burgers); past Season 11 they used to run off the screen.",
-    "**Plainer Play and Resume buttons.** “from Simkl” and “next on Simkl” are gone from them.",
-    "**No empty space at the bottom of a title's page.** Going down to More like this no longer pushes it to the top of the screen with nothing under it: the page stops at its end, with Cast & Crew above it.",
-    "**Options tidied.** Catalog addons are now under Addons, Simkl has its own section, Tracker, and TMDB enrichment sits under Artwork next to the TMDB key. The separate On Demand section and the TV Guide's Back to the Future row are gone (the top menu has that stop)."
+    "**Trailers in the cards look right again.** Since the landscape card widened, its trailer was stretched sideways to fit; it now fills the card at its own shape (a little is trimmed top and bottom).",
+    "**Trailer settings** (Options > Playback): **Trailers on cards** On or Off (off, only a title's Trailer button plays one), **Trailer delay** (1, 2, 3, 5, 8 or 10 seconds resting on a title before it starts; 5 as before) and **Trailer sound** On or Muted.",
+    "**OK on a playing trailer goes full screen**, with sound. OK again opens the title's page (the trailer carries on behind it); Back puts it back in the card.",
+    "**Stop on the bar really stops.** It used to pause and keep hold of the video (Back in the guide carried on); now it saves where you were, tells Simkl, and the video ends.",
+    "**Details on the bar** (Options > General, on to start with): while watching, the bar shows the title's logo, a details line and the plot (the episode's, when there is one) above the controls, on a taller shade. The poster and the OD badge are gone from the bar. The details no longer jump as the bar appears.",
+    "**The loading screen keeps the title's backdrop.** When an On Demand title starts, the loading screen shows the same TMDB background as the title's page; it used to switch to a blurred, low-quality picture from the old artwork search, which On Demand titles no longer use.",
+    "**Resume starts where you left off.** A title on the app's own player opened at the beginning and then jumped to your place, showing the opening for a moment and buffering twice; it now opens straight at your place.",
+    "**The loading screen waits for the picture.** The app's own player reports a position while it is still opening a file, and the loading screen took that as playing and went away early, leaving a blank screen until the film began; it now stays until the film is ready, then fades.",
+    "**One look for every loading screen.** The screen before something plays is now the start-up screen in the look you chose (Options > General > Loading screen), with the programme's picture coming in through the static and its name in plain words. Whole screen: the TV fills the screen, with the plate, knobs and tuning scale along the bottom and the logo and name top left. Set in the room: the TV in the middle of the blurred picture, the logo above it and the name below. The big coloured \"Please stand by\" heading is gone. Classic is gone too (Whole screen takes its place), and Surprise me picks one of the two each time.",
+    "**The start-up screen is never black.** Starting in On Demand it was up and gone before its static and pictures began; they now start the moment the app opens, so it always shows static with pictures tuning in through it.",
+    "**The loading screen goes the moment the film plays, and films start sooner.** Playing an On Demand title used to start building the whole TV guide in the background at the same moment, which kept the app busy for up to 20 seconds: the film's “playing” waited behind it, so the loading screen stayed over the playing film. Leaving On Demand no longer builds the guide (opening the guide or tuning a channel still does); NCIS: New Orleans now starts in about 10 seconds instead of 24, and the loading screen goes as it starts.",
+    "**No sound under the loading screen.** A trailer playing on the title's page carried on until the film opened; pressing Play now stops it at once. The loading screen also goes as soon as the film is moving, even if the player's “playing” message comes late.",
+    "**Glass cards** (Options > General > Glass effect, on to start with). The cards in every row are rounder, with a soft rim of light and a deeper shadow; the highlighted one lifts with a glow in your colour instead of a ring, and a very soft wash of light drifts across it as you land on it. A trailer in the landscape card keeps the card's rounded corners. Off brings back the plainer cards with a ring.",
+    "**Choose the highlight colour** (Options > General > Colour): Blue (the new default, a soft light blue that is easy on an OLED screen), Yellow (as before), Red, Green or Grey. It colours the highlight ring, selected buttons, the menu, progress bars and the other accents; brand colours (IMDb, the logo, LIVE) stay as they are.",
+    "**On Demand's own Shows, Films and Kids.** With On Demand as Home, these tabs show only your installed catalogs (AIOMetadata, say), never the built-in library, and with no overlap: Shows has the series catalogs, Films the film catalogs and Kids the children's catalogs (Animated, Cartoons, Kids, Family and the like), which are on Kids only. The Simkl lists stay on Home. **Continue watching on tabs** (Options > General, off to start with) adds Continue watching as the first row, with only that tab's kind of title. The Guide and Channels (the classic TV's) are off the menu, and come back once Back to the Future is opened, until Home is chosen again.",
+    "**The first row shows in full on the first screen.** Under the banner on Home, Shows, Films and Kids, the first row's posters were faded and trimmed at the bottom (the fade that makes room for the snow further down); they now show whole, and the banner and first row sit a little higher (with a slightly smaller logo) so the row ends above Santa's lane.",
+    "**Button names below the buttons.** On a title's page the name of the highlighted round button (Play from the start, Sources, Trailer, Favourite, More) now shows under it, not over the cast line above.",
+    "**Options stays open** until you leave it (it closed itself after 20 seconds).",
+    "**One kind of static on the start-up screen**: the soft first static is gone, only the moving one shows.",
+    "**Films and episodes start sooner.** The app's own player starts once 1 second is loaded (it waited for 2.5) and keeps loading ahead as it plays; after a stall it carries on once 2.5 seconds are back (it waited for 5)."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.51",
+      "date": "2026-12-05",
+      "notes": [
+        "**Freeview, on the top menu.** A new stop after Channels lists Freeview channels at their Freeview numbers, each with its logo, what is on now with how far through it is, and what is next, from Sky's public listings.",
+        "**The top menu stays on one line** with the extra stop.",
+        "**Play finds the best source and plays it.** Play (and Resume, Play from the start, and the next episode) now brings up the “Please stand by” TV with the title's backdrop, tuning in through static, while your addons are asked, and plays the best source by the usual ranking as soon as a good one arrives. It used to show the sources list and wait there: automatic play had stopped starting anything. Back cancels; if nothing playable is found, the sources page shows why. Sources on the title page still lets you choose.",
+        "**Rows arrive with their posters.** The next three rows below the one you are on load their titles and fetch a screenful of posters ahead of time, and keep them decoded, so the cards of a row you move to show their posters at once instead of fading them in one by one.",
+        "**Catalog rows hold up to 75 titles; the wall has the rest.** Each catalog row on Home now fills up to 75 titles: catalogs send a page at a time (often 20), so the row shows its first page at once and asks for the next until it has 75 or the catalog runs out (Top movies of the week stays at its 10, with no See more). A catalog that is too slow to answer no longer leaves its row empty for the rest of the session: it is asked again the next time you come to it. See more opens the whole catalog as a wall, which keeps every page it has loaded: opening it again starts with all of them and only asks the catalog for what comes next. The wall also fetches the next two rows of posters before they scroll in, and the highlighted title's backdrop now shows clearly behind it (it was almost hidden under the shading).",
+        "**Title details are kept on the TV.** What TMDB says about a title (description, genres, running time, rating, network, logo, backdrop, trailers, cast, similar titles) is saved for a week, so the banner and the details under the rows fill in at once on later visits instead of asking TMDB again after every start. Up to 800 titles are kept.",
+        "**No cut-off posters.** On Home the highlighted row is now the landscape picture and exactly three posters, with no part of a fourth at the edge. On a title's page, Episodes, Cast & Crew and More like this show only what fits across (three episodes, eight people, seven posters), so nothing is cut off at the right.",
+        "**More of the screen used.** Home, a title's page and the wall now keep a 2.5% margin at each side instead of 5%, and their posters, episodes and cast grow to fill the room, so the rows still end exactly at the edge.",
+        "**The banner's logo stays below the top menu.** A tall logo with a long details line (The Umbrella Academy) reached up under Home on the menu; the banner now stops short of the menu and only the logo gets smaller to fit.",
+        "**Shows with many seasons.** The season tabs on a title's page are one strip that glides along to keep the highlighted season in view, so you can move through every season smoothly (South Park, Bob's Burgers); past Season 11 they used to run off the screen.",
+        "**Plainer Play and Resume buttons.** “from Simkl” and “next on Simkl” are gone from them.",
+        "**No empty space at the bottom of a title's page.** Going down to More like this no longer pushes it to the top of the screen with nothing under it: the page stops at its end, with Cast & Crew above it.",
+        "**Options tidied.** Catalog addons are now under Addons, Simkl has its own section, Tracker, and TMDB enrichment sits under Artwork next to the TMDB key. The separate On Demand section and the TV Guide's Back to the Future row are gone (the top menu has that stop)."
+      ]
+    },
     {
       "name": "Alpha 0.56.50",
       "date": "2026-12-05",
@@ -88,14 +114,6 @@ window.RELEASE = {
       "notes": [
         "**Options has new General and Addons sections, and six settings are out of Experimental.** General holds Start up in and Loading screen. TV Guide gains Live TV mode and Join in progress. Addons holds your addon list and Use addons as a main source. They all work with Experimental off now; Magic EPG, Interface size and the rest stay in Experimental.",
         "**No half-cut rows in Options.** Browsing the sections, a long section shows only the rows that fit whole, with a note of how many more there are; they come into view as you move down."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.43",
-      "date": "2026-12-05",
-      "notes": [
-        "**Continue watching (and other short rows) no longer empty themselves.** Moving back and forth near the end of a short row dropped a card each time until the row was blank, though nothing was removed from the list.",
-        "**The row below stays still.** Moving along a row, the next row used to jump up and down as each title's description ran to a different number of lines (or had no cast line). The details now always keep the same room."
       ]
     }
   ]

@@ -3968,7 +3968,7 @@
     if (cur && !cur.ad && pb.t0 && Date.now() - pb.t0 > SLOW_MS) markSlow(cur.prog.id);
     var off = parseFloat(v.dataset.offset) || 0;
     v.dataset.offset = '0';
-    if (off > 0 && isFinite(v.duration)) {
+    if (off > 0 && isFinite(v.duration) && !(v.native && Math.abs(v.currentTime - off) < 3)) {      // the app's player already opened there
       try { v.currentTime = Math.min(off, Math.max(0, v.duration - 2)); } catch (e) { /* not seekable */ }
     }
   });
@@ -4037,10 +4037,12 @@
   var sbTuneArt = null;      // the picture Play tuned in with: the programme's loading screen keeps it when the source starts
   function sbTune(a) {
     sbTuneArt = a.back || a.poster ? { name: a.name, back: a.back, poster: a.poster } : null;
-    var sb = $('standby'), pic = a.back || a.poster, style = store.get('sbstyle') === 'card' ? 'card' : 'tv';
+    var sb = $('standby'), pic = a.back || a.poster, style = 'tv';
     try { if (!v.paused) v.pause(); } catch (e) { /* nothing playing */ }      // what was on behind gives way (its progress would take this screen down)
+    try { trailerStop(); trNativeStop(true); bpTrailerStop(); } catch (e) { /* no trailer */ }      // and any trailer stops now, not when the film opens (its sound carried on under this screen while the addons were asked)
     if (!sb.className || /hidden/.test(sb.className)) applyLd();
-    $('sbnum').textContent = ''; $('sbosd').textContent = 'OD'; $('sbname').textContent = a.name; $('sbp').textContent = '';
+    $('sbnum').textContent = ''; $('sbosd').textContent = ''; $('sbname').textContent = 'On Demand'; $('sbp').textContent = '';
+    $('sbprog').textContent = a.name;
     clearTimeout(sbOutTimer); clearTimeout(sbInTimer);
     sb.className = (pic ? 'withart ' + style : style === 'tv' ? 'withart tv noart' : '') + ' snowin';
     sbInTimer = setTimeout(function () { sb.className = sb.className.replace(' snowin', ''); }, 260);
@@ -4063,12 +4065,15 @@
       var next = cur.prog && cur.prog.title;
       var lent = cur.prog && cur.prog.addon;          // an addon's film or episode only borrows a channel to play on: say where it came from instead
       $('sbnum').textContent = lent ? '' : cur.ch.n;
-      $('sbosd').textContent = lent ? 'OD' : 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
+      $('sbosd').textContent = lent ? '' : 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
       $('sbname').textContent = lent ? (cur.prog.btf ? 'On Demand' : 'Back to the Future') : cur.ch.name;
       $('sbp').textContent = String(100 + cur.ch.n);
-      var art = knownArt(cur.prog) || (lent && sbTuneArt && sbTuneArt.name === String(cur.prog.show || '').replace(/\s*\(\d{4}\)\s*$/, '') ? sbTuneArt : null), sb = $('standby'), me = cur;
+      // an On Demand title: its own backdrop (the one Play tuned in with, or the title's), never the old artwork search, whose low-quality guess was drawn blurred
+      var tuneArt = lent && sbTuneArt && sbTuneArt.name === String(cur.prog.show || '').replace(/\s*\(\d{4}\)\s*$/, '') ? sbTuneArt : null;
+      var art = lent ? tuneArt || (osdG && (cur.prog.show === osdG.name || cur.prog.group === osdG.name) ? srcArt(osdG) : null) : knownArt(cur.prog), sb = $('standby'), me = cur;
+      if (art && !art.back && !art.poster) art = null;
       if (!sb.className || /hidden/.test(sb.className)) applyLd();      // a new loading screen: Surprise me picks again
-      var style = store.get('sbstyle') === 'card' ? 'card' : 'tv';
+      var style = 'tv';      // the set, in the look Options > Loading screen chooses (the old card look had no setting of its own)
       /** Put a picture (or none: static) on the set. */
       function paint(art) {
         var cls = art ? 'withart ' + style : (style === 'tv' ? 'withart tv noart' : '');   // no art: the set stays, tuned to static
@@ -4086,14 +4091,14 @@
         $('sbposter').className = 'hidden';
       }
       paint(art);
-      if (!(art && art.back) && gartOn && !cur.prog.ad && filmFor(cur.prog)) {
+      if (!lent && !(art && art.back) && gartOn && !cur.prog.ad && filmFor(cur.prog)) {
         // a film with no backdrop yet: ask TheTVDB for one (needs the key), keep the poster dimmed behind until it comes
         if (tvdbReady()) scanFilmOne(cur.prog).then(function () {
           if (cur !== me || sb.className === 'hidden') return;
           var fi = store.get('info3:' + normShow(filmArtName(me.prog)) + ':0:0'), bk = fi && fi.d && fi.d.show && fi.d.show.background;
           if (bk) paint({ back: bk, poster: art ? art.poster : '' });
         }, function () { /* the poster stays */ });
-      } else if (!(art && art.back) && gartOn && !cur.prog.ad) {
+      } else if (!lent && !(art && art.back) && gartOn && !cur.prog.ad) {
         // not known yet: look it up now and swap it onto the screen when it arrives (if we are still waiting for this programme)
         var p = parseTitle(cur.prog.title || ''); if (cur.prog.show) p.show = cur.prog.show;
         if (p.show) tvmInfo(p).then(function (d) {
@@ -4113,7 +4118,7 @@
   }
   v.addEventListener('loadstart', standbyOn);
   v.addEventListener('playing', standbyOff);
-  v.addEventListener('timeupdate', function () { if (v.currentTime > 0.2 && !v.paused) standbyOff(); });
+  v.addEventListener('timeupdate', function () { if (v.currentTime > 0.2 && !v.paused && v.readyState >= 3) standbyOff(); });      // ready and moving: the app's player reports its position while it is still opening the file
   v.addEventListener('error', standbyOff);
   v.addEventListener('seeked', spinOff);
   v.addEventListener('timeupdate', function () { if (!v.paused && v.currentTime > 0) spinOff(); });
@@ -5130,15 +5135,28 @@
 
   var expOn = store.get('exp1') === 'on';
   // Experimental: the start-up TV in another look (CSS only, see #splash[data-ld] in index.html). Picked at each start; Classic is the default.
-  var LD = [{ id: 'classic', label: 'Classic' }, { id: 'room', label: 'Set in the room' }, { id: 'full', label: 'Whole screen' }, { id: 'mix', label: 'Surprise me' }], ldIdx = 0;
+  var LD = [{ id: 'room', label: 'Set in the room' }, { id: 'full', label: 'Whole screen' }, { id: 'mix', label: 'Surprise me' }], ldIdx = 1;      // Classic is gone: anyone on it gets Whole screen
   (function () { var id = store.get('ld1'); for (var i = 0; i < LD.length; i++) if (LD[i].id === id) ldIdx = i; })();
   function applyLd() {
     var t = LD[ldIdx].id;
     if (t === 'mix') t = Math.random() < 0.5 ? 'room' : 'full';
-    var sp = $('splash'); if (sp) sp.setAttribute('data-ld', t);
+    var sp = $('splash'); if (sp && !sp.hasAttribute('data-ld')) sp.setAttribute('data-ld', t);      // the page set it before the code loaded (Surprise me's pick stays for this start)
     var sb = $('standby'); if (sb) sb.setAttribute('data-ld', t);      // the "Please stand by" screen shown while a channel, episode or film loads
   }
   applyLd();
+  // Options > General > Colour: the accent everything highlighted uses (rings, selected buttons, the menu, progress bars)
+  var ACC = [{ id: 'blue', label: 'Blue', c: '#8cc8f0', rgb: '140, 200, 240', hi: '#d4ebfb' }, { id: 'yellow', label: 'Yellow', c: '#ffc83d', rgb: '255, 200, 61', hi: '#fff1a8' },
+    { id: 'red', label: 'Red', c: '#f28b82', rgb: '242, 139, 130', hi: '#fbd3cf' }, { id: 'green', label: 'Green', c: '#81d4a3', rgb: '129, 212, 163', hi: '#d3f2e0' },
+    { id: 'grey', label: 'Grey', c: '#c4c9d4', rgb: '196, 201, 212', hi: '#e6e8ee' }], accIdx = 0;
+  (function () { var id = store.get('acc1'); for (var i = 0; i < ACC.length; i++) if (ACC[i].id === id) accIdx = i; })();
+  function applyAcc() {
+    var a = ACC[accIdx], st = document.documentElement.style;
+    st.setProperty('--acc', a.c); st.setProperty('--acc-rgb', a.rgb); st.setProperty('--hi1', a.hi);
+  }
+  applyAcc();
+  // Options > General > Glass effect: rounded glass cards on every row (on to start with)
+  var glassOn = store.get('glass1') !== 'off';
+  document.documentElement.classList.toggle('glass', glassOn);
   // Experimental: Interface size. Every size in the page is a multiple of --u (1vh) and --uw (1vw), so one number scales it all.
   var UI = [{ id: 'small', label: 'Small', f: 0.92 }, { id: 'normal', label: 'Normal', f: 1 }, { id: 'large', label: 'Large', f: 1.08 }], uiIdx = 1, uiF = 1;
   (function () { var id = store.get('ui1'); for (var i = 0; i < UI.length; i++) if (UI[i].id === id) uiIdx = i; })();
@@ -5159,6 +5177,7 @@
   function changeLd(d) {
     ldIdx = (ldIdx + (d < 0 ? -1 : 1) + LD.length) % LD.length;
     store.set('ld1', LD[ldIdx].id);
+    $('splash').removeAttribute('data-ld');
     applyLd(); renderOpts();
     toast('Loading screen: ' + LD[ldIdx].label + '. Every loading screen uses it.', 3000);
   }
@@ -5269,7 +5288,7 @@
     var a = { g: g, name: String(g.name || '').replace(/\s*\(\d{4}\)\s*$/, '') };
     try {
       var k = g.btf ? g._btfk : g.eps ? odKnown(g) : knownArt(g.film && g.fk ? { filmKey: g.fk, title: g.name } : { title: g.name, show: g.name });
-      a.back = (k && k.back) || ''; a.poster = (k && k.poster) || '';
+      a.back = (odBgPick && odBgPick[g.name]) || (k && k.back) || ''; a.poster = (k && k.poster) || '';      // the background the title's page shows (TMDB's, kept as first shown)
       a.desc = g.btf ? g.btfDesc || '' : g.eps ? odDesc(g) : g.film && g.fk ? ((filmFor({ filmKey: g.fk }) || {}).plot || '') : '';
       a.meta = g.btf || g.eps ? odInfoLine(g) : g.year ? String(g.year) : '';
       a.cert = g.btf || g.eps ? odCertOf(g) : '';
@@ -6840,6 +6859,7 @@
     });
   }
   function adPlay(ch, g, ep, x, offset) {
+    osdG = g;
     if (g.btf && g._fromStart) { g._fromStart = false; offset = 0; }        // "Play from the start" on a part-watched title
     else if (!offset && g.btf) offset = btfResumeAt(g, ep);
     var s = x.s, url = s.ytId ? 'yt:' + s.ytId : s.url;
@@ -7850,11 +7870,11 @@
   // ---- Options panel (OSD > Options): picture, enhancements, adverts, Auto EPG, how long listings are kept
   // The categories down the left of Options, and the rows in each. OPTS is those rows in order.
   var OCATS = [
-    { id: 'general', rows: ['startup', 'ldscr'] },
+    { id: 'general', rows: ['startup', 'ldscr', 'accent', 'glass', 'osdinfo', 'tabcw'] },
     { id: 'picture', rows: ['ar', 'fx'] },
     { id: 'guide', rows: ['sched', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
     { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'btftmdb', 'scan', 'mkeep', 'mclear'] },
-    { id: 'play', rows: ['player', 'buf', 'ads', 'yt'] },
+    { id: 'play', rows: ['player', 'buf', 'ads', 'yt', 'trauto', 'trdelay', 'trmute'] },
     { id: 'addons', rows: ['addons', 'btfcat', 'ammain'] },
     { id: 'tracker', rows: ['simkl'] },
     { id: 'help', rows: ['rel', 'about'] },
@@ -7870,6 +7890,13 @@
     if (id === 'exp') return expOn ? 'On' : 'Off  \u00b7  turn on to use the dimmed rows';
     if (id === 'uisize') return expOn ? UI[uiIdx].label + (uiIdx === 1 ? '  \u00b7  as designed' : '') : 'Turn Experimental on first';
     if (id === 'ldscr') return LD[ldIdx].label;
+    if (id === 'accent') return ACC[accIdx].label;
+    if (id === 'glass') return glassOn ? 'On  \u00b7  rounded cards with a glow and a glint of light' : 'Off  \u00b7  square-ish cards with a ring';
+    if (id === 'tabcw') return tabCw ? 'On  \u00b7  first on Shows, Films and Kids' : 'Off  \u00b7  only on Home';
+    if (id === 'osdinfo') return osdInfo ? 'On  \u00b7  logo and plot on the bar' : 'Off';
+    if (id === 'trauto') return trAuto ? 'On' : 'Off  \u00b7  only from a title\u2019s Trailer button';
+    if (id === 'trdelay') return trDelay + (trDelay === 1 ? ' second' : ' seconds') + ' on a card';
+    if (id === 'trmute') return trMute ? 'Muted' : 'On';
     if (id === 'startup') return startBtf ? 'On Demand  \u00b7  your catalogs' : startOdOn ? 'Back to the Future  \u00b7  the classic library' : 'TV guide';
     if (id === 'addons') return addons.length ? addons.length + ' installed  \u00b7  OK to manage' : 'None  \u00b7  OK to add';
     if (id === 'simkl') return !simklId ? 'Not connected  \u00b7  OK to sign in' : simkl ? 'Connected' + (simkl.name ? ' as ' + simkl.name : '') + '  \u00b7  OK for options' : 'Not connected  \u00b7  OK to sign in with a QR code';
@@ -8002,13 +8029,20 @@
     depg: 'Fills the channel guides with every episode of each show, from the episode source in Options > Artwork, even where the library has no file. Every programme is looked up with your addons first (the library link is only the fallback), and On Demand lists every episode too. An episode no addon has is skipped. Needs an addon.',
     uisize: 'Makes the whole app a little smaller (room round the edges if your TV cuts them off) or a little bigger (easier to read from the sofa). Normal is how it was designed. It changes at once.',
     startup: 'On Demand opens your catalogs straight away (the quickest: nothing waits for the guide); its Back to the Future stop on the top menu opens the classic library. Back to the Future opens the classic library\u2019s home, and its On Demand stop opens your catalogs. TV guide opens the guide. Takes effect from the next start.',
-    ldscr: 'The TV you see while the app starts. Classic is the little set on a blue screen. Set in the room puts a bigger set in front of blurred artwork. Whole screen makes the picture the TV. Surprise me picks one of those two each start.',
+    ldscr: 'Every loading screen: while the app starts and before something plays. Set in the room: a TV in front of the blurred picture, tuning in on its screen. Whole screen: the TV fills the screen, the picture coming in through the static. Surprise me picks one of the two each time.',
     join: 'For programmes played from your addons (Magic EPG episodes, and everything when Use addons as a main source is on). Off starts them from the beginning. On starts them where the guide says the programme has got to, like a real channel. A slow or unseekable source may take longer to start.',
     adlang: 'Addon results say which language they are in (flags such as the French one, or words like FRENCH, ITA, VOSTFR). English only greys out links that name another language and no English, so they are never auto-played. Links that say nothing about language, and Multi or Dual Audio ones, are kept. Any takes everything.',
     adrec: 'Every source that worked is kept here, so a title you watched before can start again straight away. If a saved link has stopped working, the app looks again by itself.',
     dbgopen: 'Experimental. On: the debug log and Live view addresses carry no code, so the same plain address works every time. Anyone on your home network can then open them, so leave it off unless you are the only one on it. Takes effect from the next time the address is shown.',
     btftmdb: 'On, On Demand uses TMDB for details, artwork, episode names and pictures, cast and trailers. Needs your TMDB key (Options > Artwork). Off, TMDB only fills gaps.',
     adcut: 'Only look for sources for shows and films from before 2000, like the rest of the app.',
+    tabcw: 'Continue watching as the first row on Shows, Films and Kids (only that kind of title on each). Off: those tabs show only your catalogs, and Continue watching stays on Home.',
+    glass: 'The cards in every row: rounded, with a soft rim of light, a glow in your colour under the one highlighted and a glint of light across it as you land on it. Off: the plainer cards with a ring round the highlighted one.',
+    accent: 'The colour of the highlight ring, selected buttons, the menu and the other highlights.',
+    osdinfo: 'The bar you bring up while watching shows the title\u2019s logo, its details and the plot (the episode\u2019s, when it has one).',
+    trauto: 'Trailers start on their own in the landscape card when you rest on a title in On Demand. Off: only the Trailer button on a title\u2019s page plays one.',
+    trdelay: 'How long the highlight rests on a title before its trailer starts.',
+    trmute: 'Trailers in the cards play without sound. Full screen (OK on a playing trailer) and the Trailer button always have sound.',
     snowmv: 'How the snow looks on On Demand and Back to the Future. Lighter uses two sheets of flakes instead of four, so moving around stays smoother. Full is the snow as it was.',
     season: 'A light pixel-art decoration over the TV guide, On Demand and Back to the Future that comes and goes with the calendar: snow from 1 November to 6 January. On draws it on both screens in that time; Off never draws it. It stays off while a video plays behind On Demand.',
     theme: 'How the TV guide looks. It only changes when you change it here.',
@@ -8057,6 +8091,13 @@
     if (id === 'ads') return { l: ['Off', 'On'], i: adEra === 'off' ? 0 : 1 };
     if (id === 'uisize') return { l: UI.map(function (x) { return x.label; }), i: uiIdx };
     if (id === 'ldscr') return { l: LD.map(function (x) { return x.label; }), i: ldIdx };
+    if (id === 'tabcw') return { l: ['On', 'Off'], i: tabCw ? 0 : 1 };
+    if (id === 'glass') return { l: ['On', 'Off'], i: glassOn ? 0 : 1 };
+    if (id === 'accent') return { l: ACC.map(function (x) { return x.label; }), i: accIdx };
+    if (id === 'osdinfo') return { l: ['On', 'Off'], i: osdInfo ? 0 : 1 };
+    if (id === 'trauto') return { l: ['On', 'Off'], i: trAuto ? 0 : 1 };
+    if (id === 'trdelay') return { l: TR_DELAYS.map(function (x) { return x + 's'; }), i: Math.max(0, TR_DELAYS.indexOf(trDelay)) };
+    if (id === 'trmute') return { l: ['On', 'Muted'], i: trMute ? 1 : 0 };
     if (id === 'yt') return { l: ['Off', 'On'], i: ytOn ? 1 : 0 };
     if (id === 'real') return { l: ['Off', 'On'], i: realOn ? 1 : 0 };
     if (id === 'fx') { var ks = Object.keys(FXLABEL); return { l: ks.map(function (k) { return FXLABEL[k]; }), i: Math.max(0, ks.indexOf(fxMode)) }; }
@@ -8134,7 +8175,7 @@
   }
   var optsKeys = 0;
   function closeOpts(why) { if (optsOpen) dlog('OPTIONS closed' + (why === 'idle' ? ' by itself after 20s without a key' : '') + ', ' + optsKeys + ' keys handled'); optsOpen = false; optsKeys = 0; clearTimeout(optsTimer); $('opts').className = 'hidden'; if (odOpen) odMark(); }
-  function optsTouch() { clearTimeout(optsTimer); optsTimer = setTimeout(function () { closeOpts('idle'); }, 20000); }
+  function optsTouch() { clearTimeout(optsTimer); }      // Options stay open until you leave them (they closed themselves after 20 s)
   /** Throw away every stored lineup and gather them again, in a new running order. Asks twice: it reloads. */
   var refreshArmed = false, refreshTimer = null;
   function refreshEpg() {
@@ -8268,6 +8309,13 @@
     else if (id === 'exp') changeExp();
     else if (id === 'ammain') { amOn = !amOn; store.set('am1', amOn ? 'on' : 'off'); if (amOn && !adLive().length) toast('Now add an addon (Options > Addons)', 4000); renderOpts(); }
     else if (id === 'ldscr') changeLd(d);
+    else if (id === 'tabcw') { tabCw = !tabCw; store.set('tabcw1', tabCw ? 'on' : 'off'); odRowsMemo = null; renderOpts(); }
+    else if (id === 'glass') { glassOn = !glassOn; store.set('glass1', glassOn ? 'on' : 'off'); document.documentElement.classList.toggle('glass', glassOn); renderOpts(); }
+    else if (id === 'accent') { accIdx = (accIdx + (d < 0 ? ACC.length - 1 : 1)) % ACC.length; store.set('acc1', ACC[accIdx].id); applyAcc(); renderOpts(); }
+    else if (id === 'osdinfo') { osdInfo = !osdInfo; store.set('osdinfo1', osdInfo ? 'on' : 'off'); osdMetaKey = ''; renderOpts(); }
+    else if (id === 'trauto') { trAuto = !trAuto; store.set('trauto1', trAuto ? 'on' : 'off'); if (!trAuto) { trailerStop(); trG = null; } renderOpts(); }
+    else if (id === 'trdelay') { trDelay = TR_DELAYS[(Math.max(0, TR_DELAYS.indexOf(trDelay)) + (d < 0 ? TR_DELAYS.length - 1 : 1)) % TR_DELAYS.length]; store.set('trdelay1', trDelay); renderOpts(); }
+    else if (id === 'trmute') { trMute = !trMute; store.set('trmute1', trMute ? 'on' : 'off'); if (trN && trN.lay) { try { NativeHttp.npMute(trMute); } catch (e) { /* older app */ } } if (trV) trV.muted = trMute; renderOpts(); }
     else if (id === 'startup') changeStartup();
     else if (id === 'uisize') changeUi(d);
     else if (id === 'uk') changeUk();
@@ -8473,7 +8521,8 @@
     var sched = cur.ch.sched;
     var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
     var lent = cur.prog && cur.prog.addon;          // an addon's title only borrows a channel: say where it came from instead
-    $('onum').textContent = lent ? 'OD' : cur.ch.n;
+    $('onum').textContent = lent ? '' : cur.ch.n;
+    $('onum').style.display = lent ? 'none' : '';             // an On Demand title has no channel number to show
     $('ochan').textContent = lent ? (cur.prog.btf ? 'On Demand' : 'Back to the Future') : cur.ch.name;
     // where the picture comes from: a badge beside the channel name
     var sb = osdSource(cur.prog);
@@ -8481,6 +8530,7 @@
     var ol = cur.ad ? { title: cur.prog.title, sub: cur.prog.sub || '' } : osdLines(cur.prog);
     $('otitle').textContent = ol.title;
     $('osub').textContent = ol.sub;
+    osdMeta();
     $('onext').textContent = '';
     if (next && !cur.od && !cur.ad) {
       $('onext').appendChild(document.createTextNode('Next'));
@@ -8514,6 +8564,28 @@
     renderPop();
   }
 
+  // Options > General > Details on the bar: the title's logo, its details and the plot (the episode's, when it has one) above the bar
+  var osdInfo = store.get('osdinfo1') !== 'off', osdG = null, osdMetaKey = '';      // osdG: the On Demand title playing, set when it starts
+  function osdMeta() {
+    var box = $('ometa'), osd = $('osd'), p = cur && !cur.ad && cur.prog;
+    var g = osdInfo && p && osdG && (p.show === osdG.name || p.group === osdG.name) ? osdG : null;
+    var f = !g && osdInfo && p ? filmFor(p) : null;
+    var D = g ? bpData(g) : f ? { logo: f.logo ? https(f.logo) : '', desc: f.plot || '', gen: '', meta: [filmYear(p) || ''] } : null;
+    var sm = g && /S(\d{1,4})E(\d{1,3})/.exec(p.title || ''), em = sm && g.meta ? g.meta[(+sm[1]) + 'x' + (+sm[2])] : null;
+    var desc = D ? (em && em.d) || D.desc || '' : '';
+    var line = D ? D.meta.filter(Boolean).concat(D.gen ? [D.gen.split(/,\s*/).slice(0, 3).join(', ')] : []).join('  \u00b7  ') : '';
+    var key = D && (D.logo || desc) ? [D.logo, line, desc].join('|') : '';
+    osd.classList.toggle('meta', !!key);                     // every time: opening the bar resets its classes
+    osd.classList.toggle('mlogo', !!(key && D.logo && $('oslogo').className !== 'hidden'));          // the logo says the name: the title line under it would repeat it
+    if (key === osdMetaKey) return;
+    osdMetaKey = key;
+    if (!key) { box.className = 'hidden'; return; }
+    box.className = '';
+    var lg = $('oslogo');
+    if (D.logo) { lg.className = ''; lg.onerror = function () { lg.className = 'hidden'; osd.classList.remove('mlogo'); }; if (lg.getAttribute('src') !== D.logo) lg.src = D.logo; osd.classList.add('mlogo'); }
+    else { lg.className = 'hidden'; lg.removeAttribute('src'); }
+    $('omline').textContent = line; $('oplot').textContent = desc;
+  }
   /** The short list above a Guide or Sources button. */
   function renderPop() {
     var box = $('opop');
@@ -8611,7 +8683,7 @@
     clearTimeout(bannerTimer);
     $('banner').className = 'off';
     renderOsd();
-    $('osd').className = '';
+    $('osd').classList.remove('off');      // only 'off' changes: resetting all its classes for a frame made the logo and plot jump
     clearInterval(osdTick);
     osdTick = setInterval(function () { renderOsd(); osdArt(); }, 500);
     osdTouch();
@@ -8624,7 +8696,7 @@
     document.body.classList.remove('osdup');
     clearTimeout(osdTimer);
     clearInterval(osdTick);
-    $('osd').className = 'off';
+    $('osd').classList.add('off');
   }
 
   function changeAr(d) {
@@ -8653,10 +8725,15 @@
   function stopShow() {
     closeOsd();
     scrubT = null;
-    try { v.pause(); } catch (e) { /* nothing playing */ }
-    if (odHomeMode()) { osdStopped = false; odBackFromPlay(true); toast('Stopped', 1500); return; }      // On Demand is home: stopping lands there, not in the guide
+    var o = cur && cur.od;
+    if (o && o.name && !cur.ad && v.currentTime > 5) cwPut(o.name, cur.ch.id, cur.prog.url, v.currentTime, isFinite(v.duration) ? v.duration : 0);      // exactly where it was stopped, for Resume
+    try { v.pause(); } catch (e) { /* nothing playing */ }      // the pause tells Simkl where it got to
+    // then it ends: the player lets go of the video (paused, it held the stream and the last picture, and Back in the guide carried on)
+    try { v.stop(); } catch (e) { /* nothing playing */ }
+    releaseBuffer();
+    if (odHomeMode()) { osdStopped = false; odBackFromPlay(true); cur = null; toast('Stopped', 1500); return; }      // On Demand is home: stopping lands there, not in the guide
     openGuide();
-    osdStopped = guideOpen;
+    osdStopped = false; cur = null;
     toast('Stopped', 1500);
   }
   /** Back (or Guide) in the guide: to what was playing; after Stop, tune the channel again (or carry on with an On Demand show). */
@@ -9565,7 +9642,9 @@
   // are loaded, one channel at a time, so opening On Demand never builds everything at once.
   var OD_CHIPS = ['Home', 'Shows', 'Films', 'Kids', 'Channels', 'Favourites'], OD_TOOLS = ['Search', 'Guide', 'Options'];
   /** The stops on the top bar that exist here: all nine on TV; on a phone the rail has the rest. */
-  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 7, 1, 2, 3, 4, FV_CHIP, 5, BTF_CHIP, 6, 8]; }      // Freeview after Channels (TV only)      // Back to the Future sits after Favourites (TV only)      // on the TV the bar reads Home, Guide, Shows, Films, Kids, Channels, Favourites, then Search and Options
+  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 7, 1, 2, 3, 4, FV_CHIP, 5, BTF_CHIP, 6, 8].filter(function (i) { return !odNoClassicStops() || (i !== 7 && i !== 4); }); }
+  /** On Demand as Home, Back to the Future not opened: no Guide and no Channels on the menu (they are the classic TV's). */
+  function odNoClassicStops() { return startBtf && !odClassic && !window.PHONE; }      // Freeview after Channels (TV only)      // Back to the Future sits after Favourites (TV only)      // on the TV the bar reads Home, Guide, Shows, Films, Kids, Channels, Favourites, then Search and Options
   /** The bar has focus: on the home page, in Browse, or in Favourites. */
   function odBarOn() { return odView === 'home' ? odZn === 'chips' : odView === 'grid' ? odGz === 'bar' : odView === 'fav' ? odFz === 'bar' : odView === 'fv' ? fvZ === 'bar' : false; }
   /** Which tab is the current one. */
@@ -9849,7 +9928,13 @@
     setTimeout(function () { odRowsMemo = null; }, 0);
     odCh = {}; odChannels().forEach(function (c) { odCh[c.id] = c; });
     var kind = odKind();
-    if (kind === 'btf') return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfCwRow() || [], simklRows(), btfRows()));      // Back to the Future: the catalog addons' rows (and a title opened from the wall)
+    if (kind === 'btf') {                              // the catalog addons' rows (and a title opened from the wall); on Shows, Films and Kids only that kind
+      var tb = odBtfTab(), cats = btfRows();
+      if (!tb) return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(btfCwRow() || [], simklRows(), cats));
+      // only the installed catalogs (no Simkl lists); Continue watching only with Options > General > Continue watching on tabs
+      var mine = (tabCw ? [btfCwRow()] : []).filter(function (r) { var l = r && odRowShows(r); return r && (!l || l.length); });
+      return (odRowsMemo = (odJumpRow ? [odJumpRow] : []).concat(mine, cats.filter(function (r) { return odBtfRowOk(r, tb); })));
+    }
     var out = [];
     if (odJumpRow) out.push(odJumpRow);
     if (odData._sr && odData._sr.shows.length) out.push(srPseudo);
@@ -9879,7 +9964,28 @@
   /** The current tab: '' on Home, else 'tv', 'film' or 'kids'. */
   function odKind() {
     if (startBtf && (odChip === 0 || odChip === BTF_CHIP)) return odChip === 0 ? 'btf' : '';      // starting in Back to the Future: it is Home, and its menu stop is the usual Home
+    if (odBtfTab()) return 'btf';                      // On Demand's Shows, Films and Kids: its own catalogs, sorted
     return odChip === BTF_CHIP ? 'btf' : ['', 'tv', 'film', 'kids'][odChip] || '';
+  }
+  // On Demand as Home: Shows, Films and Kids are its catalogs sorted into those (the classic tabs, the Guide and Channels belong to
+  // Back to the Future, and come back once it is opened, until Home is chosen again)
+  var odClassic = false;
+  function odBtfTab() { return startBtf ? ['', 'tv', 'film', 'kids'][odChip] || '' : ''; }      // always the installed catalogs, never the built-in library (Back to the Future brings back only the Guide and Channels)
+  var OD_KIDS_RE = /\b(kids?|child|children|family|animat\w*|cartoons?|toons?|junior)\b/i;      // names that mean children's: not Disney+ or anime catalogs, which are for everyone
+  /** Every title in the loaded children's catalogs, by name: what Continue watching keeps on Kids. */
+  function odBtfKidsNames() {
+    var set = { _n: 0 };
+    btfRows().forEach(function (r) { if (odBtfRowOk(r, 'kids')) ((odData[r.id] && odData[r.id].shows) || []).forEach(function (g) { if (!set[g.name]) { set[g.name] = 1; set._n++; } }); });
+    return set;
+  }
+  // Options > General > Continue watching on tabs: Shows, Films and Kids start with their catalogs; Continue watching joins them when on
+  var tabCw = store.get('tabcw1') === 'on';
+  function odBtfRowOk(r, tab) {
+    var b = r && r.btf;
+    if (!b) return false;
+    var kids = OD_KIDS_RE.test(r.name || '');
+    if (tab === 'kids') return kids;
+    return !kids && (tab === 'film' ? b.type === 'movie' : b.type === 'series');      // no overlap: a children's catalog is on Kids only, a series catalog on Shows, a film catalog on Films
   }
   /** Every title on a children's channel, by name (rebuilt as those channels load). */
   function odKids() {
@@ -9901,7 +10007,15 @@
   var OD_ROW_MAX = 150;                                 // a row shows this many; the last card opens the whole row as a wall
   function odRowShows(c) {
     var sh = odShowsOf(c), kind = odKind();
-    if (kind === 'btf') return sh;
+    if (kind === 'btf') {                              // Shows and Films: Continue watching and the Simkl lists keep only that kind (a catalog is one kind already)
+      var tb = odBtfTab();
+      if (!sh || !c || c.btf || !tb) return sh;
+      var kidsNames = tb === 'kids' ? odBtfKidsNames() : null, m0 = c._tabMemo;
+      if (m0 && m0.src === sh && m0.kind === 'b' + tb && m0.kg === (kidsNames ? kidsNames._n : 0)) return m0.out;
+      var o0 = sh.filter(function (g) { return g.more || (tb === 'kids' ? !!kidsNames[g.name] : tb === 'film' ? !!g.film : !g.film); });
+      c._tabMemo = { src: sh, kind: 'b' + tb, kg: kidsNames ? kidsNames._n : 0, out: o0 };
+      return o0;
+    }
     if (!sh || !c || c.id === '_on' || c === odJumpRow) return sh;      // live cards, and a show opened from elsewhere, stay whole
     var own = c === srPseudo;                          // search results: as found, on every tab (only capped)
     if (!own && !c.ch && c !== cwPseudo) return sh;      // Continue watching is filtered by tab, like the channels' rows
@@ -10034,7 +10148,7 @@
     var w = img.naturalWidth, h = img.naturalHeight;
     if (!w || !h || img.id !== 'odlogo') return;
     var top = $('od').classList.contains('odtop'), W = window.innerWidth, H = window.innerHeight, r = w / h;
-    var maxW = (top ? 0.34 : 0.3) * W, maxH = (top ? 0.17 : 0.115) * H, area = (top ? 0.3 * 0.11 : 0.24 * 0.08) * W * H;
+    var maxW = (top ? 0.3 : 0.3) * W, maxH = (top ? 0.13 : 0.115) * H, area = (top ? 0.26 * 0.085 : 0.24 * 0.08) * W * H;      // the banner's logo a little smaller, so the first screen fits above Santa's lane
     var hh = Math.sqrt(area / r), ww = hh * r;
     if (ww > maxW) { ww = maxW; hh = ww / r; }
     if (hh > maxH) { hh = maxH; ww = hh * r; }
@@ -10074,6 +10188,8 @@
   // shown through a see-through window cut in the page over the card, or over the whole screen. Its events come with a generation of
   // their own, so the page's video (live TV muted behind On Demand) never hears them; what was playing there is put back on leaving.
   var trN = null, trGen = 900000, trBack = null;
+  // Options > Playback: trailers start on their own in the cards (or only from the Trailer button), after how long, and with sound or not
+  var trAuto = store.get('trauto1') !== 'off', TR_DELAYS = [1, 2, 3, 5, 8, 10], trDelay = TR_DELAYS.indexOf(+store.get('trdelay1')) >= 0 ? +store.get('trdelay1') : 5, trMute = store.get('trmute1') === 'on';
   function trNativeOk() { return !window.PHONE && !!(window.NativeHttp && NativeHttp.npOpen && NativeHttp.npRect && NativeHttp.npStop); }
   (function () {
     var prev = window.__np;
@@ -10089,7 +10205,11 @@
     else if (r) {
       od.style.setProperty('--trx', r.left + 'px'); od.style.setProperty('--try', r.top + 'px');
       od.style.setProperty('--trw', r.width + 'px'); od.style.setProperty('--trh', r.height + 'px');
-      try { NativeHttp.npRect(Math.round(r.left * d), Math.round(r.top * d), Math.round(r.width * d), Math.round(r.height * d)); } catch (e) { /* older app */ }
+      // the window has the card's own rounded corners (with the glass cards, square ones showed the video's corners past the card)
+      var rad = 0; try { rad = parseFloat(getComputedStyle(trN && trN.lay || document.body).borderTopLeftRadius) || 0; } catch (e) { /* square */ }
+      var w = Math.round(r.width), hh = Math.round(r.height);
+      od.style.setProperty('--trmask', rad ? 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + hh + "'><rect width='" + w + "' height='" + hh + "' rx='" + rad + "' ry='" + rad + "'/></svg>") + '")' : 'linear-gradient(#000 0 0)');
+      try { NativeHttp[NativeHttp.npRectFill ? 'npRectFill' : 'npRect'](Math.round(r.left * d), Math.round(r.top * d), Math.round(r.width * d), Math.round(r.height * d)); } catch (e) { /* older app */ }
     } else { try { NativeHttp.npRect(0, 0, 0, 0); } catch (e) { /* older app */ } }
     od.classList.toggle('trhole', !!r && r !== 'bg'); od.classList.toggle('trfull', !r); od.classList.toggle('trbg', r === 'bg');
     document.body.classList.add('trnp'); document.documentElement.classList.add('trnp');
@@ -10099,7 +10219,7 @@
     trNativeStop(true);
     try { if (!v.native) v.pause(); } catch (e) { /* none */ }
     trN = { gen: ++trGen, g: g, id: id, lay: lay, done: done || null };
-    try { NativeHttp.npOpen('yt:' + id, 0, trN.gen); NativeHttp.npMute(false); } catch (e) { trN = null; return false; }
+    try { NativeHttp.npOpen('yt:' + id, 0, trN.gen); NativeHttp.npMute(!!lay && trMute); } catch (e) { trN = null; return false; }      // a card's trailer follows Trailer sound; the Trailer button always has sound
     dlog('TRAILER: ' + g.name + ' (' + id + ', the app’s player)');
     return true;
   }
@@ -10131,6 +10251,28 @@
     if (n.lay) n.lay.classList.remove('playing');
     var od = $('od'); od.classList.remove('trhole'); od.classList.remove('trfull'); od.classList.remove('trbg');
     document.body.classList.remove('trnp'); document.documentElement.classList.remove('trnp');
+  }
+  /** OK on a card whose trailer is playing: the trailer full screen, with sound. OK again opens the title's page (the trailer carries
+   *  on behind it), Back puts it back in the card. */
+  function trFull() {
+    var n = trN; if (!n || !n.lay) return false;
+    n.lay.classList.remove('playing'); n.cardLay = n.lay; n.lay = null; n.full = true;
+    trHole(null);
+    try { NativeHttp.npMute(false); } catch (e) { /* older app */ }
+    return true;
+  }
+  function trFullKey(k) {
+    var n = trN;
+    if (k === 'GoBack' || k === 'Escape' || k === 'Backspace') {
+      var lay = document.querySelector('#odrows .odc.sel .odbk');
+      n.full = false;
+      if (!lay || odView !== 'home') { trNativeStop(); odRender(); return true; }
+      n.lay = lay; lay.classList.add('playing'); trHole(lay.getBoundingClientRect());
+      try { NativeHttp.npMute(trMute); } catch (e) { /* older app */ }
+      return true;
+    }
+    if (k === 'Enter' || k === ' ') { n.full = false; n.lay = n.cardLay; odOpenShow(); return true; }      // the title's page, the trailer carrying on behind it (trailerStop)
+    return true;
   }
   /** Leaving On Demand after a trailer took the app's player: what was playing behind it comes back. */
   function trPutBack(restore) {
@@ -10173,7 +10315,7 @@
       if (trG !== g) return;
       Promise.all([btfTmdbArt(g).then(function () { return btfImdbGet(g); }), g.film ? btfTmdb(g) : null]).then(function () { if (trG === g && odSel().g === g && odView === 'home') odRender(); });
     }, 700);
-    trT = setTimeout(function () {
+    if (trAuto) trT = setTimeout(function () {
       if (trG !== g || odPip) return;                              // moved on, or a programme is being watched in the small window: no trailer
       var tried = {};
       var tmdbNext = function () {                                 // the addon's trailer is missing or will not play: TMDB's, in its order
@@ -10204,7 +10346,7 @@
         var lay = document.querySelector('#odrows .odc.sel .odbk');
         if (!u || trG !== g || !lay || odSel().g !== g) { if (!u && g._yt) dlog('TRAILER: none playable for ' + g.name); return; }
         var vd = document.createElement('video');
-        vd.setAttribute('playsinline', ''); vd.preload = 'auto'; vd.src = u;
+        vd.setAttribute('playsinline', ''); vd.preload = 'auto'; vd.muted = trMute; vd.src = u;
         vd.addEventListener('playing', function () { if (vd === trV) lay.classList.add('playing'); });
         vd.addEventListener('ended', function () { if (vd === trV) trailerStop(); });
         vd.addEventListener('error', function () { if (vd === trV) { dlog('TRAILER: would not play for ' + g.name); trailerStop(); } });
@@ -10212,7 +10354,7 @@
         var pr = vd.play(); if (pr && pr.catch) pr.catch(function () { /* the page may not start sound on its own */ });
         dlog('TRAILER: ' + g.name + ' (' + g._yt + ')');
       });
-    }, 5000);
+    }, trDelay * 1000);
   }
   function odRender() {
     $('od').classList.toggle('btfk', odKind() === 'btf');
@@ -10443,11 +10585,12 @@
     ch.textContent = '';
     var bo = odBarOn(), cur = odBarCur(), ph = !!window.PHONE;
     OD_CHIPS.forEach(function (t, i) {
-      ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t));
+      if (!(i === 4 && odNoClassicStops())) ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t));
       if (i === 4 && !ph) ch.appendChild(odEl('div', 'odchip' + (cur === FV_CHIP ? ' on' : '') + (bo && odCi === FV_CHIP ? ' sel' : ''), 'Freeview'));
     });
     if (!ph) ch.appendChild(odEl('div', 'odchip' + (cur === BTF_CHIP ? ' on' : '') + (bo && odCi === BTF_CHIP ? ' sel' : ''), startBtf ? 'Back to the Future' : 'On Demand'));      // the stop to the other Home, named for where it goes
     if (!ph) ch.insertBefore(odGuideEl, ch.children[1] || null);                             // on the TV Guide sits next to Home
+    odGuideEl.style.display = odNoClassicStops() ? 'none' : '';
     [$('odsrch'), odGuideEl, $('odopts')].forEach(function (el, j) { el.className = 'odchip' + (bo && odCi === 6 + j ? ' sel' : '') + (ph && j ? ' odx' : ''); });
     var sd = $('odside'); sd.textContent = '';
     OD_RAIL.forEach(function (t, i) { var d = odEl('div', 'odsd' + (odZn === 'rail' && odRailI === i ? ' sel' : '')); d.innerHTML = t[0]; d.setAttribute('data-l', t[1]); sd.appendChild(d); });
@@ -10529,6 +10672,7 @@
           return;
         }
         var row = odEl('div', 'odrow'), h = odEl('h3', '', x.c.name);      // the name only (counts were taken off every row)
+        row.setAttribute('data-rid', x.c.id);      // lets a look be tried on one row (the glass cards on Continue watching)
         row.appendChild(h);
         var cards = odEl('div', 'odcards');
         if (!x.sh) { for (var q = 0; q < x.vis; q++) cards.appendChild(odEl('div', 'odc odsk' + (x.c.id === '_on' ? ' odon' : ''))); }     // no list yet: plain blocks where the posters will be
@@ -11104,7 +11248,8 @@
     lastBack = keyAt; pressBackToExit();
   }
   function odClose(restore) {
-    guideNeeded('left On Demand');
+    // no guideNeeded here: leaving On Demand to play one of its titles never needs the guide, and building every channel then held the page
+    // (and the loading screen) up for as long as 20 s while the film started. Opening the guide or tuning a channel starts it.
     trailerStop(); trG = null; bpTrailerStop(); trNativeStop(); fvStop(); trPutBack(restore);
     if (!restore) playFrom = 'od';
     if (!restore && odOpen && !odPlaced) odMark();      // leaving for playback: Back can put the page back as it was (not when leaving for the guide)
@@ -11174,7 +11319,8 @@
     odRender();
   }
   function odSetChip(i) {
-    if (i !== 0 || !startBtf) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));
+    if (i === BTF_CHIP) odClassic = true; else if (i === 0) odClassic = false;      // into Back to the Future: its tabs, Guide and Channels; Home: On Demand's again
+    if (!(startBtf && i <= 3)) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));      // On Demand's own tabs need no guide
     if (i !== odChip) { odHero = []; odHeroI = 0; }      // each tab has its own hero
     odChip = i; odCi = i; odRowsMemo = null; odRi = 0; odRc = null;
     odHeroPick();
@@ -11232,6 +11378,7 @@
     odZoomOff();
     if (odm) return k === 'Info' ? true : odmKey(k);
     if (odView === 'fv') return fvKey(k);
+    if (trN && trN.full) return trFullKey(k);
     if (k === 'Menu' || k === 'ContextMenu' || k === 'Info') {      // a held OK arrives as Info (see MainActivity)
       if (odView === 'home' && odZn === 'hero') { odOpenHero(); return true; }
       if (odView === 'home' && odZn === 'rows' && !odNone) { var q = odSel().g; if (q && q.onnow) odmOnNow(q); else if (q) odmOpen(); }
@@ -11289,6 +11436,7 @@
       if (sh && sh.length) odPos[c.id] = Math.max(0, Math.min(sh.length - 1, pos + (k === 'ChannelUp' ? -vis + 1 : vis - 1)));
     } else if (ok) {
       if (s.g && s.g.onnow) { odWatchLive(s.g.chan); return true; }
+      if (trN && trN.lay && trN.started && trN.g === s.g && trFull()) return true;      // its trailer is playing in the card: full screen first
       odOpenShow(); return true;
     } else if (back) {
       if (odRi > 0 || pos > 0) { odRi = 0; odRc = null; }       // Back goes up to the top of the page first, then out
@@ -12209,6 +12357,7 @@
       return;
     }
     odMark();
+    osdG = g;
     var i = g.flat.indexOf(ep), c = g.chan || s.c;     // the Continue watching row is not a channel: the show knows its own
     var at = odResumeAt(g, ep);
     odClose(false);
@@ -12241,6 +12390,7 @@
   // ------------------------------------------------------------------ start up
 
   var bootedAt = Date.now();
+  try { spLoadPics(); spInit(); } catch (e) { /* the pictures follow when the first status is drawn */ }      // static and random pictures from the first moment: starting in On Demand the screen was up and gone before they began, leaving it black
   // Experimental: start up in On Demand instead of the TV guide. Off (EPG) is the default. Takes effect from the next start.
   // Back to the Future: it is Home (its catalogs need no channels, so the app opens at once) and the Back to the Future stop on the menu
   // opens the usual Home, through the time-travel jump, while the guide finishes loading behind it.

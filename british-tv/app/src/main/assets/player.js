@@ -44,7 +44,7 @@
       if (hasNative() && u && shim.wantNative(u)) {
         el.removeAttribute('src');
         try { el.load(); } catch (e) { /* nothing loaded */ }      // let go of the last programme, or its final frame stays on screen over the app's player
-        open(u, 0);
+        open(u, parseFloat(el.dataset && el.dataset.offset) || 0);      // straight from where it is to start (the page sets data-offset first): starting at 0 and jumping there showed the opening and buffered twice
       } else {
         closeNative();
         el.src = u;
@@ -104,6 +104,8 @@
       return true;
     };
     shim.canNative = hasNative;
+    /** Stop for good: the app's player lets go, and the page's player drops its video (nothing left to resume). */
+    shim.stop = function () { closeNative(); try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* nothing loaded */ } };
     /** The sound and subtitle tracks in the file (the app's own player only: the web view cannot see them). */
     shim.tracks = function () { return st.native ? st.tracks : []; };
     shim.selectTrack = function (t) { if (st.native) call('npTrack', t ? t.k : 'text', t ? t.g : -1, t ? t.i : -1); };
@@ -126,7 +128,7 @@
         fire('waiting');
       } else if (type === 'time') {
         st.pos = a / 1000; st.ts = Date.now(); st.buf = (b || 0) / 1000;
-        if (c === 1) st.playing = true;
+        if (c === 1) { st.playing = true; st.ready = Math.max(st.ready, 4); }      // moving: playing, even if its 'playing' came late
         fire('timeupdate');
       } else if (type === 'seeked') {
         st.pos = a / 1000; st.ts = Date.now();

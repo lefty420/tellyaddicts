@@ -63,6 +63,9 @@ final class NativePlayer {
     private boolean readySent;
     private boolean muted;
     private int width, height;
+
+    /** The picture's shape (width over height), 16:9 until the video says. */
+    float aspect() { return width > 0 && height > 0 ? (float) width / height : 16f / 9f; }
     // YouTube: the video being looked up, the attempts so far, the servers whose stream never started, and the server in use
     private String ytId;
     private long ytStartMs;
@@ -304,6 +307,10 @@ final class NativePlayer {
                 // overall. Starting on the usual 2.5 s left the first gap to freeze the picture: wait for 20 s instead.
                 // Up to 40 s ahead, not 2 min: every trailer gets a fresh player, and the memory a 2-minute buffer filled was thrown away at each one.
                 pb.setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(25000, 40000, 20000, 20000).build());
+            } else {
+                // a film or episode starts as soon as 1 s is in (not the usual 2.5 s) and keeps loading up to 50 s ahead while it plays;
+                // after a stall it carries on once 2.5 s is back (not 5)
+                pb.setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(50000, 50000, 1000, 2500).build());
             }
             player = pb.build();
             player.setVideoSurfaceView(surface);

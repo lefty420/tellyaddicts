@@ -470,6 +470,26 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** A trailer in a card: the picture covers the card at its own shape, centred, rather than stretched to the card's
+         *  (the page around the card hides what spills over). */
+        @JavascriptInterface
+        public void npRectFill(final int left, final int top, final int w, final int h) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (w <= 0 || h <= 0) return;
+                    float ar = np.aspect();
+                    int sw = w, sh = h;
+                    if ((float) w / h > ar) sh = Math.round(w / ar); else sw = Math.round(h * ar);
+                    FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sw, sh);
+                    lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+                    lp.leftMargin = left - (sw - w) / 2;
+                    lp.topMargin = top - (sh - h) / 2;
+                    videoSurface.setLayoutParams(lp);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void npStop() {
             np.stop();

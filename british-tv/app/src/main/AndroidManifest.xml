@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Freeview: the official broadcaster apps a channel opens in (Android 11+ only lets the app see the ones listed) -->
+    <queries>
+        <package android:name="air.ITVMobilePlayer" />
+        <package android:name="com.channel4.ondemand" />
+    </queries>
 
     <uses-feature
         android:name="android.hardware.touchscreen"

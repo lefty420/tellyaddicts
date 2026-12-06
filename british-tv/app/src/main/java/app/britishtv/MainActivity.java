@@ -790,6 +790,32 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Freeview: whether the official app [pkg] is installed, at least version [minVer] ("" for any), and opens [url] itself. */
+        @JavascriptInterface
+        public boolean appCan(String pkg, String url, String minVer) {
+            try {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage(pkg);
+                if (getPackageManager().queryIntentActivities(i, 0).isEmpty()) return false;
+                if (minVer == null || minVer.isEmpty()) return true;
+                String[] have = getPackageManager().getPackageInfo(pkg, 0).versionName.split("\\."), want = minVer.split("\\.");
+                for (int k = 0; k < want.length; k++) {
+                    int h = k < have.length ? Integer.parseInt(have[k].replaceAll("\\D.*", "")) : 0, w = Integer.parseInt(want[k]);
+                    if (h != w) return h > w;
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        /** Freeview: opens [url] in the official app [pkg], which plays the channel. */
+        @JavascriptInterface
+        public boolean appOpen(String pkg, String url) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage(pkg)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
         /** A YouTube trailer as one playable mp4 (picture and sound) for a Back to the Future card: answers window.__http(id, 200, url), "" when none. */
         @JavascriptInterface
         public void ytTrailer(final int id, final String videoId) {

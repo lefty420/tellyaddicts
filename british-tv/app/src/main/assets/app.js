@@ -4032,6 +4032,28 @@
     clearTimeout(sbTimer);
     sbTimer = setTimeout(function () { renderStandby(false); }, 1000);
   }
+  /** Play on a title: the "Please stand by" TV with the title's backdrop, tuning in through static, while the addons are
+   *  asked. The programme's own loading screen takes over from it when a source starts. */
+  var sbTuneArt = null;      // the picture Play tuned in with: the programme's loading screen keeps it when the source starts
+  function sbTune(a) {
+    sbTuneArt = a.back || a.poster ? { name: a.name, back: a.back, poster: a.poster } : null;
+    var sb = $('standby'), pic = a.back || a.poster, style = store.get('sbstyle') === 'card' ? 'card' : 'tv';
+    try { if (!v.paused) v.pause(); } catch (e) { /* nothing playing */ }      // what was on behind gives way (its progress would take this screen down)
+    if (!sb.className || /hidden/.test(sb.className)) applyLd();
+    $('sbnum').textContent = ''; $('sbosd').textContent = 'OD'; $('sbname').textContent = a.name; $('sbp').textContent = '';
+    clearTimeout(sbOutTimer); clearTimeout(sbInTimer);
+    sb.className = (pic ? 'withart ' + style : style === 'tv' ? 'withart tv noart' : '') + ' snowin';
+    sbInTimer = setTimeout(function () { sb.className = sb.className.replace(' snowin', ''); }, 260);
+    $('sbpic').style.backgroundImage = pic ? 'url("' + pic + '")' : 'none';
+    $('sbpic').className = pic && !a.back ? 'blurred' : '';
+    $('sbpicposter').className = '';
+    $('sbart').style.backgroundImage = pic ? 'url("' + pic + '")' : 'none';
+    $('sbposter').className = 'hidden';
+    clearInterval(sbNoiseTimer);
+    if (style === 'tv') { sbNoise(); sbNoiseTimer = setInterval(sbNoise, 110); }
+    sbHoldUntil = Date.now() + MIN_STATIC_MS;
+    startHiss(); setTimeout(stopHiss, 2000);
+  }
   function renderStandby(force) {
     {
       if (!cur || cur.ad) return;                                                  // adverts use the small spinner
@@ -4044,7 +4066,7 @@
       $('sbosd').textContent = lent ? 'OD' : 'P' + (cur.ch.n < 10 ? '0' : '') + cur.ch.n;
       $('sbname').textContent = lent ? (cur.prog.btf ? 'On Demand' : 'Back to the Future') : cur.ch.name;
       $('sbp').textContent = String(100 + cur.ch.n);
-      var art = knownArt(cur.prog), sb = $('standby'), me = cur;
+      var art = knownArt(cur.prog) || (lent && sbTuneArt && sbTuneArt.name === String(cur.prog.show || '').replace(/\s*\(\d{4}\)\s*$/, '') ? sbTuneArt : null), sb = $('standby'), me = cur;
       if (!sb.className || /hidden/.test(sb.className)) applyLd();      // a new loading screen: Surprise me picks again
       var style = store.get('sbstyle') === 'card' ? 'card' : 'tv';
       /** Put a picture (or none: static) on the set. */
@@ -5226,6 +5248,7 @@
   function adOpen(o) {
     ad = o; ad.i = o.i || 0; ad.top = 0; adQr(o.qr || '');
     if (o.art && window.PHONE) o.art = null;                     // the phone keeps the plain list
+    if (o.art && o.tune) { $('csched').className = 'hidden'; $('srcp').className = 'hidden'; sbTune(o.art); return; }      // Play: the tuning-in screen while the addons are asked
     if (o.art) { $('csched').className = 'hidden'; srcShow(o.art); }
     else { $('srcp').className = 'hidden'; $('csched').classList.remove('hidden'); $('csched').classList.add('ad'); }
     adRender();
@@ -5300,6 +5323,11 @@
   }
   function adClose() { ad = null; adQr(''); $('csched').className = 'hidden'; $('srcp').className = 'hidden'; }
   function adRender() {
+    if (ad.tune) {
+      var failed = ad.prog ? ad.prog.final && !ad.went : ad.empty !== 'Looking up the title…';
+      if (!failed) return;
+      ad.tune = false; sbHoldUntil = 0; standbyOff(); srcShow(ad.art);       // nothing to play: the sources page says why
+    }
     if (ad.art) { srcRender(); return; }
     var N = window.PHONE ? 4 : 9, n = ad.rows.length;
     $('csnum').textContent = ''; $('csname').textContent = ad.title; $('csdate').textContent = ad.sub || ''; $('cstabs').textContent = '';
@@ -5331,6 +5359,7 @@
   function adBack() { if (ad && ad.back) ad.back(); else adClose(); }
   function adnKey(k) {
     var n = ad.rows.length;
+    if (ad.tune && !(k === 'GoBack' || k === 'Escape' || k === 'Backspace' || k === 'Guide' || k === 'Red' || k === 'Info')) return;     // tuning in: only Back does anything
     if (k === 'ArrowUp') { if (n) ad.i = (ad.i + n - 1) % n; }
     else if (k === 'ArrowDown') { if (n) ad.i = (ad.i + 1) % n; }
     else if (k === 'Enter' || k === ' ') { adAct(); return; }
@@ -5490,15 +5519,38 @@
   function btfLoad(row) {
     if (odData[row.id] || row._busy) return;
     row._busy = true;
-    var b = row.btf;
-    adTmo(adHttp(b.base + '/catalog/' + b.type + '/' + encodeURIComponent(b.cid) + '.json'), 15000).then(function (t) {
-      var metas = (JSON.parse(t) || {}).metas || [];
-      var l = metas.filter(function (m) { return m && m.id && m.name; }).map(function (m) { return btfTitle(m, b); });
-      row.page = l.slice();                              // what the wall starts from
-      if (l.length) l.push({ name: 'See more', more: row, stub: false, eps: [], sea: [], flat: [], btfDesc: 'Everything in ' + row.name.split(' \u00b7 ')[0] + ' from ' + b.addon + ', as a wall of posters.' });
+    var b = row.btf, have = {}, all = [], first = 0, ended = false;
+    var more = { name: 'See more', more: row, stub: false, eps: [], sea: [], flat: [], btfDesc: 'Everything in ' + row.name.split(' \u00b7 ')[0] + ' from ' + b.addon + ', as a wall of posters.' };
+    /** Home's row: up to 75 titles (See more has the rest); the wall starts from everything fetched. */
+    function put() {
+      row.page = all.slice(); if (ended) row._end = true;
+      var l = all.slice(0, BTF_ROW_MAX);
+      if (l.length && !(ended && all.length <= BTF_ROW_MAX)) l.push(more);       // a catalog that has run out shows no See more: the wall would hold nothing new
       odData[row.id] = { shows: l };
-      dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ': ' + odData[row.id].shows.length + ' titles');
-    }, function (e) { odData[row.id] = { shows: [] }; dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ' did not answer (' + (e && e.message) + ')'); }).then(function () {
+    }
+    // a catalog sends a page at a time (often 20): ask for the next until the row has 75, or the catalog stops giving new titles
+    function page() {
+      var url = b.base + '/catalog/' + b.type + '/' + encodeURIComponent(b.cid) + (all.length ? '/skip=' + all.length : '') + '.json';
+      return adTmo(adHttp(url), 15000).then(function (t) {
+        var add = ((JSON.parse(t) || {}).metas || []).filter(function (m) { return m && m.id && m.name && !have[m.id]; });
+        add.forEach(function (m) { have[m.id] = 1; all.push(btfTitle(m, b)); });
+        if (!first) first = add.length;
+        ended = !add.length || add.length < first;                                // a short or empty page: that is all of it
+        put(); odRowsMemo = null;
+        if (odOpen && odView === 'home') odRenderSoon();                           // the row shows with its first page and fills in
+        if (!ended && all.length < BTF_ROW_MAX) return page();
+      });
+    }
+    page().then(function () {
+      dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + ': ' + all.length + ' titles' + (ended ? '' : ' (more in See more)'));
+    }, function (e) {
+      if (all.length) put();                                                      // a later page failing keeps what came
+      else {                                                                      // nothing came (a slow catalog timed out): empty for now, asked again the next time the row comes up
+        var empty = odData[row.id] = { shows: [] };
+        setTimeout(function () { if (odData[row.id] === empty) { delete odData[row.id]; odRowsMemo = null; } }, 20000);
+      }
+      dlog('BACK TO THE FUTURE: ' + b.addon + ' | ' + row.name + (all.length ? ': ' + all.length + ' titles, then' : '') + ' did not answer (' + (e && e.message) + ')');
+    }).then(function () {
       row._busy = false; odRowsMemo = null; odHeroPick();
       if (odOpen && odView === 'home') odRenderSoon();          // many rows land in a burst: redrawn once the keys rest
     });
@@ -5881,9 +5933,11 @@
     })();
   }
   // ---- the wall: a Back to the Future catalog in full, as rows of posters; more are asked for (skip=) as the highlight nears the end
-  var BTF_COLS = 8, BTF_ROWS = 2, btfW = null;          // btfW: { row, list, i, more, busy }
+  var BTF_COLS = 8, BTF_ROWS = 2, BTF_ROW_MAX = 75, btfW = null;          // btfW: { row, list, i, more, busy }
   function btfWallOpen(row, full) {
-    btfW = { row: row, list: (full || row.page || []).slice(), i: 0, more: !!row.btf, busy: false };
+    if (!full && !row.page) row.page = [];
+    // the catalog's own list, not a copy: pages loaded here stay with the row, so the wall opens again with them and asks only for what is new
+    btfW = { row: row, list: full || row.page, i: 0, more: !!row.btf && !row._end, busy: false };
     odSetView('wall'); odRender(); btfWallMore();
   }
   function btfWallMore() {
@@ -5894,7 +5948,7 @@
     w.list.forEach(function (g) { have[g.btf.id] = 1; });
     adTmo(adHttp(b.base + '/catalog/' + b.type + '/' + encodeURIComponent(b.cid) + '/skip=' + w.list.length + '.json'), 15000).then(function (t) {
       var add = ((JSON.parse(t) || {}).metas || []).filter(function (m) { return m && m.id && m.name && !have[m.id]; });
-      if (!add.length) w.more = false;                    // the catalog has no more (or repeats itself)
+      if (!add.length) { w.more = false; w.row._end = true; }       // the catalog has no more (or repeats itself): remembered, so it is not asked again
       add.forEach(function (m) { have[m.id] = 1; w.list.push(btfTitle(m, b)); });
     }, function () { w.more = false; }).then(function () {
       w.busy = false;
@@ -5912,6 +5966,7 @@
     var gg = $('owg'); gg.textContent = '';
     var r0 = Math.max(0, Math.min(Math.floor(w.i / BTF_COLS), Math.ceil(w.list.length / BTF_COLS) - BTF_ROWS));
     for (var j = r0 * BTF_COLS; j < Math.min(w.list.length, (r0 + BTF_ROWS) * BTF_COLS); j++) gg.appendChild(odCard(w.list[j], j === w.i));
+    odWarmRange(w.list, (r0 + BTF_ROWS) * BTF_COLS, (r0 + BTF_ROWS + 2) * BTF_COLS);      // the next two rows' posters, fetched before they scroll in
     if (w.busy && w.list.length <= (r0 + BTF_ROWS) * BTF_COLS) for (var q = 0; q < BTF_COLS && gg.children.length < BTF_COLS * BTF_ROWS; q++) gg.appendChild(odEl('div', 'odc odsk'));
   }
   /** Hold OK on a Back to the Future title (a row or the wall): play or resume it, the addons, Continue watching, Options. */
@@ -5978,7 +6033,10 @@
     var fp = !g.btf && g.film && g.eps && g.eps[0] && g.eps[0].p, ftm = fp && (filmFor(fp) || {}).tm;
     if (ftm) g._tmdb = ftm;                                                   // a library film: TMDB's number is in its details
     var yr = !g.btf && !g.film && g.art && parseInt(g.art.y, 10);
-    var id = g._tmdb ? Promise.resolve(g._tmdb) : g.imdb && (g.btf || g.film) ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) {
+    // what TMDB said about this title, kept on the TV for a week: the banner and details fill at once, with no request
+    var tk = g.imdb || g._tmdb ? 'tmd1:' + kind + ':' + (g.imdb || 't' + g._tmdb) : '', hit = tk && store.get(tk);
+    if (hit && !(hit.t > Date.now() - TMD_TTL && hit.id && hit.j)) hit = null;
+    var id = hit ? Promise.resolve(hit.id) : g._tmdb ? Promise.resolve(g._tmdb) : g.imdb && (g.btf || g.film) ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) {
       var m = r && (r[kind + '_results'] || [])[0]; return m ? m.id : 0;
     }) : !g.btf ? tmdbGet('/search/' + kind + '?query=' + encodeURIComponent(String(g.name).replace(/\s*\(\d{4}\)\s*$/, '')) + (yr ? '&first_air_date_year=' + yr : '')).then(function (r) {
       var l = (r && r.results) || [], m = yr ? l.filter(function (x) { return Math.abs((parseInt(x.first_air_date, 10) || 0) - yr) <= 1; })[0] : l[0];
@@ -5988,7 +6046,11 @@
       if (!tid) { g[ck] = null; return; }                         // not found (or no IMDb number yet): asked again later
       g._tmdb = tid;
       var extra = !g.film ? ',aggregate_credits,recommendations' : '';
-      return tmdbGet('/' + kind + '/' + tid + '?append_to_response=videos,images,external_ids' + extra + '&include_image_language=en,null').then(function (j) {
+      var got = hit ? Promise.resolve(hit.j) : tmdbGet('/' + kind + '/' + tid + '?append_to_response=videos,images,external_ids' + extra + '&include_image_language=en,null').then(function (j) {
+        if (j && tk) store.set(tk, { t: Date.now(), id: tid, j: tmdbTrim(j) });
+        return j;
+      });
+      return got.then(function (j) {
         if (!j) return;
         var rank = function (x) { return (x.type === 'Trailer' ? 0 : 2) + (x.official ? 0 : 1) + (x.iso_639_1 === 'en' ? 0 : 4); };
         g._tmTr = ((j.videos && j.videos.results) || []).filter(function (x) { return x.site === 'YouTube' && x.key && /^(Trailer|Teaser)$/.test(x.type); })
@@ -6025,6 +6087,39 @@
       });
     }).then(null, function (e) { g[ck] = null; dlog('TMDB details for ' + g.name + ' failed: ' + (e && e.message)); }));
   }
+  var TMD_TTL = 7 * 86400000;
+  /** TMDB's answer for a title cut down to what btfTmdbArt reads (a few KB, not tens): the trailers, the best few logos and backdrops,
+   *  the details, the cast and similar titles, and the season numbers. */
+  function tmdbTrim(j) {
+    function pick(o, ks) { var r = {}; ks.forEach(function (k) { if (o && o[k] !== undefined) r[k] = o[k]; }); return r; }
+    var im = j.images || {};
+    var logos = (im.logos || []).slice().sort(function (x, y) { return (x.iso_639_1 === 'en' ? 0 : 1) - (y.iso_639_1 === 'en' ? 0 : 1); }).slice(0, 3);
+    var backs = (im.backdrops || []).slice().sort(function (x, y) { return (x.iso_639_1 ? 1 : 0) - (y.iso_639_1 ? 1 : 0); }).slice(0, 3);
+    return {
+      overview: j.overview, runtime: j.runtime, episode_run_time: j.episode_run_time, vote_average: j.vote_average, poster_path: j.poster_path,
+      genres: (j.genres || []).map(function (x) { return { name: x.name }; }), networks: (j.networks || []).slice(0, 1).map(function (x) { return { name: x.name }; }),
+      external_ids: { imdb_id: j.external_ids && j.external_ids.imdb_id },
+      videos: { results: ((j.videos && j.videos.results) || []).filter(function (x) { return x.site === 'YouTube' && x.key && /^(Trailer|Teaser)$/.test(x.type); }).slice(0, 8)
+        .map(function (x) { return pick(x, ['site', 'key', 'type', 'official', 'iso_639_1']); }) },
+      images: { logos: logos.map(function (x) { return pick(x, ['file_path', 'iso_639_1']); }), backdrops: backs.map(function (x) { return pick(x, ['file_path', 'iso_639_1']); }) },
+      recommendations: j.recommendations ? { results: (j.recommendations.results || []).filter(function (r) { return r.name && r.poster_path; }).slice(0, 12)
+        .map(function (r) { return pick(r, ['id', 'name', 'title', 'poster_path', 'backdrop_path', 'overview', 'first_air_date', 'release_date']); }) } : undefined,
+      aggregate_credits: j.aggregate_credits ? { cast: (j.aggregate_credits.cast || []).slice(0, 10).map(function (c) {
+        return { id: c.id, name: c.name, profile_path: c.profile_path, roles: [{ character: (c.roles && c.roles[0] && c.roles[0].character) || '' }] }; }) } : undefined,
+      seasons: (j.seasons || []).map(function (x) { return { season_number: x.season_number }; })
+    };
+  }
+  /** Saved TMDB details: a week old goes, and past 800 titles the oldest go first. Once, a little after start. */
+  setTimeout(function () {
+    try {
+      var l = [], now = Date.now();
+      kv.keys().forEach(function (k) { if (/^tmd1:/.test(k)) { var o = null; try { o = JSON.parse(kv.getItem(k)); } catch (e) { /* unreadable */ } l.push({ k: k, t: (o && o.t) || 0 }); } });
+      l.sort(function (a, b) { return b.t - a.t; });
+      var gone = l.filter(function (x, i) { return i >= 800 || x.t < now - TMD_TTL; });
+      gone.forEach(function (x) { kv.removeItem(x.k); });
+      if (gone.length) dlog('TMDB: ' + gone.length + ' saved details tidied away, ' + (l.length - gone.length) + ' kept');
+    } catch (e) { /* nothing to tidy */ }
+  }, 45000);
   /** A series' episodes from TMDB (names, stills, air dates, lengths, summaries), up to 20 seasons a request. */
   function btfTmdbSeasons(g) {
     if (g._tmEpsP || g.film || !g._tmdb || !g._tmSns) return g._tmEpsP || Promise.resolve();
@@ -6198,12 +6293,12 @@
   }
   function bpRow(arr, at, fn, vis) {      // a window of a long row, starting a little before the highlight, so the highlight stays on screen (vis: how many fit across)
     var start = Math.max(0, Math.min(at - 1, arr.length - vis)), h = '';
-    for (var i = start; i < Math.min(arr.length, start + 9); i++) h += fn(arr[i], i);
+    for (var i = start; i < Math.min(arr.length, start + vis); i++) h += fn(arr[i], i);      // only what fits: one more showed as a cut-off edge
     return h;
   }
   function btfPageRender(g) {
     var box = $('obp'), zs = bpZones(g);
-    if (bp.g !== g) { bpTrailerStop(); bp.g = g; bp.z = 'btn'; bp.bi = 0; bp.ci = 0; bp.ri = 0; bp.actor = null; bp.sig = {}; box.textContent = ''; }
+    if (bp.g !== g) { bpTrailerStop(); bp.g = g; bp.z = 'btn'; bp.bi = 0; bp.ci = 0; bp.ri = 0; bp.actor = null; bp.sig = {}; bp.tabX = 0; box.textContent = ''; }
     if (zs.indexOf(bp.z) < 0) bp.z = 'btn';
     if (tmdbKey && !g.stub && !g.btf && g.film && !g._tm) btfTmdbArt(g).then(function () { return btfTmdb(g); }).then(function () { if (bp.g === g) odRender(); });
     if (tmdbKey && !g.stub) btfTmdbArt(g).then(function () { return g.btf ? btfTmdbSeasons(g) : null; }).then(function () { if (bp.g === g && !g.film && !g._bpEpsSeen && g._tmEps) { g._bpEpsSeen = 1; odRender(); } });    // the page fills its gaps from TMDB
@@ -6237,7 +6332,8 @@
       var es0 = [g.name, odSea, odEi, bp.z, g.meta ? Object.keys(g.meta).length : 0, list.length].join('#');
       if (bp.sig.e !== es0) {
         bp.sig.e = es0;
-        var tabs = g.sea.length > 1 ? '<div class="bptabs">' + g.sea.map(function (x, i) { return '<span class="' + (i === odSea ? 'on' : '') + (i === odSea && bp.z === 'sea' ? ' sel' : '') + '">' + bpEsc(x.name) + '</span>'; }).join('') + '</div>' : '';
+        // every season in one strip that slides to keep the highlighted one in view (drawn eight at a time, it jumped a tab at a time)
+        var tabs = g.sea.length > 1 ? '<div class="bptabs"><div class="bptabsi" style="transform:translateX(' + (bp.tabX || 0) + 'px)">' + g.sea.map(function (x, i) { return '<span class="' + (i === odSea ? 'on' : '') + (i === odSea && bp.z === 'sea' ? ' sel' : '') + '">' + bpEsc(x.name) + '</span>'; }).join('') + '</div></div>' : '';
         var cards = bpRow(list, odEi, function (ep, i) {
           var m = g.meta && g.meta[ep.s + 'x' + ep.e], still = (m && m.img) || ep.thumb || k.back || '', len = m && m.l ? (m.l >= 60 ? Math.floor(m.l / 60) + 'h ' + (m.l % 60) + 'min' : m.l + 'min') : '';
           var rp = odResumeAt(g, ep), dur = ep.p && ep.p.dur || 0;
@@ -6249,6 +6345,12 @@
         var info = ep ? '<div class="bpei"><b>' + ep.e + '. ' + bpEsc(odEpTitle(ep, m0)) + '</b><div><span>S' + odPad(ep.s) + 'E' + odPad(ep.e) + '</span>' + bpEsc([when, m0 && m0.l ? m0.l + ' min' : ''].filter(Boolean).join('  ·  ')) + '</div>' +
           '<p>' + (m0 && m0.d ? bpEsc(m0.d) : '') + '</p></div>' : '';      // the description line is always there (empty when there is none), so Cast & Crew below never moves
         es.innerHTML = '<h2>Episodes</h2>' + tabs + '<div class="bpeps">' + cards + '</div>' + info;
+        var ti = es.querySelector('.bptabsi'), ton = ti && ti.querySelector('.on');
+        if (ton) {                                     // reading the layout first lets the move from where it was glide
+          var vw = ti.parentNode.clientWidth, tx = Math.max(Math.min(0, vw - ti.scrollWidth), Math.min(0, vw * 0.3 - ton.offsetLeft));
+          ti.style.transform = 'translateX(' + tx + 'px)'; bp.tabX = tx;
+          ti.parentNode.className = 'bptabs' + (tx < 0 ? ' ml' : '') + (tx > vw - ti.scrollWidth + 1 ? ' mr' : '');      // a fade on each side that has more seasons
+        }
       }
     } else if (es.firstChild) es.textContent = '';
     // the cast: round photos with the part they play
@@ -6259,7 +6361,7 @@
       bp.sig.c = cs0;
       cs.innerHTML = cast.length ? '<h2>Cast &amp; Crew</h2><div class="bpcast">' + bpRow(cast, bp.ci, function (c, i) {
         return '<div class="bpcm' + (i === bp.ci && bp.z === 'cast' ? ' sel' : '') + '"><div style="background-image:url(&quot;' + bpEsc(c.p) + '&quot;)">' + (c.p ? '' : bpEsc(c.n.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2))) + '</div><b>' + bpEsc(c.n) + '</b><span>' + bpEsc(c.c) + '</span></div>';
-      }, 7) + '</div>' : '';
+      }, 8) + '</div>' : '';
     }
     // More like this
     var rel = D.rel;
@@ -6267,12 +6369,12 @@
     var rs0 = [g.name, rel.length, bp.ri, bp.z].join('#');
     if (bp.sig.r !== rs0) {
       bp.sig.r = rs0;
-      rs.innerHTML = rel.length ? '<h2>More like this</h2><div class="bprel">' + bpRow(rel, bp.ri, function (t, i) { return bpPoster(t, i === bp.ri && bp.z === 'rel'); }, 6) + '</div>' +
+      rs.innerHTML = rel.length ? '<h2>More like this</h2><div class="bprel">' + bpRow(rel, bp.ri, function (t, i) { return bpPoster(t, i === bp.ri && bp.z === 'rel'); }, 7) + '</div>' +
         (bp.z === 'rel' && rel[bp.ri] ? '<div class="bpcap">' + bpEsc(rel[bp.ri].name) + '</div>' : '') : '';
     }
     // scroll the page to the section with the highlight
     var sec = { btn: null, sea: es, eps: es, cast: cs, rel: rs }[bp.z];
-    w.style.transform = sec ? 'translateY(' + (-(sec.offsetTop) + window.innerHeight * 0.04) + 'px)' : '';
+    w.style.transform = sec ? 'translateY(' + Math.max(-(sec.offsetTop) + window.innerHeight * 0.04, window.innerHeight - w.offsetHeight) + 'px)' : '';      // never past the end: the last section sits at the bottom, with the one above it in view
     // a person from the cast, over the page
     var a = bp.actor;
     A.className = 'bpa' + (a ? ' on' : '');
@@ -6677,6 +6779,7 @@
     if (hit && Date.now() - hit.t < 259200000) {                 // the same source worked in the last three days: straight back to it (if it has died, the next lines look again)
       adFall = { ch: ch, g: g, ep: ep, q: [], retry: 1, auto: 1 };
       toast('Playing the source that worked last time', 3000);
+      if (!window.PHONE) sbTune(srcArt(g));
       adPlay(ch, g, ep, { s: hit.s, addon: hit.addon, label: hit.label }); return;
     }
     if (!live.length) { toast('No addon is on (Options > Addons)', 4000); return; }
@@ -6688,7 +6791,7 @@
     });
     var libKey = function (u) { try { return decodeURIComponent(String(u || '')); } catch (e) { return String(u || ''); } }, libUrls = {};
     copies.forEach(function (c) { libUrls[libKey(c.url)] = 1; });
-    adOpen({ art: srcArt(g), auto: !!auto, title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: libRows.slice(), empty: 'Looking up the title…', back: adClose });
+    adOpen({ art: srcArt(g), auto: !!auto, tune: !!auto, title: name, sub: film ? 'Finding sources…' : 'S' + pad2(ep.s || 1) + 'E' + pad2(ep.e || 1) + '  ·  finding sources…', rows: libRows.slice(), empty: 'Looking up the title…', back: function () { var t = ad && ad.tune; adClose(); if (t) { sbHoldUntil = 0; standbyOff(); stopHiss(); } } });
     adResolve(odArtName ? odArtName(g) : name, film, film ? (g.year || (g.eps && g.eps[0] && filmYear(g.eps[0].p)) || 0) : 0, g.imdb || (g.eps && g.eps[0] && g.eps[0].p && g.eps[0].p.imdb)).then(function (r) {
       if (!ad) return;
       if (!r || !r.imdb) { ad.rows = libRows.slice(); ad.empty = film ? 'Could not find this film in the film search (check the TV is online).' : 'Could not find this show’s IMDb number'; ad.sub = ''; adRender(); return; }
@@ -6715,10 +6818,10 @@
         ad.prog = { n: answered, of: targets.length, waiting: targets.filter(function (a) { return !doneBy[a.name]; }).map(function (a) { return a.name; }), found: list.length + copies.length, final: final };
         ad.empty = final ? 'Nothing found. Try another addon.' : 'Asking your addons…';
         adRender();
-        var q0 = auto && !ad.auto ? list.filter(function (x) { return !x.why; }) : [];
+        var q0 = auto && !ad.went ? list.filter(function (x) { return !x.why; }) : [];      // ad.went: a source has been started (ad.auto only says this search is automatic)
         if (q0.length && (final || bgOf(q0[0]) || q0[0].q >= 1080)) {     // a good one has arrived: no need to wait for the slow addons
           var q = q0;
-          ad.auto = 1;
+          ad.went = 1;
           if (q.length) { adFall = { ch: ch, g: g, ep: ep, q: q.slice(1), auto: 1 }; adPlay(ch, g, ep, q[0]); toast('Playing the best source: ' + q[0].addon, 3500); }
         }
       };
@@ -7749,13 +7852,13 @@
   var OCATS = [
     { id: 'general', rows: ['startup', 'ldscr'] },
     { id: 'picture', rows: ['ar', 'fx'] },
-    { id: 'guide', rows: ['sched', 'od', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
-    { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'scan', 'mkeep', 'mclear'] },
+    { id: 'guide', rows: ['sched', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
+    { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'btftmdb', 'scan', 'mkeep', 'mclear'] },
     { id: 'play', rows: ['player', 'buf', 'ads', 'yt'] },
-    { id: 'addons', rows: ['addons', 'ammain'] },
+    { id: 'addons', rows: ['addons', 'btfcat', 'ammain'] },
+    { id: 'tracker', rows: ['simkl'] },
     { id: 'help', rows: ['rel', 'about'] },
     { id: 'exp', rows: ['exp', 'uisize', 'mc', 'uk', 'depg', 'adlang', 'adrec', 'adcut', 'dbgopen'] },
-    { id: 'btf', rows: ['btfcat', 'simkl', 'btftmdb'] },
     { id: 'debug', rows: ['live', 'log', 'epg', 'gaps', 'hidlist'] }
   ];
   var OPTS = [];
@@ -7780,7 +7883,7 @@
     if (id === 'adlang') return adLang === 'en' ? 'English only' : 'Any';
     if (id === 'adrec') return adHist.length ? adHist.length + ' saved' : 'None yet';
     if (id === 'adcut') return adCut ? 'On' : 'Off';
-    if (id === 'btftmdb') return !tmdbKey ? 'Add your TMDB key first (Options > Artwork)' : btfTmdbOn ? 'On  \u00b7  details, artwork, episodes, cast and trailers' : 'Off  \u00b7  only fills gaps';
+    if (id === 'btftmdb') return !tmdbKey ? 'Add your TMDB key first (above)' : btfTmdbOn ? 'On  \u00b7  details, artwork, episodes, cast and trailers' : 'Off  \u00b7  only fills gaps';
     if (id === 'dbgopen') return !expOn ? 'Turn Experimental on first' : dbgOpen ? 'On  \u00b7  the debug address needs no code' : 'Off  \u00b7  the address has a code that changes each launch';
     if (id === 'ar') return AR[arIdx].label;
     if (id === 'fx') return FXLABEL[fxMode];
@@ -8024,7 +8127,7 @@
   function openOpts() {
     dlog('OPTIONS opened from ' + (odOpen ? 'On Demand' : guideOpen ? 'the guide' : 'the picture'));
     closeOsd();
-    optsOpen = true; optsCat = catOfRow('od'); optsZone = 0; optsSel = OPTS.indexOf(OCATS[optsCat].rows[0]);
+    optsOpen = true; optsCat = catOfRow('sched'); optsZone = 0; optsSel = OPTS.indexOf(OCATS[optsCat].rows[0]);
     renderOpts();
     $('opts').className = '';
     optsTouch();
@@ -8175,7 +8278,7 @@
     else if (id === 'adlang') changeLang();
     else if (id === 'adrec') { closeOpts(); adRecent(); }
     else if (id === 'adcut') changeAdcut();
-    else if (id === 'btftmdb') { if (!tmdbKey) toast('Add your TMDB key first: Options > Artwork', 3500); else { btfTmdbOn = !btfTmdbOn; store.set('btftmdb1', btfTmdbOn ? 'on' : 'off'); renderOpts(); } }
+    else if (id === 'btftmdb') { if (!tmdbKey) toast('Add your TMDB key first (TMDB key, above)', 3500); else { btfTmdbOn = !btfTmdbOn; store.set('btftmdb1', btfTmdbOn ? 'on' : 'off'); renderOpts(); } }
     else if (id === 'dbgopen') { if (!expOn) toast('Turn Experimental on first', 3000); else changeDbgOpen(); }
     else if (id === 'addons') adList(0);
     else if (id === 'btfcat') btfList(0);
@@ -10158,7 +10261,7 @@
   // Start-up: only the first row's pictures are asked for until Home is on screen. The WebView reads only a few pictures at a time, and
   // the couple of hundred the rows below asked for held up Continue watching's own posters (already on the TV) by two to four seconds.
   var odGate = true, odGateRid = null, odGateList = [];
-  function odGateOpen() { if (!odGate) return; odGate = false; var l = odGateList; odGateList = []; l.forEach(function (f) { f(); }); }
+  function odGateOpen() { if (!odGate) return; odGate = false; var l = odGateList; odGateList = []; l.forEach(function (f) { f(); }); if (odOpen && odView === 'home') odRowsWarm(odSel().rows, odTop + 1); }
   setTimeout(odGateOpen, 8000);                      // whatever happens at start-up, never longer than this
   function odCard(g, sel) {
     if (g.more) {                                      // the last card of a Back to the Future row: opens the whole catalog as a wall
@@ -10181,6 +10284,8 @@
         d.style.backgroundImage = ''; d.setAttribute('data-t', g.name);
         var pic = odEl('div', 'odpic'); d.appendChild(pic);
         var show = function (dd, pp, url, gn) {
+          var wi = odWarmImg[url];
+          if (wi && wi.complete && wi.naturalWidth) { pp.style.backgroundImage = 'url("' + url + '")'; pp.classList.add('in', 'now'); return; }      // fetched ahead and decoded: there at once
           var pim = new Image();
           pim.onload = function () { if (dd._g === gn) { pp.style.backgroundImage = 'url("' + url + '")'; pp.classList.add('in'); } };
           pim.onerror = function () { if (dd._g === gn) { pp.remove(); dd.style.backgroundImage = odTone(g.name); if (!dd.querySelector('b')) dd.appendChild(odEl('b', '', g.name)); } };      // will not load: the name instead
@@ -10280,9 +10385,34 @@
   var odPostDone = {};
   function odPosterWarm(x) {
     if (odGate) return;
-    for (var j = x.start + x.vis; j < x.start + x.vis + 4 && j < x.n; j++) {
-      var g = x.sh[j], k = g && odKnown(g), u = k && (k.poster ? odSz(k.poster) : odSz(k.back, true)), b = g && odSz(g.btf ? g._btfk && g._btfk.back : k && k.back, true);
-      [u, b].forEach(function (w) { if (w && !odPostDone[w]) { odPostDone[w] = 1; var im = new Image(); im.src = w; } });
+    odWarmRange(x.sh, x.start + x.vis, Math.min(x.n, x.start + x.vis + 4));
+  }
+  /** Fetch the posters and landscape pictures of titles [from, to) of a row (each once). */
+  function odWarmRange(sh, from, to) {
+    for (var j = from; j < to && j < sh.length; j++) {
+      var g = sh[j], k = g && odKnown(g), u = k && (k.poster ? odSz(k.poster) : odSz(k.back, true)), b = g && odSz(g.btf ? g._btfk && g._btfk.back : k && k.back, true);
+      if (u && !odPostDone[u]) { odPostDone[u] = 1; odWarmKeep(u); }
+      if (b && !odPostDone[b]) { odPostDone[b] = 1; var im = new Image(); im.src = b; }      // the landscape picture: fetched only (decoding big ones ahead held frames up)
+    }
+  }
+  /** A poster fetched ahead is kept, decoded, so its card can show it at once with no fade-in (the 240 most recent). */
+  var odWarmImg = {}, odWarmOrder = [];
+  function odWarmKeep(u) {
+    var im = new Image(); im.src = u;
+    if (im.decode) im.decode().then(null, function () { /* it fades in as usual */ });
+    odWarmImg[u] = im; odWarmOrder.push(u);
+    while (odWarmOrder.length > 240) delete odWarmImg[odWarmOrder.shift()];
+  }
+  /** The next three rows below the highlighted one: their titles loaded and a screenful of their posters fetched, so moving
+   *  down finds a row with its pictures already in, not filling in. */
+  function odRowsWarm(rows, from) {
+    if (odGate || window.PHONE) return;
+    for (var ri = from; ri < Math.min(rows.length, from + 3); ri++) {
+      var c = rows[ri], sh;
+      odEnsureRow(c);
+      if (!(sh = odRowShows(c))) continue;
+      var st = Math.max(0, (odPos[c.id] || 0) - 1);
+      odWarmRange(sh, st, st + odVis(c) + 1);
     }
   }
   /** Fetch and decode a card's landscape picture ahead of time, so when it becomes the wide card the picture is already there
@@ -10301,7 +10431,7 @@
     for (var i = 0; i < rows.length; i++) { odWideSet(rows[i], inRows); for (var j = 0; j < 4; j++) odBkWarm(rows[i].children[j]); }      // the rows above and below too: moving up or down lands on one of their first cards
   }
   /** The card kept before the highlight sits just off the left edge (the row is trimmed there). */
-  function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 15.1667) + 'vw)' : ''; }
+  function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 16) + 'vw)' : ''; }      // a poster and its gap
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
@@ -10350,6 +10480,7 @@
       var pos = n ? Math.min(odPos[c.id] || 0, n - 1) : 0, start = n ? (!window.PHONE ? (c.id === '_on' ? pos : Math.max(0, pos - 1)) : Math.max(0, Math.min(pos - 2, n - vis))) : 0;     // the TV: the highlighted card first, and the one before it kept just off the left edge so it can slide away
       want.push({ ri: ri, c: c, sh: sh, pos: pos, start: start, n: n, vis: vis });
     }
+    odRowsWarm(rows, odTop + 1);
     var same = odDom.length === want.length && box.children.length === want.length;
     for (var w = 0; same && w < want.length; w++) same = odDom[w].c === want[w].c && odDom[w].sh === want[w].sh && odDom[w].n === want[w].n && odDom[w].gen === odKGen && Math.abs(odDom[w].start - want[w].start) < want[w].vis;
     if (same) {                                   // cheap path: move the highlight; moving along a row changes only the card that left and the one that came in
@@ -10418,7 +10549,7 @@
       // moving along a row slides the posters across by the distance moved instead of jumping
       want.forEach(function (x, wi) {
         var o = prevDom[wi], d = o && o.c === x.c && o.sh === x.sh && o.gen === odKGen ? x.start - o.start : 0;
-        if (d) odSlide(box.children[wi].lastChild.children, d * (x.c.id === '_on' ? 18.4 : !window.PHONE ? 15.1667 : 13.1), 'vw');
+        if (d) odSlide(box.children[wi].lastChild.children, d * (x.c.id === '_on' ? 19.2 : !window.PHONE ? 16 : 13.1), 'vw');
       });
     }
     if (!window.PHONE) for (var tw = 0; tw < want.length && tw < box.children.length; tw++) odStripOff(box.children[tw].lastChild, want[tw]);
@@ -10772,13 +10903,13 @@
       var bep = be && g.flat.filter(function (e) { return g.film || (e.s === be.s && e.e === be.e); })[0];
       if (bep && btfResumeAt(g, bep)) {
         var se = g.film ? '' : ' S' + odPad(be.s) + 'E' + odPad(be.e);
-        b.push({ t: '\u25b6  Resume' + se + ' from ' + fmtPos(btfResumeAt(g, bep)) + (be.pct && !be.pos ? '  \u00b7  from Simkl' : ''), f: function () { g._fromStart = false; odPlay(bep); } });
+        b.push({ t: '\u25b6  Resume' + se + ' from ' + fmtPos(btfResumeAt(g, bep)), f: function () { g._fromStart = false; odPlay(bep); } });
         b.push({ t: '\u21ba  ' + (g.film ? 'Play from the start' : 'Restart' + se), f: function () { g._fromStart = true; odPlay(bep); } });
         if (g.film) return b;
       } else if (bep && !g.film) {
         // Simkl's next episode, or the one after an episode finished here: Play goes straight to it
         var nxt = be.simkl ? bep : (be.dur && be.pos > be.dur - 60 ? g.flat[g.flat.indexOf(bep) + 1] : bep);
-        if (nxt) b.push({ t: '\u25b6  Play S' + odPad(nxt.s) + 'E' + odPad(nxt.e) + (be.simkl ? '  \u00b7  next on Simkl' : ''), f: function () { g._fromStart = true; odPlay(nxt); } });
+        if (nxt) b.push({ t: '\u25b6  Play S' + odPad(nxt.s) + 'E' + odPad(nxt.e), f: function () { g._fromStart = true; odPlay(nxt); } });
       }
     }
     var rs = g._cw && g.flat.filter(function (e) { return odResumeAt(g, e); })[0];
@@ -10800,6 +10931,7 @@
     $('odgrid').className = v === 'grid' ? '' : 'hidden';
     $('odfav').className = v === 'fav' ? '' : 'hidden';
     $('odwall').className = v === 'wall' ? '' : 'hidden';
+    $('od').classList.toggle('odwallv', v === 'wall');      // the wall: the highlighted title's backdrop shows clearly behind the posters
     $('odfv').className = v === 'fv' ? '' : 'hidden';
   }
   /** Going onto a show's page remembers where it came from (hero, Browse); Back there puts it all back. */
@@ -11315,7 +11447,15 @@
   // public feed, played full screen in the app's own player. Up and Down change channel, OK shows what is on, Back returns.
   var FV_CHIP = 10, FV_ROWS = 7;
   var fvI = 0, fvZ = 'list', fvEv = {}, fvAt = 0, fvN = null, fvGen = 950000, fvBarT = null, fvDig = '', fvDigT = null;
-  function fvList() { return window.FREEVIEW || []; }
+  var fvShown = null;
+  /** The channels this TV can show: every open stream, and the official-app channels only where the app is installed and opens them. */
+  function fvList() {
+    if (!fvShown) fvShown = (window.FREEVIEW || []).filter(function (c) {
+      if (!c.app) return true;
+      try { return !!(window.NativeHttp && NativeHttp.appCan && NativeHttp.appCan(c.app.pkg, c.url, c.app.min || '')); } catch (e) { return false; }
+    });
+    return fvShown;
+  }
   function fvDay(ms) { var d = new Date(ms); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
   /** Today's and tomorrow's listings, fetched at most every two hours. */
   function fvLoad() {
@@ -11354,7 +11494,7 @@
   function fvWhat(c, box) {
     var w = fvNow(c);
     box.appendChild(odEl('b', '', w.now ? w.now.t : c.name));
-    box.appendChild(odEl('small', '', w.now ? fmtTime(w.now.s) + ' – ' + fmtTime(w.now.e) + (w.next ? '    Next  ' + fmtTime(w.next.s) + '  ' + w.next.t : '') : 'Live'));
+    box.appendChild(odEl('small', '', (c.app ? 'Opens in ' + c.app.name + '    ' : '') + (w.now ? fmtTime(w.now.s) + ' – ' + fmtTime(w.now.e) + (w.next ? '    Next  ' + fmtTime(w.next.s) + '  ' + w.next.t : '') : 'Live')));
     if (w.now) { var pg = odEl('div', 'odpg'), bar = odEl('i'); bar.style.width = Math.max(0, Math.min(100, Math.round(100 * (Date.now() - w.now.s) / (w.now.e - w.now.s)))) + '%'; pg.appendChild(bar); box.appendChild(pg); }
     return w;
   }
@@ -11418,6 +11558,14 @@
   function fvPlay(i) {
     var c = fvList()[i];
     if (!c) return;
+    if (c.app) {                                     // the broadcaster's own app plays it, opened at this channel
+      fvStop(); fvI = i;
+      var opened = false;
+      try { opened = NativeHttp.appOpen(c.app.pkg, c.url); } catch (e) { /* older app */ }
+      toast(opened ? 'Opening ' + c.name + ' in ' + c.app.name + '…' : c.app.name + ' would not open', 3000);
+      dlog('FREEVIEW: ' + c.n + ' ' + c.name + ' in ' + c.app.name + (opened ? '' : ' (would not open)'));
+      return;
+    }
     if (!trNativeOk()) { toast('Freeview needs the app’s own player', 3000); return; }
     trNativeStop(true);
     try { if (!v.paused) v.pause(); } catch (e) { /* nothing playing */ }

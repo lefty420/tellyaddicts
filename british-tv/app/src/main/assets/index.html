@@ -1009,6 +1009,7 @@
   html:not(.phone) #odrows .odcards { gap: calc(1 * var(--uw)); }
   html:not(.phone) #odrows .odc { width: calc(12.1 * var(--uw)); height: calc(18.15 * var(--uw)); }
   html:not(.phone) #odrows .odc.odon { width: calc(17.2 * var(--uw)); height: calc(10 * var(--uw)); }
+  html:not(.phone) #od.odnl #odrows .odc.odon { width: calc(18.2 * var(--uw)); height: calc(10.58 * var(--uw)); }      /* On now: five across the wider row */
   .odon .odlive { position: absolute; left: calc(.8 * var(--u)); top: calc(.8 * var(--u)); z-index: 1; font-size: calc(1.7 * var(--u)); font-weight: 800; padding: calc(.2 * var(--u)) calc(.6 * var(--uw)); border-radius: calc(.5 * var(--u)); background: #e5384c; }
   .odon .odch { position: absolute; right: calc(.8 * var(--u)); top: calc(.8 * var(--u)); z-index: 1; font-size: calc(1.8 * var(--u)); font-weight: 700; color: #e9edf7; text-shadow: 0 0 calc(.6 * var(--u)) #000; }
   .odon b { bottom: calc(3.4 * var(--u)); font-size: calc(2.2 * var(--u)); }
@@ -1070,14 +1071,14 @@
   #btfwarp .bwf { position: absolute; inset: 0; background: #fff; opacity: 0; }
   /* Back to the Future: a catalog in full, a wall of posters under the highlighted title's backdrop */
   #odwall { position: absolute; inset: 0; z-index: 1; }
-  #owhd { position: absolute; left: calc(5 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: baseline; gap: calc(1.6 * var(--uw)); }
+  #owhd { position: absolute; left: calc(2.5 * var(--uw)); top: calc(5 * var(--u)); display: flex; align-items: baseline; gap: calc(1.6 * var(--uw)); }
   #owh { margin: 0; font-size: calc(5 * var(--u)); font-stretch: 68%; font-weight: 800; }
   #ows { font-size: calc(2.4 * var(--u)); color: #c3cadb; }
-  #owt { position: absolute; left: calc(5 * var(--uw)); right: calc(40 * var(--uw)); top: calc(13.5 * var(--u)); font-size: calc(3.4 * var(--u)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #owm { position: absolute; left: calc(5 * var(--uw)); top: calc(19 * var(--u)); font-size: calc(2.3 * var(--u)); color: #d3d9e6; }
-  #owg { position: absolute; left: calc(5 * var(--uw)); right: calc(4 * var(--uw)); top: calc(25 * var(--u)); display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(1.6 * var(--u)) calc(1 * var(--uw)); }
+  #owt { position: absolute; left: calc(2.5 * var(--uw)); right: calc(40 * var(--uw)); top: calc(13.5 * var(--u)); font-size: calc(3.4 * var(--u)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #owm { position: absolute; left: calc(2.5 * var(--uw)); top: calc(19 * var(--u)); font-size: calc(2.3 * var(--u)); color: #d3d9e6; }
+  #owg { position: absolute; left: calc(2.5 * var(--uw)); right: calc(2.5 * var(--uw)); top: calc(25 * var(--u)); display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(1.6 * var(--u)) calc(1 * var(--uw)); }
   #owg .odc { width: auto; height: auto; aspect-ratio: 2 / 3; }
-  #owf { position: absolute; left: calc(5 * var(--uw)); bottom: calc(2.4 * var(--u)); display: flex; gap: calc(3 * var(--uw)); font-size: calc(2.1 * var(--u)); color: #9aa6c4; }
+  #owf { position: absolute; left: calc(2.5 * var(--uw)); bottom: calc(2.4 * var(--u)); display: flex; gap: calc(3 * var(--uw)); font-size: calc(2.1 * var(--u)); color: #9aa6c4; }
   .odc.odmore { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.8 * var(--u)); text-align: center;
     background: linear-gradient(160deg, #26314d 0%, #121829 100%); border: calc(.2 * var(--u)) solid rgba(255,255,255,.16); }
   .odc.odmore::after { display: none; }
@@ -1252,7 +1253,7 @@
   #oddots i:nth-child(2) { background: #00d5e8; } #oddots i:nth-child(3) { background: #19c85a; } #oddots i:nth-child(4) { background: #e6329b; } #oddots i:nth-child(n+5) { background: #e8402f; }
   #oddots i.on { width: calc(7.8 * var(--uw)); opacity: 1; }
   /* tabs: the filter chips, Search, the season chips and the Browse sort chips are plain text; the current one sits on the bars; the one with focus is amber */
-  .odchip, #odsrch, .odsn { background: none; color: #d3d9e6; border-radius: 0; font-size: calc(2.7 * var(--u)); font-weight: 500; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); margin-right: calc(1.2 * var(--uw)); }
+  .odchip, #odsrch, .odsn { background: none; color: #d3d9e6; border-radius: 0; font-size: calc(2.7 * var(--u)); font-weight: 500; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); margin-right: calc(.7 * var(--uw)); white-space: nowrap; }      /* Freeview made the bar one stop longer: every stop stays on one line */
   .odsn { height: auto; padding: calc(.6 * var(--u)) calc(.4 * var(--uw)) calc(1.3 * var(--u)); }
   .odchip.on, .odsn.on { background: var(--bars) left bottom / 100% calc(.55 * var(--u)) no-repeat; color: #f2f0ea; font-weight: 700; }
   .odchip.sel, #odsrch.sel, .odsn.sel, .odchip.on.sel, .odsn.on.sel { background: #ffc83d; color: #0b0f1a; font-weight: 700; border-radius: calc(1 * var(--u)); outline: none; padding-bottom: calc(.6 * var(--u)); box-shadow: 0 0 0 calc(.3 * var(--uw)) #ffc83d; }
@@ -1322,6 +1323,8 @@
   #odtools { display: flex; }
   html:not(.phone) #odside { display: none; }
   html:not(.phone) #odbar { top: calc(3.6 * var(--u)); justify-content: space-between; }
+  html:not(.phone) #od.odnl #odbar { left: calc(2.5 * var(--uw)); right: calc(2 * var(--uw)); }
+  html:not(.phone) #od.odnl #odhero { left: calc(2.5 * var(--uw)); }
   html:not(.phone) #od:not(.odtop) #odhero { top: calc(11 * var(--u)); }
   html:not(.phone) #od.odtop #odhero { top: auto; bottom: calc(50 * var(--u)); }       /* the big hero grows upward from just above the first row, so a long title can never run into it */
   html:not(.phone) #od:not(.odtop) #odbg { height: calc(56 * var(--u)); }
@@ -1385,16 +1388,16 @@
   .odbk.playing img, .odbk.playing b, .odbk.playing::before { opacity: 0; }
 
   /* ---- Back to the Future, the home rows: bigger posters, the highlighted one first and widened to its backdrop, its details under the row */
-  html:not(.phone) #od.odnl #odrows .odc:not(.odon) { width: calc(14.1667 * var(--uw)); height: calc(21.25 * var(--uw)); }      /* six posters fill the same width as On now's five cards; On now keeps its smaller landscape cards */
-  html:not(.phone) #od.odnl .odrow { padding-right: calc(5 * var(--uw)); }
+  html:not(.phone) #od.odnl #odrows .odc:not(.odon) { width: calc(15 * var(--uw)); height: calc(22.5 * var(--uw)); }      /* six posters fill the same width as On now's five cards; On now keeps its smaller landscape cards */
+  html:not(.phone) #od.odnl .odrow { padding-left: calc(2.5 * var(--uw)); padding-right: calc(2.5 * var(--uw)); }      /* 2.5% margins each side (were 5%): the rows fill more of the screen */
   html:not(.phone) #od.odnl #odrows .odcards { padding-right: 0; margin-right: 0; overflow: visible; }
-  html:not(.phone) #od.odnl .odrow { clip-path: inset(-6vh calc(5 * var(--uw)) -6vh calc(4.1 * var(--uw))); }      /* every row ends on the same line (95% across); on the left the cut sits between the card kept before the highlight (ends 4.0) and the highlight ring (starts 4.2), so the whole ring shows */
+  html:not(.phone) #od.odnl .odrow { clip-path: inset(-6vh calc(2.5 * var(--uw)) -6vh calc(1.6 * var(--uw))); }      /* every row ends on the same line (95% across); on the left the cut sits between the card kept before the highlight (ends 4.0) and the highlight ring (starts 4.2), so the whole ring shows */
   /* The wide spot never changes the row's layout: the highlighted card keeps its poster size and its landscape picture (.odbk) is drawn
      over it at the wide size, and the cards after it slide along by the difference (a transform, which the TV moves without laying the
      row out again or repainting it; widening the card itself re-laid out and repainted the row on every press). */
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(14.1667 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc(18.89 * var(--uw)) 50%; }
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { right: auto; width: calc(37.78 * var(--uw)); border-radius: calc(1 * var(--u)); outline: calc(.42 * var(--u)) solid #ffc83d; outline-offset: calc(.42 * var(--u)); }
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(23.9911 * var(--uw) + .84 * var(--u))); }      /* the wide picture's extra width, plus its yellow ring (.84) and the 2% it is enlarged on its right side (.3778), so the gap after the ring matches the gap between posters */
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(15 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc((47 * var(--uw) - .84 * var(--u)) / 2.04) 50%; }
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { right: auto; border-radius: calc(1 * var(--u)); outline: calc(.42 * var(--u)) solid #ffc83d; outline-offset: calc(.42 * var(--u)); width: calc((47 * var(--uw) - .84 * var(--u)) / 1.02); }      /* with its ring and its 2% enlargement, exactly three poster places: the wide card and three posters fill the row, none cut off */
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(32 * var(--uw))); }      /* the wide picture's extra width, plus its yellow ring (.84) and the 2% it is enlarged on its right side (.3778), so the gap after the ring matches the gap between posters */
   html:not(.phone) #od.odnl #odrows .odc { transition: outline-color .14s ease-out; will-change: transform; }
   /* each row (and the details) lays itself out on its own: a press changes one row, and the page no longer lays out everything again (the press's redraw went from 25 to 45 ms down to about 13) */
   html:not(.phone) #od.odnl #odrows .odrow, html:not(.phone) #od.odnl #odrows .odcards, html:not(.phone) #od.odnl #odhero { contain: layout style; }      /* the glide is odFlipTo's; a CSS transition on top fought it */
@@ -1415,6 +1418,11 @@
   .odscore { display: inline-block; margin-left: calc(1 * var(--uw)); padding: calc(.2 * var(--u)) calc(.7 * var(--uw)); border-radius: calc(2 * var(--u)); background: rgba(255,255,255,.12); font-weight: 700; }
   /* the hero: the logo first, then the details, summary, cast and buttons; the first row peeks at the bottom */
   html:not(.phone) #od.odnl.odtop #odhero { bottom: calc(51 * var(--u)); }
+  /* the banner grows upward from above the first row: it stops short of the top menu, and only the logo gives way (keeping its shape),
+     so a tall logo with a long details line (The Umbrella Academy, Peaky Blinders) no longer reaches up under Home */
+  html:not(.phone) #od.odnl.odtop #odhero { max-height: calc(38.5 * var(--u)); }
+  html:not(.phone) #od.odnl.odtop #odhero > * { flex-shrink: 0; }
+  html:not(.phone) #od.odnl.odtop #odhero > #odlogo { flex-shrink: 1; min-height: 0; object-fit: contain; object-position: left bottom; }
   /* the big picture's text, the same on Home, the tabs and Back to the Future: logo, details, summary, cast, More info */
   html:not(.phone) #od.odtop #odhero { display: flex; flex-direction: column; align-items: flex-start; }
   html:not(.phone) #od.odtop #odlogo, html:not(.phone) #od.odtop #odh1 { order: 1; }
@@ -1429,6 +1437,8 @@
   #od.odnl #odbg { height: 100% !important; }      /* the backdrop fills the screen behind the rows too, dimmed, as on a title's page */
   html #od.odnl:not(.odtop) #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.88) 0%, rgba(11,13,18,.62) 45%, rgba(11,13,18,.45) 100%), linear-gradient(0deg, rgba(11,13,18,.7) 0%, rgba(11,13,18,.25) 60%, rgba(11,13,18,.55) 100%) !important; }
   html #od.odnl.odtop #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.92) 0%, rgba(11,13,18,.5) 34%, rgba(11,13,18,0) 68%), linear-gradient(0deg, rgba(11,13,18,.9) 2%, rgba(11,13,18,.35) 30%, rgba(11,13,18,0) 55%) !important; }
+  html #od.odnl.odwallv #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.82) 0%, rgba(11,13,18,.35) 45%, rgba(11,13,18,0) 80%), linear-gradient(0deg, rgba(11,13,18,.75) 0%, rgba(11,13,18,.2) 40%, rgba(11,13,18,.35) 100%) !important; }      /* the wall: lighter, so the highlighted title's backdrop is seen; dark enough at the left and bottom for the heading and the labels */
+  html #od.odnl.odwallv #odbg { background-position: center 20%; }
 
 
   /* ---- the sources page */
@@ -1483,7 +1493,7 @@
   #obp::before { content: ''; position: absolute; inset: 0; background: rgba(11,13,18,.78); opacity: 0; transition: opacity .35s; }
   #od[data-bp]:not([data-bpz="btn"]) #obp::before { opacity: 1; }
   .bpw { position: absolute; left: 0; right: 0; top: 0; transition: transform .35s ease; }
-  .bph { height: 100vh; box-sizing: border-box; padding: 0 calc(5 * var(--uw)) calc(7 * var(--u)); width: calc(64 * var(--uw)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+  .bph { height: 100vh; box-sizing: border-box; padding: 0 calc(2.5 * var(--uw)) calc(7 * var(--u)); width: calc(64 * var(--uw)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
   .bplogo { max-height: calc(17 * var(--u)); max-width: calc(34 * var(--uw)); object-fit: contain; object-position: left bottom; margin-bottom: calc(2.6 * var(--u)); filter: drop-shadow(0 calc(.3 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.6)); }
   .bpt { font-size: calc(8 * var(--u)); font-weight: 800; line-height: 1.02; margin: 0 0 calc(2 * var(--u)); }
   .bpt.hidden { display: none; }
@@ -1508,16 +1518,20 @@
   .bpb.sel em { display: block; }
   .bpdown { position: absolute; right: calc(4 * var(--uw)); top: calc(100vh - 14 * var(--u)); width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
   .bpdown svg { width: calc(3 * var(--u)); height: calc(3 * var(--u)); }
-  .bpe, .bpc, .bpr, .bpa { padding: 0 calc(5 * var(--uw)); }
+  .bpe, .bpc, .bpr, .bpa { padding: 0 calc(2.5 * var(--uw)); }
   .bpe, .bpc, .bpr { position: relative; margin-bottom: calc(6 * var(--u)); }
   .bpe:empty, .bpc:empty, .bpr:empty { display: none; }
   #obp h2 { margin: 0 0 calc(2.2 * var(--u)); padding-left: calc(1 * var(--uw)); border-left: calc(.45 * var(--uw)) solid #ffc83d; font-size: calc(3.8 * var(--u)); font-weight: 800; line-height: 1.1; }
-  .bptabs { display: flex; gap: calc(1 * var(--uw)); margin-bottom: calc(2 * var(--u)); }
-  .bptabs span { padding: calc(.6 * var(--u)) calc(1.4 * var(--uw)); border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.1); font-size: calc(2.2 * var(--u)); font-weight: 600; }
+  .bptabs { margin-bottom: calc(2 * var(--u)); overflow: hidden; padding: calc(.3 * var(--u)) 0; }
+  .bptabs.mr { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  .bptabs.ml { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%); mask-image: linear-gradient(90deg, transparent, #000 8%); }
+  .bptabs.ml.mr { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .bptabsi { display: flex; gap: calc(1 * var(--uw)); width: max-content; transition: transform .25s ease-out; }
+  .bptabs span { white-space: nowrap; padding: calc(.6 * var(--u)) calc(1.4 * var(--uw)); border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.1); font-size: calc(2.2 * var(--u)); font-weight: 600; }
   .bptabs span.on { background: rgba(255,255,255,.26); }
   .bptabs span.sel { background: #ffc83d; color: #0b0d12; }
   .bpeps, .bpcast, .bprel { display: flex; gap: calc(1.4 * var(--uw)); padding: calc(.8 * var(--u)) 0; }
-  .bpep { position: relative; flex: none; width: calc(30 * var(--uw)); height: calc(16.875 * var(--uw)); border-radius: calc(1.4 * var(--u)); background: #161b26 center / cover no-repeat; overflow: hidden; outline: calc(.45 * var(--u)) solid transparent; outline-offset: calc(.4 * var(--u)); }
+  .bpep { position: relative; flex: none; width: calc(30.7333 * var(--uw)); height: calc(17.2875 * var(--uw)); border-radius: calc(1.4 * var(--u)); background: #161b26 center / cover no-repeat; overflow: hidden; outline: calc(.45 * var(--u)) solid transparent; outline-offset: calc(.4 * var(--u)); }
   .bpep.sel, .bpp.sel, .bpcm.sel > div { outline: calc(.45 * var(--u)) solid #ffc83d; outline-offset: calc(.4 * var(--u)); }
   .bpep i, .bpp i { position: absolute; left: calc(1 * var(--uw)); bottom: calc(1.2 * var(--u)); font-style: normal; font-size: calc(2.1 * var(--u)); font-weight: 700; padding: calc(.2 * var(--u)) calc(.6 * var(--uw)); border-radius: calc(.6 * var(--u)); background: rgba(0,0,0,.68); }
   .bpep u { position: absolute; left: 0; bottom: 0; height: calc(.7 * var(--u)); background: #ffc83d; }
@@ -1526,11 +1540,11 @@
   .bpei div { font-size: calc(2.3 * var(--u)); color: #b8c0d4; margin: calc(.6 * var(--u)) 0; font-weight: 600; }
   .bpei div span { color: #ffc83d; font-weight: 800; margin-right: calc(1 * var(--uw)); }
   .bpei p { margin: 0; font-size: calc(2.3 * var(--u)); line-height: 1.4; height: calc(2 * 1.4 * 2.3 * var(--u)); color: #d3d8e4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }      /* always two lines' room: a one-line or missing description made Cast & Crew bob up and down */
-  .bpcm { flex: none; width: calc(10.5 * var(--uw)); text-align: center; }
-  .bpcm > div { width: calc(10.5 * var(--uw)); height: calc(10.5 * var(--uw)); border-radius: 50%; background: #161b26 center 20% / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: calc(3.4 * var(--u)); font-weight: 800; color: #b8c0d4; }
+  .bpcm { flex: none; width: calc(10.65 * var(--uw)); text-align: center; }
+  .bpcm > div { width: calc(10.65 * var(--uw)); height: calc(10.65 * var(--uw)); border-radius: 50%; background: #161b26 center 20% / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: calc(3.4 * var(--u)); font-weight: 800; color: #b8c0d4; }
   .bpcm b { display: block; margin-top: calc(1.4 * var(--u)); font-size: calc(2.3 * var(--u)); line-height: 1.2; }
   .bpcm span { display: block; margin-top: calc(.3 * var(--u)); font-size: calc(2 * var(--u)); color: #b8c0d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bpp { position: relative; flex: none; width: calc(12 * var(--uw)); height: calc(18 * var(--uw)); border-radius: calc(1.2 * var(--u)); background: #161b26 center / cover no-repeat; }
+  .bpp { position: relative; flex: none; width: calc(12.3714 * var(--uw)); height: calc(18.5571 * var(--uw)); border-radius: calc(1.2 * var(--u)); background: #161b26 center / cover no-repeat; }
   .bpp i { left: auto; right: calc(.6 * var(--uw)); bottom: calc(.8 * var(--u)); }
   .bpp b { position: absolute; left: calc(.8 * var(--uw)); right: calc(.8 * var(--uw)); bottom: calc(4 * var(--u)); font-size: calc(2.2 * var(--u)); }
   .bpcap { margin-top: calc(1.6 * var(--u)); font-size: calc(2.7 * var(--u)); font-weight: 700; }
@@ -1639,9 +1653,9 @@
     <div class="ocat" id="oc-cat-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Artwork</div>
     <div class="ocat" id="oc-cat-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Playback</div>
     <div class="ocat" id="oc-cat-addons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v4M15 3v4"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg>Addons</div>
+    <div class="ocat" id="oc-cat-tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Tracker</div>
     <div class="ocat" id="oc-cat-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Help</div>
     <div class="ocat" id="oc-cat-exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Experimental</div>
-    <div class="ocat" id="oc-cat-btf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 2"/><path d="M3 4l3 3M21 4l-3 3"/></svg>On Demand</div>
     <div class="ocat" id="oc-cat-debug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6M14 4l-4 16"/></svg>Debug</div>
   </div>
   <div id="opane">
@@ -1658,7 +1672,6 @@
     <div class="ogrp" id="og-guide">
       <h3>TV Guide</h3>
       <div class="orow act" id="or-sched"><div class="oline"><b>Channel schedule</b><span id="ov-sched"></span></div><div class="ochips" id="oc-sched"></div></div>
-      <div class="orow act" id="or-od"><div class="oline"><b>Back to the Future</b><span id="ov-od"></span></div><div class="ochips" id="oc-od"></div></div>
       <div class="orow" id="or-real"><div class="oline"><b>Broadcast schedule</b><span id="ov-real"></span></div><div class="ochips" id="oc-real"></div></div>
       <div class="orow" id="or-span"><div class="oline"><b>Guide length</b><span id="ov-span"></span></div><div class="ochips" id="oc-span"></div></div>
       <div class="orow" id="or-theme"><div class="oline"><b>Guide theme</b><span id="ov-theme"></span></div><div class="ochips" id="oc-theme"></div>
@@ -1683,6 +1696,7 @@
       <div class="orow" id="or-epsrc"><div class="oline"><b>Episode lists from</b><span id="ov-epsrc"></span></div><div class="ochips" id="oc-epsrc"></div></div>
       <div class="orow act" id="or-tvdb"><div class="oline"><b>TheTVDB key</b><span id="ov-tvdb"></span></div><div class="ochips" id="oc-tvdb"></div></div>
       <div class="orow act" id="or-tmdb"><div class="oline"><b>TMDB key</b><span id="ov-tmdb"></span></div><div class="ochips" id="oc-tmdb"></div></div>
+      <div class="orow" id="or-btftmdb"><div class="oline"><b>TMDB enrichment</b><span id="ov-btftmdb"></span></div><div class="ochips" id="oc-btftmdb"></div></div>
       <div class="orow act" id="or-scan"><div class="oline"><b>Scan my artwork</b><span id="ov-scan"></span></div><div class="obar" id="obar-scan"><i id="ob-scan"></i></div><div class="ochips" id="oc-scan"></div></div>
       <div class="orow" id="or-mkeep"><div class="oline"><b>Keep artwork &amp; details</b><span id="ov-mkeep"></span></div><div class="ochips" id="oc-mkeep"></div></div>
       <div class="orow act" id="or-mclear"><div class="oline"><b>Clear saved artwork</b><span id="ov-mclear"></span></div><div class="ochips" id="oc-mclear"></div></div>
@@ -1697,7 +1711,12 @@
     <div class="ogrp" id="og-addons">
       <h3>Addons</h3>
       <div class="orow act" id="or-addons"><div class="oline"><b>Addons</b><span id="ov-addons"></span></div><div class="ochips" id="oc-addons"></div></div>
+      <div class="orow act" id="or-btfcat"><div class="oline"><b>Catalog addons</b><span id="ov-btfcat"></span></div><div class="ochips" id="oc-btfcat"></div></div>
       <div class="orow" id="or-ammain"><div class="oline"><b>Use addons as a main source</b><span id="ov-ammain"></span></div><div class="ochips" id="oc-ammain"></div></div>
+    </div>
+    <div class="ogrp" id="og-tracker">
+      <h3>Tracker</h3>
+      <div class="orow act" id="or-simkl"><div class="oline"><b>Simkl</b><span id="ov-simkl"></span></div><div class="ochips" id="oc-simkl"></div></div>
     </div>
     <div class="ogrp" id="og-help">
       <h3>Help</h3>
@@ -1715,12 +1734,6 @@
       <div class="orow" id="or-adrec"><div class="oline"><b>Saved sources</b><span id="ov-adrec"></span></div><div class="ochips" id="oc-adrec"></div></div>
       <div class="orow" id="or-dbgopen"><div class="oline"><b>Open debug address</b><span id="ov-dbgopen"></span></div><div class="ochips" id="oc-dbgopen"></div></div>
       <div class="orow" id="or-adcut"><div class="oline"><b>Only before 2000</b><span id="ov-adcut"></span></div><div class="ochips" id="oc-adcut"></div></div>
-    </div>
-    <div class="ogrp" id="og-btf">
-      <h3>On Demand</h3>
-      <div class="orow act" id="or-btfcat"><div class="oline"><b>Catalog addons</b><span id="ov-btfcat"></span></div><div class="ochips" id="oc-btfcat"></div></div>
-      <div class="orow act" id="or-simkl"><div class="oline"><b>Simkl</b><span id="ov-simkl"></span></div><div class="ochips" id="oc-simkl"></div></div>
-      <div class="orow" id="or-btftmdb"><div class="oline"><b>TMDB enrichment</b><span id="ov-btftmdb"></span></div><div class="ochips" id="oc-btftmdb"></div></div>
     </div>
     <div class="ogrp" id="og-debug">
       <h3>Debug</h3>

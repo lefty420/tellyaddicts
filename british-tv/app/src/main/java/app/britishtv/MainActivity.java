@@ -68,6 +68,7 @@ public class MainActivity extends Activity {
     private static final String TVDB_PREFIX = "https://api4.thetvdb.com/";
     // Simkl (Options > Back to the Future): the sign-in, your lists and marking things watched. Only this host, only through httpx.
     private static final String SIMKL_PREFIX = "https://api.simkl.com/";
+    private static final String DTDD_PREFIX = "https://www.doesthedogdie.com/api/v3/";      // content warnings for the advisory (the user's own free key)
     private static final int MAX_BODY_BYTES = 48 * 1024 * 1024;  // searches and episode lists; item metadata is trimmed as it is read
     private static final int HTTP_THREADS = 8;                  // archive.org is happier with a few connections than with hundreds
 
@@ -657,7 +658,7 @@ public class MainActivity extends Activity {
                     String body = "";
                     HttpURLConnection c = null;
                     try {
-                        if (url == null || !(url.startsWith(TVDB_PREFIX) || url.startsWith(SIMKL_PREFIX))) {
+                        if (url == null || !(url.startsWith(TVDB_PREFIX) || url.startsWith(SIMKL_PREFIX) || url.startsWith(DTDD_PREFIX))) {
                             throw new SecurityException("blocked url");
                         }
                         c = (HttpURLConnection) new URL(url).openConnection();

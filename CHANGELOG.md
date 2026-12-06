@@ -7,6 +7,11 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.53 — 2026-12-06
+- **Shimmer can be switched off** (Options > General > Shimmer). The soft wash of light across a glass card as you land on it can now be turned off completely, keeping the rest of the glass look.
+- **Fewer pop-ups.** The card in the top right is now for system changes and updates (settings, accounts, keys, updates, and why something could not be done). Messages about what you can already see (“Playing the best source”, “Looking for…”, “Opening … in ITVX”, Paused, Play, Stopped) no longer pop up.
+- **Content advisories** (Options > General, on to start with). As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come with the title's TMDB details: the UK's rating (else the US's) for most titles, warnings only where TMDB lists them. With a free **Does the Dog Die key** (Options > General; sign up at doesthedogdie.com and copy it from your profile page) the advisory shows what people clearly voted yes on for that title, under the usual headings (Violence, Sexual content, Drugs & alcohol, Language, Frightening scenes, Self-harm), the most voted first (credited in the key's description in Options). A title is looked up once and kept for a month.
+
 ## Alpha 0.56.52 — 2026-12-06
 - **Trailers in the cards look right again.** Since the landscape card widened, its trailer was stretched sideways to fit; it now fills the card at its own shape (a little is trimmed top and bottom).
 - **Trailer settings** (Options > Playback): **Trailers on cards** On or Off (off, only a title's Trailer button plays one), **Trailer delay** (1, 2, 3, 5, 8 or 10 seconds resting on a title before it starts; 5 as before) and **Trailer sound** On or Muted.

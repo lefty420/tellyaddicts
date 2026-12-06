@@ -1094,6 +1094,16 @@
   .fvd { margin: calc(1.6 * var(--u)) calc(1.4 * var(--uw)) 0; font-size: calc(2.2 * var(--u)); line-height: 1.4; color: #c3cadb; max-height: calc(6.4 * var(--u)); overflow: hidden; }
   #fvbar { position: fixed; z-index: 60; left: calc(5 * var(--uw)); right: calc(5 * var(--uw)); bottom: calc(6 * var(--u)); height: calc(11 * var(--u)); background: rgba(14, 19, 34, .92); color: #c3cadb; }
   #fvbar.hidden { display: none; }
+  /* Content advisory: as a programme starts, its age rating and warnings top left for a few seconds (Options > General) */
+  #adv { position: fixed; z-index: 29; left: calc(4 * var(--uw)); top: calc(6 * var(--u)); display: flex; align-items: center; gap: calc(1.2 * var(--uw)); padding: calc(1.2 * var(--u)) calc(1.6 * var(--uw)) calc(1.2 * var(--u)) calc(1.2 * var(--uw)); border-left: calc(0.5 * var(--u)) solid var(--acc);
+    background: linear-gradient(90deg, rgba(8,10,16,.72), rgba(8,10,16,0)); color: #fff; opacity: 0; transform: translateX(calc(-1 * var(--uw))); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+  #adv.on { opacity: 1; transform: none; }
+  #advc { min-width: calc(5 * var(--u)); padding: calc(0.4 * var(--u)) calc(0.7 * var(--uw)); border: calc(0.25 * var(--u)) solid rgba(255,255,255,.9); border-radius: calc(0.7 * var(--u)); font-size: calc(3.2 * var(--u)); font-weight: 800; text-align: center; line-height: 1.1; }
+  #advc.none { display: none; }
+  #advt { display: flex; flex-direction: column; }
+  #advl { font-size: calc(1.8 * var(--u)); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 600; }
+  #advw { margin-top: calc(0.3 * var(--u)); font-size: calc(2.6 * var(--u)); font-weight: 600; }
+  #advw:empty { display: none; }
   /* Back to the Future: a short time jump as the tab opens (btfWarp): the car reaching 88 mph */
   #btfwarp { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #05070e; }
   #btfwarp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -1439,6 +1449,7 @@
   html.glass:not(.phone) #od #odrows .odrow .odc.sel:not(.wide)::before, html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide .odbk::after { animation: odsheen 1.1s ease-in-out .08s both; }
   html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide[data-bk] { box-shadow: none; }
   html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide .odbk { border-radius: calc(2.6 * var(--u)); outline-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.14), 0 0 calc(3.6 * var(--u)) calc(0.5 * var(--u)) rgba(var(--acc-rgb), .6), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgba(0,0,0,.6); }
+  html.noshimmer #od #odrows .odrow .odc::before, html.noshimmer #od #odrows .odrow .odc .odbk::after { animation: none !important; opacity: 0 !important; }      /* Options > General > Shimmer: off */
   @keyframes odsheen { 0% { opacity: 0; transform: translateX(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(330%); } }
   /* each row (and the details) lays itself out on its own: a press changes one row, and the page no longer lays out everything again (the press's redraw went from 25 to 45 ms down to about 13) */
   html:not(.phone) #od.odnl #odrows .odrow, html:not(.phone) #od.odnl #odrows .odcards, html:not(.phone) #od.odnl #odhero { contain: layout style; }      /* the glide is odFlipTo's; a CSS transition on top fought it */
@@ -1710,7 +1721,10 @@
       <div class="orow" id="or-ldscr"><div class="oline"><b>Loading screen</b><span id="ov-ldscr"></span></div><div class="ochips" id="oc-ldscr"></div></div>
       <div class="orow" id="or-accent"><div class="oline"><b>Colour</b><span id="ov-accent"></span></div><div class="ochips" id="oc-accent"></div></div>
       <div class="orow" id="or-glass"><div class="oline"><b>Glass effect</b><span id="ov-glass"></span></div><div class="ochips" id="oc-glass"></div></div>
+      <div class="orow" id="or-shimmer"><div class="oline"><b>Shimmer</b><span id="ov-shimmer"></span></div><div class="ochips" id="oc-shimmer"></div></div>
       <div class="orow" id="or-osdinfo"><div class="oline"><b>Details on the bar</b><span id="ov-osdinfo"></span></div><div class="ochips" id="oc-osdinfo"></div></div>
+      <div class="orow" id="or-adv"><div class="oline"><b>Content advisories</b><span id="ov-adv"></span></div><div class="ochips" id="oc-adv"></div></div>
+      <div class="orow act" id="or-dtdd"><div class="oline"><b>Does the Dog Die key</b><span id="ov-dtdd"></span></div><div class="ochips" id="oc-dtdd"></div></div>
       <div class="orow" id="or-tabcw"><div class="oline"><b>Continue watching on tabs</b><span id="ov-tabcw"></span></div><div class="ochips" id="oc-tabcw"></div></div>
     </div>
     <div class="ogrp" id="og-picture">
@@ -1921,6 +1935,7 @@
 </div>
 
 <div id="fvbar" class="hidden"></div>
+<div id="adv"><b id="advc"></b><div id="advt"><span id="advl">Content advisory</span><span id="advw"></span></div></div>
 <script src="version.js"></script>
 <script src="qr.js"></script>
 <script src="teletext.js"></script>

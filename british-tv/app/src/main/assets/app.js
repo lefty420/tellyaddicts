@@ -3316,7 +3316,11 @@
   var bannerTimer = null;
   var toastTimer = null;
 
+  // the top-right card is for system changes and updates (settings, accounts, keys, updates, and why something could not be done);
+  // what is plain to see anyway (a source starting, looking for one, paused, playing) goes to the debug log instead
+  var TOAST_QUIET = /^(Playing the (best )?source|Playing the source that worked|Looking for|Searching|Trying another|That source (has stopped|failed)|That copy would not play|Finding the trailer|Opening .* in |Paused$|Play$|Stopped$|Starting again from the beginning)/;
   function toast(msg, ms) {                       // every message the same: a card in the top right (index.html #toast)
+    if (msg && TOAST_QUIET.test(msg)) { dlog('NOTE: ' + msg); return; }
     var t = $('toast');
     t.textContent = msg;
     t.className = msg ? '' : 'off';
@@ -4118,6 +4122,65 @@
   }
   v.addEventListener('loadstart', standbyOn);
   v.addEventListener('playing', standbyOff);
+  v.addEventListener('playing', function () { advMaybe(); });
+  // Options > General > Content advisories: as a programme starts, its age rating and content warnings top left for a few seconds
+  var advOn = store.get('adv1') !== 'off', advT = null;
+  // Does the Dog Die (with the user's own free key): the warnings most people voted yes on, by IMDb number; saved a month, so a title costs
+  // two requests at most once (the free tier allows 5,000 a month)
+  /** The key alone: pasting it brought spaces, a line break or quotes along, and the service refused it. */
+  function dtddClean(k) { var m = String(k || '').match(/ddd_[A-Za-z0-9]+/); return m ? m[0] : String(k || '').replace(/[\s"']/g, ''); }
+  // Does the Dog Die has 280+ very particular topics ("there are clowns", "someone vomits"); the advisory groups the clearly voted ones
+  // under the usual headings, the most voted first
+  var DTDD_HEADS = [['Violence', /violen|\bgun|shoot|stab|tortur|murder|\bkill|blood|gore|mutilat|burned alive|beaten|beating|kidnap|decapitat|dismember/i],
+    ['Sexual content', /sexual|\bsex\b|nud|naked|\brape|incest/i], ['Drugs & alcohol', /\bdrug|overdose|alcohol|drunk|smok|needle|addict/i],
+    ['Language', /curs|swear|slur|hate speech|f-word|profan/i], ['Frightening scenes', /jump scare|horror|possess|demon|haunt|ghost|exorcis/i],
+    ['Self-harm', /self.harm|suicid|cutting/i]];
+  function dtddHeads(st) {
+    var sum = {};
+    (st || []).forEach(function (x) {
+      var y = x.yesSum || 0, n = x.noSum || 0, t = String(x.topicName || '');
+      if (y < 3 || y <= 2 * n) return;                     // clear agreement only: at least 3 yes votes and more than twice as many yes as no
+      DTDD_HEADS.forEach(function (h) { if (h[1].test(t)) sum[h[0]] = (sum[h[0]] || 0) + y; });
+    });
+    return Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; });
+  }
+  var dtddKey = dtddClean(store.get('dtddkey1')), DTDD = 'https://www.doesthedogdie.com/api/v3/', dtddMem = {};
+  function dtddWarn(imdb) {
+    if (!dtddKey || !/^tt\d+$/.test(imdb || '') || !(window.NativeHttp && NativeHttp.httpx)) return Promise.resolve(null);
+    var ck = 'dtdd2:' + imdb, hit = store.get(ck);      // dtdd2: grouped headings (dtdd1 held raw topics)
+    if (hit && Date.now() - hit.t < 30 * 86400000) return Promise.resolve(hit.w);
+    if (dtddMem[imdb]) return dtddMem[imdb];
+    var h = { 'X-API-KEY': dtddKey, Accept: 'application/json' };
+    function json(t) { var j = JSON.parse(t); if (j && j.error) throw new Error(j.error); return j; }      // a refused key or the month's limit: not saved, asked again next time
+    return (dtddMem[imdb] = httpx('GET', DTDD + 'items?imdb=' + imdb, h).then(json).then(function (l) {
+      var it = (Array.isArray(l) ? l : (l && (l.items || l.data)) || [])[0];
+      if (!it || !it.id) return [];
+      return httpx('GET', DTDD + 'items/' + it.id, h).then(json).then(function (d) {
+        var st = (d && (d.topicItemStats || (d.item && d.item.topicItemStats))) || [];
+        return dtddHeads(st);
+      });
+    }).then(function (w) { store.set(ck, { t: Date.now(), w: w }); return w; }, function (e) { dlog('DOES THE DOG DIE: ' + imdb + ' ' + (e && e.message)); delete dtddMem[imdb]; return null; }));
+  }
+  function advMaybe() {
+    if (!advOn || !cur || cur.ad || !cur.prog || cur.advShown) return;
+    var me = cur, p = cur.prog, g = osdG && (p.show === osdG.name || p.group === osdG.name) ? osdG : null;
+    me.advShown = true;                                    // once per programme: not again after a pause, a seek or a stall
+    function go(dw) {
+      if (cur !== me) return;
+      var a = g && g._adv, cert = (a && a.cert) || (g ? odCertOf(g) : '') || p.cert || '', warn = dw && dw.length ? dw.slice(0, 4) : (a && a.warn) || [];
+      if (!cert && !warn.length) return;
+      $('advc').textContent = cert || '!'; $('advc').className = cert ? '' : 'none';
+      $('advw').textContent = warn.length ? warn.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join('  \u00b7  ') : '';
+      clearTimeout(advT);
+      advT = setTimeout(function () {                      // a moment after the picture appears, clear of the loading screen fading out
+        if (cur !== me) return;
+        $('adv').className = 'on';
+        advT = setTimeout(function () { $('adv').className = ''; }, 7000);
+      }, 1200);
+    }
+    var imdb = (g && g.imdb) || p.imdb || '';
+    Promise.all([g && !g._adv && tmdbKey ? btfTmdbArt(g).then(null, function () {}) : null, dtddWarn(imdb)]).then(function (r) { go(r[1]); }, function () { go(null); });
+  }
   v.addEventListener('timeupdate', function () { if (v.currentTime > 0.2 && !v.paused && v.readyState >= 3) standbyOff(); });      // ready and moving: the app's player reports its position while it is still opening the file
   v.addEventListener('error', standbyOff);
   v.addEventListener('seeked', spinOff);
@@ -5157,6 +5220,9 @@
   // Options > General > Glass effect: rounded glass cards on every row (on to start with)
   var glassOn = store.get('glass1') !== 'off';
   document.documentElement.classList.toggle('glass', glassOn);
+  // Options > General > Shimmer: the wash of light across a glass card (on to start with)
+  var shimmerOn = store.get('shimmer1') !== 'off';
+  document.documentElement.classList.toggle('noshimmer', !shimmerOn);
   // Experimental: Interface size. Every size in the page is a multiple of --u (1vh) and --uw (1vw), so one number scales it all.
   var UI = [{ id: 'small', label: 'Small', f: 0.92 }, { id: 'normal', label: 'Normal', f: 1 }, { id: 'large', label: 'Large', f: 1.08 }], uiIdx = 1, uiF = 1;
   (function () { var id = store.get('ui1'); for (var i = 0; i < UI.length; i++) if (UI[i].id === id) uiIdx = i; })();
@@ -5438,6 +5504,7 @@
   /** An API key is long, so the phone route comes first: scan the code, tap "Get your key", paste it, Send. The remote keyboard is the second row. */
   var KEYS = { tvdb: { name: 'TheTVDB', row: 'tvdb', set: function (k) { tvdbSetKey(k); }, cur: function () { return tvdbKey; } },
                tmdb: { name: 'TMDB', row: 'tmdb', set: function (k) { tmdbSetKey(k); }, cur: function () { return tmdbKey; } },
+               dtdd: { name: 'Does the Dog Die', row: 'dtdd', set: function (k) { dtddKey = dtddClean(k); store.set('dtddkey1', dtddKey); }, cur: function () { return dtddKey; } },
                simkl: { name: 'Simkl', row: 'simkl', set: function (k) { simklId = String(k || '').trim(); store.set('simklid', simklId); if (simklId && !simkl) setTimeout(simklConnect, 600); }, cur: function () { return simklId; } } };
   function keyBack(kind) {
     adPhoneStop(); adClose(); openOpts();
@@ -6053,7 +6120,7 @@
     if (ftm) g._tmdb = ftm;                                                   // a library film: TMDB's number is in its details
     var yr = !g.btf && !g.film && g.art && parseInt(g.art.y, 10);
     // what TMDB said about this title, kept on the TV for a week: the banner and details fill at once, with no request
-    var tk = g.imdb || g._tmdb ? 'tmd1:' + kind + ':' + (g.imdb || 't' + g._tmdb) : '', hit = tk && store.get(tk);
+    var tk = g.imdb || g._tmdb ? 'tmd2:' + kind + ':' + (g.imdb || 't' + g._tmdb) : '', hit = tk && store.get(tk);      // tmd2: with the ratings (tmd1 copies had none)
     if (hit && !(hit.t > Date.now() - TMD_TTL && hit.id && hit.j)) hit = null;
     var id = hit ? Promise.resolve(hit.id) : g._tmdb ? Promise.resolve(g._tmdb) : g.imdb && (g.btf || g.film) ? tmdbGet('/find/' + g.imdb + '?external_source=imdb_id').then(function (r) {
       var m = r && (r[kind + '_results'] || [])[0]; return m ? m.id : 0;
@@ -6064,7 +6131,7 @@
     return (g[ck] = id.then(function (tid) {
       if (!tid) { g[ck] = null; return; }                         // not found (or no IMDb number yet): asked again later
       g._tmdb = tid;
-      var extra = !g.film ? ',aggregate_credits,recommendations' : '';
+      var extra = !g.film ? ',aggregate_credits,recommendations,content_ratings' : ',release_dates';      // ratings come with the details: the age rating and any content warnings
       var got = hit ? Promise.resolve(hit.j) : tmdbGet('/' + kind + '/' + tid + '?append_to_response=videos,images,external_ids' + extra + '&include_image_language=en,null').then(function (j) {
         if (j && tk) store.set(tk, { t: Date.now(), id: tid, j: tmdbTrim(j) });
         return j;
@@ -6081,6 +6148,7 @@
         if (bd && g._btfk && (full || !g._btfk.back || g._bkBad)) { g._btfk.back = TMDB_ART + 'w1280' + bd.file_path; g._bkBad = 0; ch = true; }
         if ((!g.imdb || (!g.btf && !g.film)) && j.external_ids && j.external_ids.imdb_id) g.imdb = j.external_ids.imdb_id;     // a library show: the IMDb number of the show TMDB matched
         g._idOk = 1;
+        g._adv = j.adv || tmdbAdv(j);      // the age rating and warnings, for the advisory when it plays
         if (!g.btfDesc && j.overview) g.btfDesc = j.overview;                 // gaps filled even with TMDB enrichment off
         if (!g.btfGen && j.genres && j.genres.length) g.btfGen = j.genres.map(function (x) { return x.name; }).join(', ');
         if (!g.btfRun && (j.runtime || (j.episode_run_time || [])[0])) g.btfRun = (j.runtime || j.episode_run_time[0]) + ' min';
@@ -6125,14 +6193,29 @@
         .map(function (r) { return pick(r, ['id', 'name', 'title', 'poster_path', 'backdrop_path', 'overview', 'first_air_date', 'release_date']); }) } : undefined,
       aggregate_credits: j.aggregate_credits ? { cast: (j.aggregate_credits.cast || []).slice(0, 10).map(function (c) {
         return { id: c.id, name: c.name, profile_path: c.profile_path, roles: [{ character: (c.roles && c.roles[0] && c.roles[0].character) || '' }] }; }) } : undefined,
-      seasons: (j.seasons || []).map(function (x) { return { season_number: x.season_number }; })
+      seasons: (j.seasons || []).map(function (x) { return { season_number: x.season_number }; }),
+      adv: j.adv || tmdbAdv(j)
     };
+  }
+  /** The age rating and content warnings in TMDB's answer: the UK's rating, else the US's; the warnings from the UK or US, else from
+   *  any country that lists them (often only one does). { cert, warn: [] }, or null when there is neither. */
+  function tmdbAdv(j) {
+    var by = {};
+    ((j.release_dates && j.release_dates.results) || []).forEach(function (c) {
+      (c.release_dates || []).forEach(function (r) { var b = by[c.iso_3166_1] = by[c.iso_3166_1] || { cert: '', warn: [] }; if (r.certification && !b.cert) b.cert = r.certification; (r.descriptors || []).forEach(function (d) { if (b.warn.indexOf(d) < 0) b.warn.push(d); }); });
+    });
+    ((j.content_ratings && j.content_ratings.results) || []).forEach(function (c) { by[c.iso_3166_1] = { cert: c.rating || '', warn: (c.descriptors || []).slice() }; });
+    var gb = by.GB || {}, us = by.US || {}, cert = gb.cert ? gb.cert : us.cert ? us.cert : '';
+    var warn = (gb.warn && gb.warn.length ? gb.warn : us.warn && us.warn.length ? us.warn : null);
+    if (!warn) Object.keys(by).some(function (k) { if (by[k].warn.length) { warn = by[k].warn; return true; } return false; });
+    warn = (warn || []).join(', ').split(/\s*(?:,|\/)\s*/).filter(function (w) { return w && !/^negative examples?$/i.test(w); });      // one list of single words; "Negative examples" is not a warning anyone needs
+    return cert || warn.length ? { cert: cert, warn: warn } : null;
   }
   /** Saved TMDB details: a week old goes, and past 800 titles the oldest go first. Once, a little after start. */
   setTimeout(function () {
     try {
       var l = [], now = Date.now();
-      kv.keys().forEach(function (k) { if (/^tmd1:/.test(k)) { var o = null; try { o = JSON.parse(kv.getItem(k)); } catch (e) { /* unreadable */ } l.push({ k: k, t: (o && o.t) || 0 }); } });
+      kv.keys().forEach(function (k) { if (/^tmd1:/.test(k)) { kv.removeItem(k); return; } if (/^tmd2:/.test(k)) { var o = null; try { o = JSON.parse(kv.getItem(k)); } catch (e) { /* unreadable */ } l.push({ k: k, t: (o && o.t) || 0 }); } });
       l.sort(function (a, b) { return b.t - a.t; });
       var gone = l.filter(function (x, i) { return i >= 800 || x.t < now - TMD_TTL; });
       gone.forEach(function (x) { kv.removeItem(x.k); });
@@ -7870,7 +7953,7 @@
   // ---- Options panel (OSD > Options): picture, enhancements, adverts, Auto EPG, how long listings are kept
   // The categories down the left of Options, and the rows in each. OPTS is those rows in order.
   var OCATS = [
-    { id: 'general', rows: ['startup', 'ldscr', 'accent', 'glass', 'osdinfo', 'tabcw'] },
+    { id: 'general', rows: ['startup', 'ldscr', 'accent', 'glass', 'shimmer', 'osdinfo', 'adv', 'dtdd', 'tabcw'] },
     { id: 'picture', rows: ['ar', 'fx'] },
     { id: 'guide', rows: ['sched', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
     { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'btftmdb', 'scan', 'mkeep', 'mclear'] },
@@ -7891,6 +7974,9 @@
     if (id === 'uisize') return expOn ? UI[uiIdx].label + (uiIdx === 1 ? '  \u00b7  as designed' : '') : 'Turn Experimental on first';
     if (id === 'ldscr') return LD[ldIdx].label;
     if (id === 'accent') return ACC[accIdx].label;
+    if (id === 'dtdd') return !dtddKey ? 'Not set  \u00b7  OK to add a free key' : 'Saved  \u00b7  OK to change';
+    if (id === 'adv') return advOn ? 'On  \u00b7  age rating and warnings as something starts' : 'Off';
+    if (id === 'shimmer') return !glassOn ? 'Comes with the glass cards' : shimmerOn ? 'On  \u00b7  a soft wash of light across a card as you land on it' : 'Off';
     if (id === 'glass') return glassOn ? 'On  \u00b7  rounded cards with a glow and a glint of light' : 'Off  \u00b7  square-ish cards with a ring';
     if (id === 'tabcw') return tabCw ? 'On  \u00b7  first on Shows, Films and Kids' : 'Off  \u00b7  only on Home';
     if (id === 'osdinfo') return osdInfo ? 'On  \u00b7  logo and plot on the bar' : 'Off';
@@ -8016,7 +8102,7 @@
   }
 
   var NEEDS_EXP = { uisize: 1, depg: 1 };           // greyed out while Experimental is off
-  var ACTION = { scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1, simkl: 1 };   // rows that do something on OK, so they show no left/right arrows
+  var ACTION = { dtdd: 1, scan: 1, tvdb: 1, tmdb: 1, unhide: 1, epg: 1, mclear: 1, od: 1, refresh: 1, rel: 1, log: 1, about: 1, gaps: 1, hidlist: 1, addons: 1, simkl: 1 };   // rows that do something on OK, so they show no left/right arrows
   // one line under the list saying what the highlighted row is for
   var OPT_HELP = {
     exp: 'Experimental features that may change or break. Turning this on lets you add Stremio addons, which are asked for streams of what you are watching. Nothing is added for you, and no addon is recommended.',
@@ -8037,6 +8123,9 @@
     btftmdb: 'On, On Demand uses TMDB for details, artwork, episode names and pictures, cast and trailers. Needs your TMDB key (Options > Artwork). Off, TMDB only fills gaps.',
     adcut: 'Only look for sources for shows and films from before 2000, like the rest of the app.',
     tabcw: 'Continue watching as the first row on Shows, Films and Kids (only that kind of title on each). Off: those tabs show only your catalogs, and Continue watching stays on Home.',
+    dtdd: 'Your free key from doesthedogdie.com (sign up, then copy it from your profile page). With it the content advisory shows the warnings people have voted on for a title (violence, drug use, jump scares, a dog dies and many more), not just the age rating. Warnings powered by DoesTheDogDie.com.',
+    adv: 'As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come from TMDB, which has the rating for most titles but warnings only for some.',
+    shimmer: 'With the glass cards: the soft wash of light that crosses a card as you land on it. Off: the cards stay still.',
     glass: 'The cards in every row: rounded, with a soft rim of light, a glow in your colour under the one highlighted and a glint of light across it as you land on it. Off: the plainer cards with a ring round the highlighted one.',
     accent: 'The colour of the highlight ring, selected buttons, the menu and the other highlights.',
     osdinfo: 'The bar you bring up while watching shows the title\u2019s logo, its details and the plot (the episode\u2019s, when it has one).',
@@ -8092,6 +8181,8 @@
     if (id === 'uisize') return { l: UI.map(function (x) { return x.label; }), i: uiIdx };
     if (id === 'ldscr') return { l: LD.map(function (x) { return x.label; }), i: ldIdx };
     if (id === 'tabcw') return { l: ['On', 'Off'], i: tabCw ? 0 : 1 };
+    if (id === 'adv') return { l: ['On', 'Off'], i: advOn ? 0 : 1 };
+    if (id === 'shimmer') return { l: ['On', 'Off'], i: shimmerOn ? 0 : 1 };
     if (id === 'glass') return { l: ['On', 'Off'], i: glassOn ? 0 : 1 };
     if (id === 'accent') return { l: ACC.map(function (x) { return x.label; }), i: accIdx };
     if (id === 'osdinfo') return { l: ['On', 'Off'], i: osdInfo ? 0 : 1 };
@@ -8310,6 +8401,9 @@
     else if (id === 'ammain') { amOn = !amOn; store.set('am1', amOn ? 'on' : 'off'); if (amOn && !adLive().length) toast('Now add an addon (Options > Addons)', 4000); renderOpts(); }
     else if (id === 'ldscr') changeLd(d);
     else if (id === 'tabcw') { tabCw = !tabCw; store.set('tabcw1', tabCw ? 'on' : 'off'); odRowsMemo = null; renderOpts(); }
+    else if (id === 'dtdd') keyAsk('dtdd');
+    else if (id === 'adv') { advOn = !advOn; store.set('adv1', advOn ? 'on' : 'off'); if (!advOn) $('adv').className = ''; renderOpts(); }
+    else if (id === 'shimmer') { shimmerOn = !shimmerOn; store.set('shimmer1', shimmerOn ? 'on' : 'off'); document.documentElement.classList.toggle('noshimmer', !shimmerOn); renderOpts(); }
     else if (id === 'glass') { glassOn = !glassOn; store.set('glass1', glassOn ? 'on' : 'off'); document.documentElement.classList.toggle('glass', glassOn); renderOpts(); }
     else if (id === 'accent') { accIdx = (accIdx + (d < 0 ? ACC.length - 1 : 1)) % ACC.length; store.set('acc1', ACC[accIdx].id); applyAcc(); renderOpts(); }
     else if (id === 'osdinfo') { osdInfo = !osdInfo; store.set('osdinfo1', osdInfo ? 'on' : 'off'); osdMetaKey = ''; renderOpts(); }

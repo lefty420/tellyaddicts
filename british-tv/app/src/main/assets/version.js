@@ -1,33 +1,42 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.52",
-  "version": "0.56.52",
-  "code": 5652,
+  "name": "Alpha 0.56.53",
+  "version": "0.56.53",
+  "code": 5653,
   "date": "2026-12-06",
   "notes": [
-    "**Trailers in the cards look right again.** Since the landscape card widened, its trailer was stretched sideways to fit; it now fills the card at its own shape (a little is trimmed top and bottom).",
-    "**Trailer settings** (Options > Playback): **Trailers on cards** On or Off (off, only a title's Trailer button plays one), **Trailer delay** (1, 2, 3, 5, 8 or 10 seconds resting on a title before it starts; 5 as before) and **Trailer sound** On or Muted.",
-    "**OK on a playing trailer goes full screen**, with sound. OK again opens the title's page (the trailer carries on behind it); Back puts it back in the card.",
-    "**Stop on the bar really stops.** It used to pause and keep hold of the video (Back in the guide carried on); now it saves where you were, tells Simkl, and the video ends.",
-    "**Details on the bar** (Options > General, on to start with): while watching, the bar shows the title's logo, a details line and the plot (the episode's, when there is one) above the controls, on a taller shade. The poster and the OD badge are gone from the bar. The details no longer jump as the bar appears.",
-    "**The loading screen keeps the title's backdrop.** When an On Demand title starts, the loading screen shows the same TMDB background as the title's page; it used to switch to a blurred, low-quality picture from the old artwork search, which On Demand titles no longer use.",
-    "**Resume starts where you left off.** A title on the app's own player opened at the beginning and then jumped to your place, showing the opening for a moment and buffering twice; it now opens straight at your place.",
-    "**The loading screen waits for the picture.** The app's own player reports a position while it is still opening a file, and the loading screen took that as playing and went away early, leaving a blank screen until the film began; it now stays until the film is ready, then fades.",
-    "**One look for every loading screen.** The screen before something plays is now the start-up screen in the look you chose (Options > General > Loading screen), with the programme's picture coming in through the static and its name in plain words. Whole screen: the TV fills the screen, with the plate, knobs and tuning scale along the bottom and the logo and name top left. Set in the room: the TV in the middle of the blurred picture, the logo above it and the name below. The big coloured \"Please stand by\" heading is gone. Classic is gone too (Whole screen takes its place), and Surprise me picks one of the two each time.",
-    "**The start-up screen is never black.** Starting in On Demand it was up and gone before its static and pictures began; they now start the moment the app opens, so it always shows static with pictures tuning in through it.",
-    "**The loading screen goes the moment the film plays, and films start sooner.** Playing an On Demand title used to start building the whole TV guide in the background at the same moment, which kept the app busy for up to 20 seconds: the film's “playing” waited behind it, so the loading screen stayed over the playing film. Leaving On Demand no longer builds the guide (opening the guide or tuning a channel still does); NCIS: New Orleans now starts in about 10 seconds instead of 24, and the loading screen goes as it starts.",
-    "**No sound under the loading screen.** A trailer playing on the title's page carried on until the film opened; pressing Play now stops it at once. The loading screen also goes as soon as the film is moving, even if the player's “playing” message comes late.",
-    "**Glass cards** (Options > General > Glass effect, on to start with). The cards in every row are rounder, with a soft rim of light and a deeper shadow; the highlighted one lifts with a glow in your colour instead of a ring, and a very soft wash of light drifts across it as you land on it. A trailer in the landscape card keeps the card's rounded corners. Off brings back the plainer cards with a ring.",
-    "**Choose the highlight colour** (Options > General > Colour): Blue (the new default, a soft light blue that is easy on an OLED screen), Yellow (as before), Red, Green or Grey. It colours the highlight ring, selected buttons, the menu, progress bars and the other accents; brand colours (IMDb, the logo, LIVE) stay as they are.",
-    "**On Demand's own Shows, Films and Kids.** With On Demand as Home, these tabs show only your installed catalogs (AIOMetadata, say), never the built-in library, and with no overlap: Shows has the series catalogs, Films the film catalogs and Kids the children's catalogs (Animated, Cartoons, Kids, Family and the like), which are on Kids only. The Simkl lists stay on Home. **Continue watching on tabs** (Options > General, off to start with) adds Continue watching as the first row, with only that tab's kind of title. The Guide and Channels (the classic TV's) are off the menu, and come back once Back to the Future is opened, until Home is chosen again.",
-    "**The first row shows in full on the first screen.** Under the banner on Home, Shows, Films and Kids, the first row's posters were faded and trimmed at the bottom (the fade that makes room for the snow further down); they now show whole, and the banner and first row sit a little higher (with a slightly smaller logo) so the row ends above Santa's lane.",
-    "**Button names below the buttons.** On a title's page the name of the highlighted round button (Play from the start, Sources, Trailer, Favourite, More) now shows under it, not over the cast line above.",
-    "**Options stays open** until you leave it (it closed itself after 20 seconds).",
-    "**One kind of static on the start-up screen**: the soft first static is gone, only the moving one shows.",
-    "**Films and episodes start sooner.** The app's own player starts once 1 second is loaded (it waited for 2.5) and keeps loading ahead as it plays; after a stall it carries on once 2.5 seconds are back (it waited for 5)."
+    "**Shimmer can be switched off** (Options > General > Shimmer). The soft wash of light across a glass card as you land on it can now be turned off completely, keeping the rest of the glass look.",
+    "**Fewer pop-ups.** The card in the top right is now for system changes and updates (settings, accounts, keys, updates, and why something could not be done). Messages about what you can already see (“Playing the best source”, “Looking for…”, “Opening … in ITVX”, Paused, Play, Stopped) no longer pop up.",
+    "**Content advisories** (Options > General, on to start with). As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come with the title's TMDB details: the UK's rating (else the US's) for most titles, warnings only where TMDB lists them. With a free **Does the Dog Die key** (Options > General; sign up at doesthedogdie.com and copy it from your profile page) the advisory shows what people clearly voted yes on for that title, under the usual headings (Violence, Sexual content, Drugs & alcohol, Language, Frightening scenes, Self-harm), the most voted first (credited in the key's description in Options). A title is looked up once and kept for a month."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.52",
+      "date": "2026-12-06",
+      "notes": [
+        "**Trailers in the cards look right again.** Since the landscape card widened, its trailer was stretched sideways to fit; it now fills the card at its own shape (a little is trimmed top and bottom).",
+        "**Trailer settings** (Options > Playback): **Trailers on cards** On or Off (off, only a title's Trailer button plays one), **Trailer delay** (1, 2, 3, 5, 8 or 10 seconds resting on a title before it starts; 5 as before) and **Trailer sound** On or Muted.",
+        "**OK on a playing trailer goes full screen**, with sound. OK again opens the title's page (the trailer carries on behind it); Back puts it back in the card.",
+        "**Stop on the bar really stops.** It used to pause and keep hold of the video (Back in the guide carried on); now it saves where you were, tells Simkl, and the video ends.",
+        "**Details on the bar** (Options > General, on to start with): while watching, the bar shows the title's logo, a details line and the plot (the episode's, when there is one) above the controls, on a taller shade. The poster and the OD badge are gone from the bar. The details no longer jump as the bar appears.",
+        "**The loading screen keeps the title's backdrop.** When an On Demand title starts, the loading screen shows the same TMDB background as the title's page; it used to switch to a blurred, low-quality picture from the old artwork search, which On Demand titles no longer use.",
+        "**Resume starts where you left off.** A title on the app's own player opened at the beginning and then jumped to your place, showing the opening for a moment and buffering twice; it now opens straight at your place.",
+        "**The loading screen waits for the picture.** The app's own player reports a position while it is still opening a file, and the loading screen took that as playing and went away early, leaving a blank screen until the film began; it now stays until the film is ready, then fades.",
+        "**One look for every loading screen.** The screen before something plays is now the start-up screen in the look you chose (Options > General > Loading screen), with the programme's picture coming in through the static and its name in plain words. Whole screen: the TV fills the screen, with the plate, knobs and tuning scale along the bottom and the logo and name top left. Set in the room: the TV in the middle of the blurred picture, the logo above it and the name below. The big coloured \"Please stand by\" heading is gone. Classic is gone too (Whole screen takes its place), and Surprise me picks one of the two each time.",
+        "**The start-up screen is never black.** Starting in On Demand it was up and gone before its static and pictures began; they now start the moment the app opens, so it always shows static with pictures tuning in through it.",
+        "**The loading screen goes the moment the film plays, and films start sooner.** Playing an On Demand title used to start building the whole TV guide in the background at the same moment, which kept the app busy for up to 20 seconds: the film's “playing” waited behind it, so the loading screen stayed over the playing film. Leaving On Demand no longer builds the guide (opening the guide or tuning a channel still does); NCIS: New Orleans now starts in about 10 seconds instead of 24, and the loading screen goes as it starts.",
+        "**No sound under the loading screen.** A trailer playing on the title's page carried on until the film opened; pressing Play now stops it at once. The loading screen also goes as soon as the film is moving, even if the player's “playing” message comes late.",
+        "**Glass cards** (Options > General > Glass effect, on to start with). The cards in every row are rounder, with a soft rim of light and a deeper shadow; the highlighted one lifts with a glow in your colour instead of a ring, and a very soft wash of light drifts across it as you land on it. A trailer in the landscape card keeps the card's rounded corners. Off brings back the plainer cards with a ring.",
+        "**Choose the highlight colour** (Options > General > Colour): Blue (the new default, a soft light blue that is easy on an OLED screen), Yellow (as before), Red, Green or Grey. It colours the highlight ring, selected buttons, the menu, progress bars and the other accents; brand colours (IMDb, the logo, LIVE) stay as they are.",
+        "**On Demand's own Shows, Films and Kids.** With On Demand as Home, these tabs show only your installed catalogs (AIOMetadata, say), never the built-in library, and with no overlap: Shows has the series catalogs, Films the film catalogs and Kids the children's catalogs (Animated, Cartoons, Kids, Family and the like), which are on Kids only. The Simkl lists stay on Home. **Continue watching on tabs** (Options > General, off to start with) adds Continue watching as the first row, with only that tab's kind of title. The Guide and Channels (the classic TV's) are off the menu, and come back once Back to the Future is opened, until Home is chosen again.",
+        "**The first row shows in full on the first screen.** Under the banner on Home, Shows, Films and Kids, the first row's posters were faded and trimmed at the bottom (the fade that makes room for the snow further down); they now show whole, and the banner and first row sit a little higher (with a slightly smaller logo) so the row ends above Santa's lane.",
+        "**Button names below the buttons.** On a title's page the name of the highlighted round button (Play from the start, Sources, Trailer, Favourite, More) now shows under it, not over the cast line above.",
+        "**Options stays open** until you leave it (it closed itself after 20 seconds).",
+        "**One kind of static on the start-up screen**: the soft first static is gone, only the moving one shows.",
+        "**Films and episodes start sooner.** The app's own player starts once 1 second is loaded (it waited for 2.5) and keeps loading ahead as it plays; after a stall it carries on once 2.5 seconds are back (it waited for 5)."
+      ]
+    },
     {
       "name": "Alpha 0.56.51",
       "date": "2026-12-05",
@@ -106,14 +115,6 @@ window.RELEASE = {
         "**Card pictures at the size they are shown.** Posters and wide-card pictures were fetched at up to three times the size they are drawn, and the TV decoded each one the moment it appeared, holding up the frame after a press for up to 200 ms.",
         "**Moving along a row no longer re-lays out the page.** The wide card used to change width on every press, which made the whole row lay itself out and repaint again. Now every card keeps its poster size, the landscape picture is drawn over the highlighted one at the wide size, and the cards after it slide along; each row also lays itself out on its own. The work done on each press fell from 40 to 60 ms (two or three missed frames) to about 13 ms.",
         "**The big background waits until you have stopped** (0.7 s instead of 0.38 s, which fell between presses), and its picture is fetched while you wait, so it swaps at once."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.44",
-      "date": "2026-12-05",
-      "notes": [
-        "**Options has new General and Addons sections, and six settings are out of Experimental.** General holds Start up in and Loading screen. TV Guide gains Live TV mode and Join in progress. Addons holds your addon list and Use addons as a main source. They all work with Experimental off now; Magic EPG, Interface size and the rest stay in Experimental.",
-        "**No half-cut rows in Options.** Browsing the sections, a long section shows only the rows that fit whole, with a note of how many more there are; they come into view as you move down."
       ]
     }
   ]

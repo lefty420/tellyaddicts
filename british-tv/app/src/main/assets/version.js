@@ -1,16 +1,32 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.53",
-  "version": "0.56.53",
-  "code": 5653,
+  "name": "Alpha 0.56.55",
+  "version": "0.56.55",
+  "code": 5655,
   "date": "2026-12-06",
   "notes": [
-    "**Shimmer can be switched off** (Options > General > Shimmer). The soft wash of light across a glass card as you land on it can now be turned off completely, keeping the rest of the glass look.",
-    "**Fewer pop-ups.** The card in the top right is now for system changes and updates (settings, accounts, keys, updates, and why something could not be done). Messages about what you can already see (“Playing the best source”, “Looking for…”, “Opening … in ITVX”, Paused, Play, Stopped) no longer pop up.",
-    "**Content advisories** (Options > General, on to start with). As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come with the title's TMDB details: the UK's rating (else the US's) for most titles, warnings only where TMDB lists them. With a free **Does the Dog Die key** (Options > General; sign up at doesthedogdie.com and copy it from your profile page) the advisory shows what people clearly voted yes on for that title, under the usual headings (Violence, Sexual content, Drugs & alcohol, Language, Frightening scenes, Self-harm), the most voted first (credited in the key's description in Options). A title is looked up once and kept for a month."
+    "**Content warnings from IMDb's parents guide, with how strong they are.** As something starts, the advisory shows each warning at the level most viewers voted for, strongest first (Home Alone 2: Violence moderate, Frightening scenes moderate, Language mild, Drugs & alcohol mild). No key needed.",
+    "**Does the Dog Die is now optional.** It's off by default; turn it on under **Options > Picture > Does the Dog Die warnings** (the key is there too)."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.54",
+      "date": "2026-12-06",
+      "notes": [
+        "**UK certificates in the content advisory.** A title with no UK rating shows the nearest UK certificate to its American one (TV-14 as 12, R as 15, PG-13 as 12A, TV-MA as 18 and so on), and the badge is in the BBFC's colours: green U, yellow PG, orange 12, pink 15, red 18.",
+        "**Warnings for less-known titles too.** A title with few Does the Dog Die votes (under 200 in all) now shows the warnings its voters said yes to, even from a single vote (NCIS: New Orleans: Sexual content, Violence, Drugs & alcohol); well-voted titles still need clear agreement."
+      ]
+    },
+    {
+      "name": "Alpha 0.56.53",
+      "date": "2026-12-06",
+      "notes": [
+        "**Shimmer can be switched off** (Options > General > Shimmer). The soft wash of light across a glass card as you land on it can now be turned off completely, keeping the rest of the glass look.",
+        "**Fewer pop-ups.** The card in the top right is now for system changes and updates (settings, accounts, keys, updates, and why something could not be done). Messages about what you can already see (“Playing the best source”, “Looking for…”, “Opening … in ITVX”, Paused, Play, Stopped) no longer pop up.",
+        "**Content advisories** (Options > General, on to start with). As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come with the title's TMDB details: the UK's rating (else the US's) for most titles, warnings only where TMDB lists them. With a free **Does the Dog Die key** (Options > General; sign up at doesthedogdie.com and copy it from your profile page) the advisory shows what people clearly voted yes on for that title, under the usual headings (Violence, Sexual content, Drugs & alcohol, Language, Frightening scenes, Self-harm), the most voted first (credited in the key's description in Options). A title is looked up once and kept for a month."
+      ]
+    },
     {
       "name": "Alpha 0.56.52",
       "date": "2026-12-06",
@@ -96,25 +112,6 @@ window.RELEASE = {
         "**Pictures already on the TV are no longer held up by ones still downloading.** A picture not yet kept used to be downloaded in full before the page got it, tying up one of the few request slots; at start-up Continue watching's posters waited about four seconds behind a couple of hundred downloads. New pictures now stream in as they download.",
         "**A bigger picture cache.** It was full at 300 MB, pushing out pictures you had already seen; it now keeps up to 1.5 GB (less if the TV would be left with under 2 GB free).",
         "**No gap after the wide picture when you hold a direction.** The posters slid to close the space on every press and never caught up while the button was held; held down, they now step one place a press."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.46",
-      "date": "2026-12-05",
-      "notes": [
-        "**Holding a direction no longer empties the row.** Pressing faster than a card glides started each glide from where the cards were mid-way, so the lag grew with every press and the whole row slid off the screen until you stopped. Each press now finishes the last glide first and moves exactly one place.",
-        "**The wide spot stays put.** The card that takes it shows there at once instead of flying in from three places along, and the posters glide one place. Held down, the row moves at an even speed and the details stop fading on every press."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.45",
-      "date": "2026-12-05",
-      "notes": [
-        "**Smoother moving on Home.** The snow was the biggest cost: four full-screen sheets of flakes redrawn on every frame made moving along a row stutter (up to 180 ms) on the Google TV Streamer. Home now uses the lighter two-sheet snow, which keeps falling while you move. **Options > TV Guide > Snow on Home** switches back to Full (as it was).",
-        "**No dark tiles while pictures load.** Each card shows its title's colour until its poster or landscape picture arrives, and the next few posters are fetched before they slide in.",
-        "**Card pictures at the size they are shown.** Posters and wide-card pictures were fetched at up to three times the size they are drawn, and the TV decoded each one the moment it appeared, holding up the frame after a press for up to 200 ms.",
-        "**Moving along a row no longer re-lays out the page.** The wide card used to change width on every press, which made the whole row lay itself out and repaint again. Now every card keeps its poster size, the landscape picture is drawn over the highlighted one at the wide size, and the cards after it slide along; each row also lays itself out on its own. The work done on each press fell from 40 to 60 ms (two or three missed frames) to about 13 ms.",
-        "**The big background waits until you have stopped** (0.7 s instead of 0.38 s, which fell between presses), and its picture is fetched while you wait, so it swaps at once."
       ]
     }
   ]

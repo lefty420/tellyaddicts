@@ -7,6 +7,14 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.55 — 2026-12-06
+- **Content warnings from IMDb's parents guide, with how strong they are.** As something starts, the advisory shows each warning at the level most viewers voted for, strongest first (Home Alone 2: Violence moderate, Frightening scenes moderate, Language mild, Drugs & alcohol mild). No key needed.
+- **Does the Dog Die is now optional.** It's off by default; turn it on under **Options > Picture > Does the Dog Die warnings** (the key is there too).
+
+## Alpha 0.56.54 — 2026-12-06
+- **UK certificates in the content advisory.** A title with no UK rating shows the nearest UK certificate to its American one (TV-14 as 12, R as 15, PG-13 as 12A, TV-MA as 18 and so on), and the badge is in the BBFC's colours: green U, yellow PG, orange 12, pink 15, red 18.
+- **Warnings for less-known titles too.** A title with few Does the Dog Die votes (under 200 in all) now shows the warnings its voters said yes to, even from a single vote (NCIS: New Orleans: Sexual content, Violence, Drugs & alcohol); well-voted titles still need clear agreement.
+
 ## Alpha 0.56.53 — 2026-12-06
 - **Shimmer can be switched off** (Options > General > Shimmer). The soft wash of light across a glass card as you land on it can now be turned off completely, keeping the rest of the glass look.
 - **Fewer pop-ups.** The card in the top right is now for system changes and updates (settings, accounts, keys, updates, and why something could not be done). Messages about what you can already see (“Playing the best source”, “Looking for…”, “Opening … in ITVX”, Paused, Play, Stopped) no longer pop up.

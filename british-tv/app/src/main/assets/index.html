@@ -1100,6 +1100,10 @@
   #adv.on { opacity: 1; transform: none; }
   #advc { min-width: calc(5 * var(--u)); padding: calc(0.4 * var(--u)) calc(0.7 * var(--uw)); border: calc(0.25 * var(--u)) solid rgba(255,255,255,.9); border-radius: calc(0.7 * var(--u)); font-size: calc(3.2 * var(--u)); font-weight: 800; text-align: center; line-height: 1.1; }
   #advc.none { display: none; }
+  /* the BBFC's own colours: U green, PG yellow, 12 and 12A orange, 15 pink, 18 red */
+  #advc.cu, #advc.cpg, #advc.c12, #advc.c12a, #advc.c15, #advc.c18, #advc.cr18 { border-color: transparent; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+  #advc.cu { background: #2fa84f; } #advc.cpg { background: #f6b21b; color: #1b1500; text-shadow: none; } #advc.c12, #advc.c12a { background: #f07d1f; }
+  #advc.c15 { background: #e3157f; } #advc.c18 { background: #d71f26; } #advc.cr18 { background: #1a1a1a; }
   #advt { display: flex; flex-direction: column; }
   #advl { font-size: calc(1.8 * var(--u)); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 600; }
   #advw { margin-top: calc(0.3 * var(--u)); font-size: calc(2.6 * var(--u)); font-weight: 600; }
@@ -1724,13 +1728,14 @@
       <div class="orow" id="or-shimmer"><div class="oline"><b>Shimmer</b><span id="ov-shimmer"></span></div><div class="ochips" id="oc-shimmer"></div></div>
       <div class="orow" id="or-osdinfo"><div class="oline"><b>Details on the bar</b><span id="ov-osdinfo"></span></div><div class="ochips" id="oc-osdinfo"></div></div>
       <div class="orow" id="or-adv"><div class="oline"><b>Content advisories</b><span id="ov-adv"></span></div><div class="ochips" id="oc-adv"></div></div>
-      <div class="orow act" id="or-dtdd"><div class="oline"><b>Does the Dog Die key</b><span id="ov-dtdd"></span></div><div class="ochips" id="oc-dtdd"></div></div>
       <div class="orow" id="or-tabcw"><div class="oline"><b>Continue watching on tabs</b><span id="ov-tabcw"></span></div><div class="ochips" id="oc-tabcw"></div></div>
     </div>
     <div class="ogrp" id="og-picture">
       <h3>Picture</h3>
       <div class="orow" id="or-ar"><div class="oline"><b>Aspect ratio</b><span id="ov-ar"></span></div><div class="ochips" id="oc-ar"></div></div>
       <div class="orow" id="or-fx"><div class="oline"><b>Picture style</b><span id="ov-fx"></span></div><div class="ochips" id="oc-fx"></div></div>
+      <div class="orow" id="or-dtddon"><div class="oline"><b>Does the Dog Die warnings</b><span id="ov-dtddon"></span></div><div class="ochips" id="oc-dtddon"></div></div>
+      <div class="orow act" id="or-dtdd"><div class="oline"><b>Does the Dog Die key</b><span id="ov-dtdd"></span></div><div class="ochips" id="oc-dtdd"></div></div>
     </div>
     <div class="ogrp" id="og-guide">
       <h3>TV Guide</h3>

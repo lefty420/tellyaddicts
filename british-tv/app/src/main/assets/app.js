@@ -4124,7 +4124,7 @@
   v.addEventListener('playing', standbyOff);
   v.addEventListener('playing', function () { advMaybe(); });
   // Options > General > Content advisories: as a programme starts, its age rating and content warnings top left for a few seconds
-  var advOn = store.get('adv1') !== 'off', advT = null;
+  var advOn = store.get('adv1') !== 'off', advT = null, dtddOn = store.get('dtddon1') === 'on';      // warnings come from IMDb's parents guide unless Does the Dog Die is turned on
   // Does the Dog Die (with the user's own free key): the warnings most people voted yes on, by IMDb number; saved a month, so a title costs
   // two requests at most once (the free tier allows 5,000 a month)
   /** The key alone: pasting it brought spaces, a line break or quotes along, and the service refused it. */
@@ -4136,10 +4136,12 @@
     ['Language', /curs|swear|slur|hate speech|f-word|profan/i], ['Frightening scenes', /jump scare|horror|possess|demon|haunt|ghost|exorcis/i],
     ['Self-harm', /self.harm|suicid|cutting/i]];
   function dtddHeads(st) {
-    var sum = {};
+    var sum = {}, total = (st || []).reduce(function (a, x) { return a + (x.yesSum || 0); }, 0), thin = total < 200;
     (st || []).forEach(function (x) {
       var y = x.yesSum || 0, n = x.noSum || 0, t = String(x.topicName || '');
-      if (y < 3 || y <= 2 * n) return;                     // clear agreement only: at least 3 yes votes and more than twice as many yes as no
+      // a thinly voted title (under 200 votes in all): any topic with more yes than no, even one vote; a well voted one: clear
+      // agreement only (at least 3 yes and more than twice as many yes as no), so stray votes do not count
+      if (thin ? y < 1 || y <= n : y < 3 || y <= 2 * n) return;
       DTDD_HEADS.forEach(function (h) { if (h[1].test(t)) sum[h[0]] = (sum[h[0]] || 0) + y; });
     });
     return Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; });
@@ -4147,7 +4149,7 @@
   var dtddKey = dtddClean(store.get('dtddkey1')), DTDD = 'https://www.doesthedogdie.com/api/v3/', dtddMem = {};
   function dtddWarn(imdb) {
     if (!dtddKey || !/^tt\d+$/.test(imdb || '') || !(window.NativeHttp && NativeHttp.httpx)) return Promise.resolve(null);
-    var ck = 'dtdd2:' + imdb, hit = store.get(ck);      // dtdd2: grouped headings (dtdd1 held raw topics)
+    var ck = 'dtdd3:' + imdb, hit = store.get(ck);      // dtdd3: thinly voted titles counted too (dtdd2 and dtdd1 are older)
     if (hit && Date.now() - hit.t < 30 * 86400000) return Promise.resolve(hit.w);
     if (dtddMem[imdb]) return dtddMem[imdb];
     var h = { 'X-API-KEY': dtddKey, Accept: 'application/json' };
@@ -4161,6 +4163,33 @@
       });
     }).then(function (w) { store.set(ck, { t: Date.now(), w: w }); return w; }, function (e) { dlog('DOES THE DOG DIE: ' + imdb + ' ' + (e && e.message)); delete dtddMem[imdb]; return null; }));
   }
+  /** A rating as the nearest UK certificate: a UK one as it is, an American one (film or TV) as the BBFC band it is closest to. */
+  var UK_CERT = { G: 'U', 'TV-Y': 'U', 'TV-Y7': 'U', 'TV-Y7-FV': 'U', 'TV-G': 'U', PG: 'PG', 'TV-PG': 'PG', 'PG-13': '12A', 'TV-14': '12', R: '15', 'NC-17': '18', 'TV-MA': '18' };
+  /** IMDb's parents guide (a free open mirror, no key): each category at the level most people voted for, left out when most voted none. */
+  var PG_HEADS = { VIOLENCE: 'Violence', SEXUAL_CONTENT: 'Sexual content', PROFANITY: 'Language', ALCOHOL_DRUGS: 'Drugs & alcohol', FRIGHTENING_INTENSE_SCENES: 'Frightening scenes' }, PG_LV = { mild: 1, moderate: 2, severe: 3 }, pgMem = {};
+  function pgHeads(l) {
+    var out = [];
+    (l || []).forEach(function (c) {
+      var name = PG_HEADS[String(c.category).toUpperCase()], none = 0, top = null;
+      (c.severityBreakdowns || []).forEach(function (b) { var lv = String(b.severityLevel).toLowerCase(); if (lv === 'none') none = b.voteCount; else if (PG_LV[lv] && (!top || b.voteCount > top.n)) top = { lv: lv, n: b.voteCount }; });
+      if (name && top && top.n > none) out.push({ t: name + ' ' + top.lv, r: PG_LV[top.lv] });
+    });
+    return out.sort(function (a, b) { return b.r - a.r; }).map(function (x) { return x.t; });      // the strongest first
+  }
+  function pgWarn(imdb) {
+    if (!/^tt\d+$/.test(imdb || '')) return Promise.resolve(null);
+    var ck = 'imdbpg1:' + imdb, hit = store.get(ck);
+    if (hit && Date.now() - hit.t < 30 * 864e5) return Promise.resolve(hit.w);
+    if (pgMem[imdb]) return pgMem[imdb];
+    return (pgMem[imdb] = fetch('https://api.tiffara.com/titles/' + imdb + '/parentsGuide').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+      var w = pgHeads(j && j.parentsGuide); store.set(ck, { t: Date.now(), w: w }); return w;
+    }, function (e) { dlog('PARENTS GUIDE: ' + imdb + ' ' + (e && e.message)); delete pgMem[imdb]; return null; }));
+  }
+  (function () {      // self-check: the most-voted level wins, a category most voted none is left out
+    var w = pgHeads([{ category: 'VIOLENCE', severityBreakdowns: [{ severityLevel: 'none', voteCount: 8 }, { severityLevel: 'mild', voteCount: 56 }, { severityLevel: 'moderate', voteCount: 97 }] }, { category: 'SEXUAL_CONTENT', severityBreakdowns: [{ severityLevel: 'none', voteCount: 115 }, { severityLevel: 'mild', voteCount: 59 }] }, { category: 'PROFANITY', severityBreakdowns: [{ severityLevel: 'mild', voteCount: 9 }] }]);
+    if (w.join('|') !== 'Violence moderate|Language mild') dlog('PARENTS GUIDE self-check failed: ' + w.join('|'));
+  })();
+  function ukCert(c) { c = String(c || '').trim(); var u = c.toUpperCase(); return /^(U|UC|PG|12A?|15|18|R18)$/.test(u) ? u.replace('UC', 'U') : UK_CERT[u] || c; }
   function advMaybe() {
     if (!advOn || !cur || cur.ad || !cur.prog || cur.advShown) return;
     var me = cur, p = cur.prog, g = osdG && (p.show === osdG.name || p.group === osdG.name) ? osdG : null;
@@ -4169,7 +4198,8 @@
       if (cur !== me) return;
       var a = g && g._adv, cert = (a && a.cert) || (g ? odCertOf(g) : '') || p.cert || '', warn = dw && dw.length ? dw.slice(0, 4) : (a && a.warn) || [];
       if (!cert && !warn.length) return;
-      $('advc').textContent = cert || '!'; $('advc').className = cert ? '' : 'none';
+      cert = ukCert(cert);
+      $('advc').textContent = cert || '!'; $('advc').className = cert ? 'c' + cert.toLowerCase().replace(/[^a-z0-9]/g, '') : 'none';      // the BBFC colour for that certificate
       $('advw').textContent = warn.length ? warn.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join('  \u00b7  ') : '';
       clearTimeout(advT);
       advT = setTimeout(function () {                      // a moment after the picture appears, clear of the loading screen fading out
@@ -4179,7 +4209,7 @@
       }, 1200);
     }
     var imdb = (g && g.imdb) || p.imdb || '';
-    Promise.all([g && !g._adv && tmdbKey ? btfTmdbArt(g).then(null, function () {}) : null, dtddWarn(imdb)]).then(function (r) { go(r[1]); }, function () { go(null); });
+    Promise.all([g && !g._adv && tmdbKey ? btfTmdbArt(g).then(null, function () {}) : null, dtddOn && dtddKey ? dtddWarn(imdb) : pgWarn(imdb)]).then(function (r) { go(r[1]); }, function () { go(null); });
   }
   v.addEventListener('timeupdate', function () { if (v.currentTime > 0.2 && !v.paused && v.readyState >= 3) standbyOff(); });      // ready and moving: the app's player reports its position while it is still opening the file
   v.addEventListener('error', standbyOff);
@@ -7953,8 +7983,8 @@
   // ---- Options panel (OSD > Options): picture, enhancements, adverts, Auto EPG, how long listings are kept
   // The categories down the left of Options, and the rows in each. OPTS is those rows in order.
   var OCATS = [
-    { id: 'general', rows: ['startup', 'ldscr', 'accent', 'glass', 'shimmer', 'osdinfo', 'adv', 'dtdd', 'tabcw'] },
-    { id: 'picture', rows: ['ar', 'fx'] },
+    { id: 'general', rows: ['startup', 'ldscr', 'accent', 'glass', 'shimmer', 'osdinfo', 'adv', 'tabcw'] },
+    { id: 'picture', rows: ['ar', 'fx', 'dtddon', 'dtdd'] },
     { id: 'guide', rows: ['sched', 'real', 'span', 'theme', 'season', 'snowmv', 'keep', 'refresh', 'unhide', 'rw', 'join'] },
     { id: 'art', rows: ['gart', 'artsrc', 'epsrc', 'tvdb', 'tmdb', 'btftmdb', 'scan', 'mkeep', 'mclear'] },
     { id: 'play', rows: ['player', 'buf', 'ads', 'yt', 'trauto', 'trdelay', 'trmute'] },
@@ -7975,6 +8005,7 @@
     if (id === 'ldscr') return LD[ldIdx].label;
     if (id === 'accent') return ACC[accIdx].label;
     if (id === 'dtdd') return !dtddKey ? 'Not set  \u00b7  OK to add a free key' : 'Saved  \u00b7  OK to change';
+    if (id === 'dtddon') return dtddOn ? (dtddKey ? 'On  \u00b7  warnings from Does the Dog Die' : 'On  \u00b7  add a key below to use it') : 'Off  \u00b7  warnings from IMDb\u2019s parents guide';
     if (id === 'adv') return advOn ? 'On  \u00b7  age rating and warnings as something starts' : 'Off';
     if (id === 'shimmer') return !glassOn ? 'Comes with the glass cards' : shimmerOn ? 'On  \u00b7  a soft wash of light across a card as you land on it' : 'Off';
     if (id === 'glass') return glassOn ? 'On  \u00b7  rounded cards with a glow and a glint of light' : 'Off  \u00b7  square-ish cards with a ring';
@@ -8124,7 +8155,8 @@
     adcut: 'Only look for sources for shows and films from before 2000, like the rest of the app.',
     tabcw: 'Continue watching as the first row on Shows, Films and Kids (only that kind of title on each). Off: those tabs show only your catalogs, and Continue watching stays on Home.',
     dtdd: 'Your free key from doesthedogdie.com (sign up, then copy it from your profile page). With it the content advisory shows the warnings people have voted on for a title (violence, drug use, jump scares, a dog dies and many more), not just the age rating. Warnings powered by DoesTheDogDie.com.',
-    adv: 'As a film or episode starts, its age rating and any content warnings (violence, sexuality, drugs and so on) show top left for a few seconds. They come from TMDB, which has the rating for most titles but warnings only for some.',
+    adv: 'As a film or episode starts, its UK age rating and its content warnings show top left for a few seconds: violence, sexual content, language, drugs and alcohol and frightening scenes, each marked mild, moderate or severe. The warnings come from IMDb\u2019s parents guide, the rating from TMDB.',
+    dtddon: 'Off: warnings come from IMDb\u2019s parents guide (no key needed). On: they come from Does the Dog Die instead, which needs your free key in the row below.',
     shimmer: 'With the glass cards: the soft wash of light that crosses a card as you land on it. Off: the cards stay still.',
     glass: 'The cards in every row: rounded, with a soft rim of light, a glow in your colour under the one highlighted and a glint of light across it as you land on it. Off: the plainer cards with a ring round the highlighted one.',
     accent: 'The colour of the highlight ring, selected buttons, the menu and the other highlights.',
@@ -8182,6 +8214,7 @@
     if (id === 'ldscr') return { l: LD.map(function (x) { return x.label; }), i: ldIdx };
     if (id === 'tabcw') return { l: ['On', 'Off'], i: tabCw ? 0 : 1 };
     if (id === 'adv') return { l: ['On', 'Off'], i: advOn ? 0 : 1 };
+    if (id === 'dtddon') return { l: ['On', 'Off'], i: dtddOn ? 0 : 1 };
     if (id === 'shimmer') return { l: ['On', 'Off'], i: shimmerOn ? 0 : 1 };
     if (id === 'glass') return { l: ['On', 'Off'], i: glassOn ? 0 : 1 };
     if (id === 'accent') return { l: ACC.map(function (x) { return x.label; }), i: accIdx };
@@ -8402,6 +8435,7 @@
     else if (id === 'ldscr') changeLd(d);
     else if (id === 'tabcw') { tabCw = !tabCw; store.set('tabcw1', tabCw ? 'on' : 'off'); odRowsMemo = null; renderOpts(); }
     else if (id === 'dtdd') keyAsk('dtdd');
+    else if (id === 'dtddon') { dtddOn = !dtddOn; store.set('dtddon1', dtddOn ? 'on' : 'off'); renderOpts(); }
     else if (id === 'adv') { advOn = !advOn; store.set('adv1', advOn ? 'on' : 'off'); if (!advOn) $('adv').className = ''; renderOpts(); }
     else if (id === 'shimmer') { shimmerOn = !shimmerOn; store.set('shimmer1', shimmerOn ? 'on' : 'off'); document.documentElement.classList.toggle('noshimmer', !shimmerOn); renderOpts(); }
     else if (id === 'glass') { glassOn = !glassOn; store.set('glass1', glassOn ? 'on' : 'off'); document.documentElement.classList.toggle('glass', glassOn); renderOpts(); }

@@ -7,6 +7,11 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.56 — 2026-12-07
+- **Back from the TV guide always returns to what's playing, full screen.** With On Demand or Back to the Future as the home screen, Back in the guide used to jump to On Demand and leave no way back to the picture. To go to On Demand from the guide, use its On Demand button (Left from what's on now).
+- **The channel bar is back for channels played from the guide**, whatever the home screen: channel, programme and what's next, for 5 seconds.
+- **Leaving a programme for On Demand puts the highlight on "Back to the video (full screen)"**, next to the small picture, and the hints say OK takes it full screen.
+
 ## Alpha 0.56.55 — 2026-12-06
 - **Content warnings from IMDb's parents guide, with how strong they are.** As something starts, the advisory shows each warning at the level most viewers voted for, strongest first (Home Alone 2: Violence moderate, Frightening scenes moderate, Language mild, Drugs & alcohol mild). No key needed.
 - **Does the Dog Die is now optional.** It's off by default; turn it on under **Options > Picture > Does the Dog Die warnings** (the key is there too).

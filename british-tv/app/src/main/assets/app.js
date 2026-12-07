@@ -3335,7 +3335,7 @@
 
   function showBanner() {
     if (!cur) return;
-    if (cur.od || odHomeMode()) { $('banner').className = 'off'; return; }   // On Demand has its own bar; the old blue one stays away
+    if (cur.od) { $('banner').className = 'off'; return; }   // On Demand has its own bar; a channel from the guide gets this one, whatever the home screen
     var sched = cur.ch.sched;
     var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
     $('bnum').textContent = cur.ch.n;
@@ -9048,7 +9048,7 @@
       else if (k === 'Enter' || k === ' ') watchFromGuide();
       else if (k === 'Blue') watchFromGuide();
       // in the guide: Back goes back to what is playing; with nothing playing, Back twice leaves the app
-      else if (k === 'GoBack' || k === 'Escape' || k === 'Backspace') { if (odHomeMode()) odOpenUi(true); else if (cur) guideBack(); else pressBackToExit(); }
+      else if (k === 'GoBack' || k === 'Escape' || k === 'Backspace') { if (cur) guideBack(); else if (odHomeMode()) odOpenUi(true); else pressBackToExit(); }      // something playing: Back always returns to it full screen
       else if (k === 'Guide') guideBack();
       else if (k === 'Info') gmOpen();
       else handled = false;
@@ -12430,7 +12430,8 @@
     var pageThere = !!($('odrows') && $('odrows').children.length);     // the page is still drawn (not cleared by a restart or a rebuild)
     if (!odOpen && pageThere) {        // marked or not, the hidden page is as it was left: show it again rather than rebuild it (that took 8 s)
       bt('quick way' + (pip ? ' (small video)' : '') + (odPlaced ? '' : ' (not marked: page as it was left)') + ', picture paused');
-      if (pip) odPipOn();          // On Demand was only hidden when the picture started: show it exactly as it was, build nothing
+      if (pip) { odPipOn(); if (odView === 'home') { odZn = 'hero'; setTimeout(function () { if (odOpen && odPip) odRender(); }, 60); } }   // the button that takes the small video full screen has the highlight first, and the hints say so
+      // On Demand was only hidden when the picture started: show it exactly as it was, build nothing
       odPlaced = null; odOpen = true; odBusy = false; odFrom = 'watch';
       bt('page switched on');
       odSeasonUpdate();            // On Demand is back without going through odOpenUi: the snow (stopped while the video played full screen) starts again

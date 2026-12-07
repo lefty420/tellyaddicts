@@ -7,8 +7,19 @@ TV shows under **Options > What's new** is always exactly this list.
 Releases are named `Alpha 0.1`, `Alpha 0.2` and so on. A release that only fixes something in a
 hurry gets a third number, `Alpha 0.1.1`.
 
+## Alpha 0.56.58 — 2026-12-07
+- **OK brings up the bar again for a Back to the Future title played from Home.** It failed when the channel it borrows had no TV guide loaded yet.
+- **A new film into Back to the Future, starring Dan and his brother.** The first time each run: a wet street at night, Dan (the dentist, in his teal scrubs and head-lamp) and his brother (navy hoodie, jeans, spinning the keys) walk up to the car and climb in under its lifting door — "Buckle up, Dan!". Then you're behind the wheel as the speed climbs, the destination year rolls and sparks crawl over the windscreen; then the car crackles with electricity, drives off leaving two trails of fire and vanishes in a flash at 88 mph. It covers On now loading in and lands you on On now. After the first time it's the drive-off only; OK or Back skips it.
+
+## Alpha 0.56.57 — 2026-12-07
+- **Back to the Future's Guide and Channels sit to the right of it** on the top menu, once it has been opened: Home, Shows, Films, Kids, Freeview, Favourites, Back to the Future, Guide, Channels.
+- **Every row starts with a landscape card**, not just the highlighted one: each row's first title shows its wide picture and logo, so the rows line up the same whether or not you're in them.
+- **Back while watching a channel from On now works like the guide:** Back brings up the TV guide and Back again returns to the channel full screen. It used to pause live TV and leave you on the On Demand page with no way back to the picture.
+- **The jump through time runs at a smooth 60 frames a second.** It used to stutter at about 8: the TV guide and the Back to the Future page were being built at the same moment. The page is now built under the white flash and the guide just after.
+
 ## Alpha 0.56.56 — 2026-12-07
 - **Back from the TV guide always returns to what's playing, full screen.** With On Demand or Back to the Future as the home screen, Back in the guide used to jump to On Demand and leave no way back to the picture. To go to On Demand from the guide, use its On Demand button (Left from what's on now).
+- **OK brings up the bar on a channel played from the guide** (it failed silently, and the next OK paused the picture instead).
 - **The channel bar is back for channels played from the guide**, whatever the home screen: channel, programme and what's next, for 5 seconds.
 - **Leaving a programme for On Demand puts the highlight on "Back to the video (full screen)"**, next to the small picture, and the hints say OK takes it full screen.
 

@@ -1110,9 +1110,12 @@
   #advw:empty { display: none; }
   /* Back to the Future: a short time jump as the tab opens (btfWarp): the car reaching 88 mph */
   #btfwarp { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #05070e; }
+  body.btfwarp #od > :not(#btfwarp) { visibility: hidden; }
   #btfwarp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   #btfwarp .bwy { position: absolute; right: calc(6 * var(--uw)); top: calc(8 * var(--u)); text-align: right; font-size: calc(9 * var(--u)); font-weight: 800;
     font-stretch: 68%; letter-spacing: .08em; color: #fff; text-shadow: 0 0 calc(2 * var(--u)) var(--acc), 0 0 calc(5 * var(--u)) #ff7a2f; font-variant-numeric: tabular-nums; }
+  #btfwarp .bwc { position: absolute; left: 50%; bottom: calc(7 * var(--u)); transform: translateX(-50%); max-width: 80vw; padding: calc(1.6 * var(--u)) calc(2.4 * var(--uw)); background: #000; border: calc(.5 * var(--u)) solid #fff; color: #fff; font: 700 calc(3.4 * var(--u)) / 1.3 monospace; letter-spacing: .02em; white-space: nowrap; max-width: 90vw; opacity: 0; box-shadow: 0 0 0 calc(.5 * var(--u)) #000; }      /* the caption: a retro game's text box */
+  #btfwarp .bwx { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }      /* scanlines and a vignette: an old screen */
   #btfwarp .bwf { position: absolute; inset: 0; background: #fff; opacity: 0; }
   /* Back to the Future: a catalog in full, a wall of posters under the highlighted title's backdrop */
   #odwall { position: absolute; inset: 0; z-index: 1; }
@@ -1420,10 +1423,10 @@
   .odry { top: auto; bottom: calc(.8 * var(--u)); left: auto; right: calc(.8 * var(--u)); }
   /* Back to the Future: the highlighted card widens to the backdrop with the logo; after 5 s its trailer plays in it */
   .odbk { display: none; position: absolute; inset: 0; z-index: 1; background: #000 center / cover no-repeat; border-radius: inherit; overflow: hidden; }
-  #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(32.27 * var(--uw)); }
-  #od.odnl #odrows .odc.sel.wide .odbk { display: block; }
+  #od.odnl #odrows .odc.wide[data-bk] { width: calc(32.27 * var(--uw)); }
+  #od.odnl #odrows .odc.wide .odbk { display: block; }
   html:not(.phone) #od.odnl #odrows .odc.odgone { opacity: 0; }
-  #od.odnl #odrows .odc.sel.wide[data-bk]::after { display: none; }
+  #od.odnl #odrows .odc.wide[data-bk]::after { display: none; }
   html.phone #od.odnl #odrows .odc.sel[data-bk] { width: calc(32.27 * var(--uw)); } html.phone #od.odnl #odrows .odc.sel .odbk { display: block; }
   .odbk::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 55%); z-index: 1; }
   .odbk img, .odbk b { position: absolute; left: 6%; bottom: 8%; z-index: 2; max-width: 55%; max-height: 36%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(.3 * var(--u)) calc(.8 * var(--u)) rgba(0,0,0,.7)); transition: opacity .6s; }
@@ -1440,9 +1443,10 @@
   /* The wide spot never changes the row's layout: the highlighted card keeps its poster size and its landscape picture (.odbk) is drawn
      over it at the wide size, and the cards after it slide along by the difference (a transform, which the TV moves without laying the
      row out again or repainting it; widening the card itself re-laid out and repainted the row on every press). */
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] { width: calc(15 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc((47 * var(--uw) - .84 * var(--u)) / 2.04) 50%; }
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { right: auto; border-radius: calc(1 * var(--u)); outline: calc(.42 * var(--u)) solid var(--acc); outline-offset: calc(.42 * var(--u)); width: calc((47 * var(--uw) - .84 * var(--u)) / 1.02); }      /* with its ring and its 2% enlargement, exactly three poster places: the wide card and three posters fill the row, none cut off */
-  html:not(.phone) #od.odnl #odrows .odc.sel.wide[data-bk] ~ .odc { transform: translateX(calc(32 * var(--uw))); }      /* the wide picture's extra width, plus its yellow ring (.84) and the 2% it is enlarged on its right side (.3778), so the gap after the ring matches the gap between posters */
+  html:not(.phone) #od.odnl #odrows .odc.wide[data-bk] { width: calc(15 * var(--uw)); overflow: visible; outline-color: transparent; transform-origin: calc((47 * var(--uw) - .84 * var(--u)) / 2.04) 50%; }
+  html:not(.phone) #od.odnl #odrows .odc.wide .odbk { right: auto; border-radius: calc(1 * var(--u)); width: calc((47 * var(--uw) - .84 * var(--u)) / 1.02); }
+  html:not(.phone) #od.odnl #odrows .odc.sel.wide .odbk { outline: calc(.42 * var(--u)) solid var(--acc); outline-offset: calc(.42 * var(--u)); }      /* with its ring and its 2% enlargement, exactly three poster places: the wide card and three posters fill the row, none cut off */
+  html:not(.phone) #od.odnl #odrows .odc.wide[data-bk] ~ .odc { transform: translateX(calc(32 * var(--uw))); }      /* the wide picture's extra width, plus its yellow ring (.84) and the 2% it is enlarged on its right side (.3778), so the gap after the ring matches the gap between posters */
   html:not(.phone) #od.odnl #odrows .odc { transition: outline-color .14s ease-out; will-change: transform; }
   /* Glass cards on every row (Options > General > Glass effect, html.glass): rounder corners. A soft rim of light, a deeper shadow, a gentler ring with a glow in the
      accent colour, and a sheen of light that sweeps across a card as it is highlighted (a moving transform, cheap for the TV to draw) */
@@ -1451,7 +1455,8 @@
   html.glass:not(.phone) #od #odrows .odrow .odc::before, html.glass:not(.phone) #od #odrows .odrow .odc .odbk::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 55%; z-index: 3; pointer-events: none; opacity: 0;
     background: linear-gradient(105deg, rgba(255,255,255,0) 15%, rgba(255,255,255,.04) 35%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.04) 65%, rgba(255,255,255,0) 85%); }      /* barely there: a soft wash of light, not a stripe */
   html.glass:not(.phone) #od #odrows .odrow .odc.sel:not(.wide)::before, html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide .odbk::after { animation: odsheen 1.1s ease-in-out .08s both; }
-  html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide[data-bk] { box-shadow: none; }
+  html.glass:not(.phone) #od #odrows .odrow .odc.wide[data-bk] { box-shadow: none; }
+  html.glass:not(.phone) #od #odrows .odrow .odc.wide .odbk { border-radius: calc(2.6 * var(--u)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 calc(0.8 * var(--u)) calc(2.4 * var(--u)) rgba(0,0,0,.45); }
   html.glass:not(.phone) #od #odrows .odrow .odc.sel.wide .odbk { border-radius: calc(2.6 * var(--u)); outline-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.14), 0 0 calc(3.6 * var(--u)) calc(0.5 * var(--u)) rgba(var(--acc-rgb), .6), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgba(0,0,0,.6); }
   html.noshimmer #od #odrows .odrow .odc::before, html.noshimmer #od #odrows .odrow .odc .odbk::after { animation: none !important; opacity: 0 !important; }      /* Options > General > Shimmer: off */
   @keyframes odsheen { 0% { opacity: 0; transform: translateX(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(330%); } }
@@ -1951,6 +1956,7 @@
 <script src="ads.js"></script>
 <script src="auto.js"></script>
 <script src="libroute.js"></script>
+<script src="btfintro.js"></script>
 <script src="addon-rules.js"></script>
 <script src="tellyaddon.js"></script>
 <script src="absnum.js"></script>

@@ -1,16 +1,35 @@
 // Written by tools/make_version.py from CHANGELOG.md. Do not edit by hand.
 // This is what Options > What's new shows on the TV.
 window.RELEASE = {
-  "name": "Alpha 0.56.56",
-  "version": "0.56.56",
-  "code": 5656,
+  "name": "Alpha 0.56.58",
+  "version": "0.56.58",
+  "code": 5658,
   "date": "2026-12-07",
   "notes": [
-    "**Back from the TV guide always returns to what's playing, full screen.** With On Demand or Back to the Future as the home screen, Back in the guide used to jump to On Demand and leave no way back to the picture. To go to On Demand from the guide, use its On Demand button (Left from what's on now).",
-    "**The channel bar is back for channels played from the guide**, whatever the home screen: channel, programme and what's next, for 5 seconds.",
-    "**Leaving a programme for On Demand puts the highlight on \"Back to the video (full screen)\"**, next to the small picture, and the hints say OK takes it full screen."
+    "**OK brings up the bar again for a Back to the Future title played from Home.** It failed when the channel it borrows had no TV guide loaded yet.",
+    "**A new film into Back to the Future, starring Dan and his brother.** The first time each run: a wet street at night, Dan (the dentist, in his teal scrubs and head-lamp) and his brother (navy hoodie, jeans, spinning the keys) walk up to the car and climb in under its lifting door — \"Buckle up, Dan!\". Then you're behind the wheel as the speed climbs, the destination year rolls and sparks crawl over the windscreen; then the car crackles with electricity, drives off leaving two trails of fire and vanishes in a flash at 88 mph. It covers On now loading in and lands you on On now. After the first time it's the drive-off only; OK or Back skips it."
   ],
   "history": [
+    {
+      "name": "Alpha 0.56.57",
+      "date": "2026-12-07",
+      "notes": [
+        "**Back to the Future's Guide and Channels sit to the right of it** on the top menu, once it has been opened: Home, Shows, Films, Kids, Freeview, Favourites, Back to the Future, Guide, Channels.",
+        "**Every row starts with a landscape card**, not just the highlighted one: each row's first title shows its wide picture and logo, so the rows line up the same whether or not you're in them.",
+        "**Back while watching a channel from On now works like the guide:** Back brings up the TV guide and Back again returns to the channel full screen. It used to pause live TV and leave you on the On Demand page with no way back to the picture.",
+        "**The jump through time runs at a smooth 60 frames a second.** It used to stutter at about 8: the TV guide and the Back to the Future page were being built at the same moment. The page is now built under the white flash and the guide just after."
+      ]
+    },
+    {
+      "name": "Alpha 0.56.56",
+      "date": "2026-12-07",
+      "notes": [
+        "**Back from the TV guide always returns to what's playing, full screen.** With On Demand or Back to the Future as the home screen, Back in the guide used to jump to On Demand and leave no way back to the picture. To go to On Demand from the guide, use its On Demand button (Left from what's on now).",
+        "**OK brings up the bar on a channel played from the guide** (it failed silently, and the next OK paused the picture instead).",
+        "**The channel bar is back for channels played from the guide**, whatever the home screen: channel, programme and what's next, for 5 seconds.",
+        "**Leaving a programme for On Demand puts the highlight on \"Back to the video (full screen)\"**, next to the small picture, and the hints say OK takes it full screen."
+      ]
+    },
     {
       "name": "Alpha 0.56.55",
       "date": "2026-12-06",
@@ -86,28 +105,6 @@ window.RELEASE = {
       "date": "2026-12-05",
       "notes": [
         "**The two Homes have their right names.** On Demand is the Home with your catalogs, Simkl and trailers (the default); Back to the Future is the classic library. Options > Start up in now offers On Demand, Back to the Future and TV guide, each starting where its name says (your setting is unchanged). The Options section for catalogs, Simkl and TMDB is called On Demand, the top menu's stop to the other Home is named for where it goes, and the guide's button and the messages follow suit."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.49",
-      "date": "2026-12-05",
-      "notes": [
-        "**A title keeps its background.** A title's pictures come from several places that answer at different times, and the big background swapped to a different picture a moment after it appeared (Midsomer Murders). The first background shown for a title now stays its background."
-      ]
-    },
-    {
-      "name": "Alpha 0.56.48",
-      "date": "2026-12-05",
-      "notes": [
-        "**The same gap after the highlighted card as between posters.** The yellow ring and the slight enlargement of the highlighted card almost touched the next poster; the posters after it now sit a poster's gap away from the ring.",
-        "**Much less work behind trailers.** Each look-up of a YouTube trailer asks every server at once, a few MB each, and a trailer that would not play was looked up again (five times over) every time you rested on its card; the TV was clearing out about 10 MB of memory a second. Now the server that worked last and NewPipe (straight from the TV) are asked first and the rest only if neither answers in 4 seconds; a trailer that worked is remembered for 3 hours, one that would not play for half an hour; and three tries are made, not five. A server that is still sending the trailer is given longer, up to 36 seconds, instead of being dropped at 12 seconds and every server asked again.",
-        "**A trailer goes back to the artwork before its closing credits.** Most trailers end on 10 to 15 seconds of names on black, which sat in the card as a black picture; the card now returns to its landscape picture and logo for the last tenth of the trailer.",
-        "**Series have their description in the banner too.** Series from your Simkl lists come without one, and their details were only fetched once you opened them; they are now fetched as soon as the series is in the banner or under a row.",
-        "**Simkl knows what you are watching.** When a Back to the Future title starts playing, Simkl shows it as being watched; when you pause or leave, Simkl keeps where you got to, so another app can carry on from there. Finishing still marks it watched.",
-        "**Resume points from Simkl.** Where you stopped in another app joins Continue watching, and Resume starts there (worked out from the title's running time).",
-        "**Favourite adds to your Simkl Plan to watch** as well. Un-favouriting leaves Simkl alone: its only way to take a title off a list also wipes that title's watched history and rating.",
-        "**Continue watching includes your next Simkl episodes.** For the shows on your Simkl Watching list, the next episode to watch joins Continue watching (every one, the most recently watched first), alongside where you stopped on this TV. Finish an episode here and Simkl's next one takes its place. When a new episode of a show airs, that show comes to the front. The app checks Simkl for changes at start, every 20 minutes and whenever something is marked, and fetches the list again when it has changed (and every 6 hours, as a new episode airing changes nothing Simkl can be asked about). Removing one from Continue watching hides it until there is a newer episode.",
-        "**Cast & Crew no longer bobs up and down** as you move between episodes on a title's page. The episode's details now always keep the same room: one line for its name and two for its description, there or not."
       ]
     }
   ]

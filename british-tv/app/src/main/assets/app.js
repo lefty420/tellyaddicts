@@ -3337,7 +3337,7 @@
     if (!cur) return;
     if (cur.od) { $('banner').className = 'off'; return; }   // On Demand has its own bar; a channel from the guide gets this one, whatever the home screen
     var sched = cur.ch.sched;
-    var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
+    var next = cur.od ? odPeek() : sched && sched.order ? sched.order[(cur.index + 1) % sched.order.length] : null;      // a borrowed channel may have no guide yet
     $('bnum').textContent = cur.ch.n;
     $('bchan').textContent = cur.ch.name;
     var bs = splitTitle(cur.prog.title), bes = cur.prog.sub || '';
@@ -5999,54 +5999,33 @@
     [77,25,4,1,'#0b0d11'], [81,25,11,1,'rgba(120,200,255,.5)']
   ];
   var BTF_SNOW_CAR = { rects: BTF_CAR, w: 96, h: 26, front: 95, scale: 0.6 };      // the DeLorean is long: drawn smaller than Santa's plough
+  var btfWarpAfter = null, btfWarpMid = null;
+  var btfIntro = null, btfIntroSeen = false;
+  function btfLoadShare() { var l = guideList(); return l.length ? l.filter(function (c) { return c.status === 'ready'; }).length / l.length : 0; }
+  /** Into Back to the Future: the retro film in btfintro.js (the whole of it the first time each run, the drive-off after). It covers the
+   *  guide loading for On now (on the dashboard, which waits until it is mostly in) and the page being built (under the white flash). */
   function btfWarp() {
-    if (btfWarpOn || !$('od')) return;
+    if (btfWarpOn || !$('od') || !window.BTF_INTRO) return;
     btfWarpOn = true;
-    var box = odEl('div', ''), cv = document.createElement('canvas'), mph = odEl('div', 'bwy'), fl = odEl('div', 'bwf');
-    box.id = 'btfwarp'; box.appendChild(cv); box.appendChild(mph); box.appendChild(fl); $('od').appendChild(box);
-    var W = cv.width = 480, H = cv.height = 270, x = cv.getContext('2d'), PX = 1.6, CW = 96 * PX, road = Math.round(H * 0.72);
-    var car = document.createElement('canvas'); car.width = 96; car.height = 26;
-    var cx = car.getContext('2d'); BTF_CAR.forEach(function (r) { cx.fillStyle = r[4]; cx.fillRect(r[0], r[1], r[2], r[3]); });
-    // the same car in pure light, faded in over it as it charges, so the glow keeps the car's shape (no box)
-    var glow = document.createElement('canvas'); glow.width = 96; glow.height = 26;
-    var gx = glow.getContext('2d'); gx.drawImage(car, 0, 0); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = '#d8f0ff'; gx.fillRect(0, 0, 96, 26);
-    x.imageSmoothingEnabled = false;
-    var T = 2800, GO = 1700, t0 = performance.now(), lastX = -CW, gone = -1, fire = [];
-    var stars = []; for (var i = 0; i < 60; i++) stars.push([Math.random() * W, Math.random() * road * 0.9, Math.random()]);
-    (function frame() {
-      var t = performance.now() - t0, p = Math.min(1, t / GO), speed = Math.min(88, Math.floor(88 * Math.pow(p, 1.15)));
-      var carX = -CW + (W * 0.78 + CW) * Math.pow(p, 2.1), wheelY = road - 2;
-      x.fillStyle = '#05070e'; x.fillRect(0, 0, W, H);
-      stars.forEach(function (st) { var len = 1 + p * p * 30 * st[2]; x.fillStyle = 'rgba(200,220,255,' + (0.3 + st[2] * 0.5) + ')'; x.fillRect((((st[0] - t * 0.05 * st[2] * (1 + p * 6)) % W) + W) % W, st[1], len, 1); });
-      x.fillStyle = '#121826'; x.fillRect(0, road, W, H - road);
-      x.fillStyle = 'rgba(255,200,61,.5)'; for (var d = 0; d < W; d += 40) x.fillRect((d - (t * (0.05 + p * 0.6)) % 40 + 40) % W, road + 20, 18, 2);
-      if (gone < 0 && t < GO) { for (var fx = Math.max(0, lastX); fx < carX + 16 * PX && p > 0.55; fx += 2) fire.push([fx, t]); lastX = carX + 16 * PX; }
-      fire.forEach(function (f) {
-        var age = (t - f[1]) / 900, hot = Math.max(0, 1 - age * 0.6), h = 3 + Math.random() * 7 * hot;
-        [wheelY, wheelY + 6].forEach(function (y) {
-          x.fillStyle = 'rgba(255,' + Math.round(120 + 100 * hot) + ',40,' + (0.35 + hot * 0.6) + ')'; x.fillRect(f[0], y - h, 2, h);
-          x.fillStyle = 'rgba(255,245,200,' + hot * 0.8 + ')'; x.fillRect(f[0], y - 2, 2, 2);
-        });
-      });
-      if (t < GO) {
-        for (var sl = 0; sl < 4; sl++) { x.fillStyle = 'rgba(160,210,255,' + (p * 0.35) + ')'; x.fillRect(carX - 40 - sl * 22 * p, road - 30 + sl * 7, 30 * p + 6, 1); }
-        x.drawImage(car, 0, 0, 96, 26, Math.round(carX), road - 26 * PX + 3, CW, 26 * PX);
-        if (p > 0.8) { x.globalAlpha = Math.min(1, (p - 0.8) * 5); x.drawImage(glow, 0, 0, 96, 26, Math.round(carX), road - 26 * PX + 3, CW, 26 * PX); x.globalAlpha = 1; }
-      } else if (gone < 0) gone = t;
-      if (t >= GO && t < GO + 400) {   // the flash where the car was: a burst of light and a streak along the road
-        var ft = (t - GO) / 400, fcx = carX + CW / 2, fcy = road - 13 * PX, rad = 30 + ft * 170;
-        var g = x.createRadialGradient(fcx, fcy, 0, fcx, fcy, rad);
-        g.addColorStop(0, 'rgba(255,255,255,' + (1 - ft) + ')'); g.addColorStop(0.35, 'rgba(160,215,255,' + (0.8 * (1 - ft)) + ')'); g.addColorStop(1, 'rgba(60,140,255,0)');
-        x.fillStyle = g; x.fillRect(fcx - rad, fcy - rad, rad * 2, rad * 2);
-        x.fillStyle = 'rgba(220,240,255,' + (1 - ft) + ')'; x.fillRect(0, fcy - 1.5 * (1 - ft) - 0.5, W, 3 * (1 - ft) + 1);
+    document.body.classList.add('btfwarp');      // the page under it is not drawn while the film covers it
+    var box = odEl('div', ''); box.id = 'btfwarp'; $('od').appendChild(box);
+    var full = !btfIntroSeen, rd = false, rdAt = 0; btfIntroSeen = true;
+    btfIntro = BTF_INTRO(box, BTF_CAR, {
+      load: function () { guideNeeded('opened Back to the Future'); },
+      progress: btfLoadShare,
+      ready: function () { var n = Date.now(); if (n - rdAt > 500) { rdAt = n; rd = btfLoadShare() >= 0.9 && !!odOnRow(); } return rd; },      // asked each frame: worked out twice a second
+      build: function () {
+        document.body.classList.remove('btfwarp');
+        var mid = btfWarpMid; btfWarpMid = null; if (mid) mid();
+        var s = odOpen && odView === 'home' ? odSel() : null;
+        if (s && s.rows && s.rows[0] && s.rows[0].id === '_on') { odZn = 'rows'; odRi = 0; odEnter(); }      // land on On now: what is on, first
+      },
+      done: function () {
+        btfWarpOn = false; btfIntro = null; document.body.classList.remove('btfwarp');
+        if (btfWarpMid) { var m2 = btfWarpMid; btfWarpMid = null; m2(); }
+        var af = btfWarpAfter; btfWarpAfter = null; if (af) setTimeout(af, 300);
       }
-      mph.textContent = (t < GO ? speed : 88) + ' MPH';
-      mph.style.opacity = t < 2300 ? 1 : Math.max(0, 1 - (t - 2300) / 300);
-      fl.style.opacity = t < GO ? 0 : t < GO + 120 ? (t - GO) / 120 : Math.max(0, 1 - (t - GO - 120) / 500);
-      box.style.opacity = t < 2300 ? 1 : Math.max(0, 1 - (t - 2300) / 500);
-      if (t < T && box.parentNode) requestAnimationFrame(frame);
-      else { if (box.parentNode) box.parentNode.removeChild(box); btfWarpOn = false; }
-    })();
+    }, full);
   }
   // ---- the wall: a Back to the Future catalog in full, as rows of posters; more are asked for (skip=) as the highlight nears the end
   var BTF_COLS = 8, BTF_ROWS = 2, BTF_ROW_MAX = 75, btfW = null;          // btfW: { row, list, i, more, busy }
@@ -6316,7 +6295,7 @@
   /** What the title page shows, from a Back to the Future title or from On Demand's own library (a show or a film). */
   function bpData(g) {
     if (g.btf) return { logo: g.btfLogo || '', desc: g.btfDesc || '', gen: g.btfGen || '', cast: g._cast || [], rel: g._recs || [],
-      meta: [g.yr || '', g.film ? g.btfRun : (g.nSea ? g.nSea + (g.nSea === 1 ? ' season' : ' seasons') : ''), !g.film && g.eps.length ? g.eps.length + ' episodes' : '', g._net || ''] };
+      meta: [g.yr || '', g.film ? g.btfRun : (g.nSea ? g.nSea + (g.nSea === 1 ? ' season' : ' seasons') : ''), !g.film && g.eps && g.eps.length ? g.eps.length + ' episodes' : '', g._net || ''] };
     var fp = g.film && ((g.flat && g.flat[0] && g.flat[0].p) || (g.eps && g.eps[0] && g.eps[0].p)), f = fp ? filmFor(fp) || {} : null, x = g.art || {};
     var flogo = fp ? filmLogoOf(g.k || fp.filmKey, function () { if (bp.g === g) { bp.sig.h = ''; odRender(); } }) : '';
     var logo = flogo ? https(flogo) : f && f.logo ? https(f.logo) : !g.film && x.l ? https(x.l) : !g.film && g.il ? https(g.il) : g.btfLogo || '';
@@ -6326,7 +6305,7 @@
     var yrs = g.film ? (f.released ? String(f.released).slice(0, 4) : '') : x.y ? x.y + (x.e && x.e !== x.y ? '–' + x.e : '') : '';
     var len = f && f.mins ? (f.mins >= 60 ? Math.floor(f.mins / 60) + 'h ' + (f.mins % 60) + 'min' : f.mins + ' min') : '';
     return { logo: logo, desc: odDesc(g) || g.btfDesc || '', gen: g.film ? f.genres || '' : x.g || g.btfGen || '', cast: cast, rel: rel,
-      meta: [yrs, g.film ? len : seasons ? seasons + (seasons === 1 ? ' season' : ' seasons') : '', !g.film && g.eps.length ? g.eps.length + ' episodes' : '', !g.film ? x.n || g._net || '' : ''] };
+      meta: [yrs, g.film ? len : seasons ? seasons + (seasons === 1 ? ' season' : ' seasons') : '', !g.film && g.eps && g.eps.length ? g.eps.length + ' episodes' : '', !g.film ? x.n || g._net || '' : ''] };
   }
   /** Where Play and Find sources start: where it was left, else the first episode. */
   function bpEp(g) {
@@ -8647,7 +8626,7 @@
     if (!cur) return;
     renderMg();
     var sched = cur.ch.sched;
-    var next = cur.od ? odPeek() : sched.order[(cur.index + 1) % sched.order.length];
+    var next = cur.od ? odPeek() : sched && sched.order ? sched.order[(cur.index + 1) % sched.order.length] : null;      // a borrowed channel may have no guide yet
     var lent = cur.prog && cur.prog.addon;          // an addon's title only borrows a channel: say where it came from instead
     $('onum').textContent = lent ? '' : cur.ch.n;
     $('onum').style.display = lent ? 'none' : '';             // an On Demand title has no channel number to show
@@ -9001,6 +8980,7 @@
       else if (!e.repeat) lastBack = keyAt;
     }
 
+    if (btfWarpOn) { if (btfIntro && (k === 'Enter' || k === ' ' || k === 'GoBack' || k === 'Escape' || k === 'Backspace')) btfIntro.skip(); e.preventDefault(); return; }      // the film into Back to the Future: OK or Back skips to the flash, other keys wait
     if (kbShown) { kbKey(e); e.preventDefault(); return; }
     if (odStill) { odStillKey(k); e.preventDefault(); return; }
     if (cur && cur.od && !odOpen && !guideOpen && !osdOpen && !gm && !$('odnx').classList.contains('hidden')) {
@@ -9770,9 +9750,9 @@
   // are loaded, one channel at a time, so opening On Demand never builds everything at once.
   var OD_CHIPS = ['Home', 'Shows', 'Films', 'Kids', 'Channels', 'Favourites'], OD_TOOLS = ['Search', 'Guide', 'Options'];
   /** The stops on the top bar that exist here: all nine on TV; on a phone the rail has the rest. */
-  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 7, 1, 2, 3, 4, FV_CHIP, 5, BTF_CHIP, 6, 8].filter(function (i) { return !odNoClassicStops() || (i !== 7 && i !== 4); }); }
+  function odBarVis() { return window.PHONE ? [0, 1, 2, 3, 6] : [0, 1, 2, 3, FV_CHIP, 5, BTF_CHIP, 7, 4, 6, 8].filter(function (i) { return !odNoClassicStops() || (i !== 7 && i !== 4); }); }
   /** On Demand as Home, Back to the Future not opened: no Guide and no Channels on the menu (they are the classic TV's). */
-  function odNoClassicStops() { return startBtf && !odClassic && !window.PHONE; }      // Freeview after Channels (TV only)      // Back to the Future sits after Favourites (TV only)      // on the TV the bar reads Home, Guide, Shows, Films, Kids, Channels, Favourites, then Search and Options
+  function odNoClassicStops() { return startBtf && !odClassic && !window.PHONE; }      // on the TV the bar reads Home, Shows, Films, Kids, Freeview, Favourites, Back to the Future, then (once it has been opened) Guide and Channels, then Search and Options
   /** The bar has focus: on the home page, in Browse, or in Favourites. */
   function odBarOn() { return odView === 'home' ? odZn === 'chips' : odView === 'grid' ? odGz === 'bar' : odView === 'fav' ? odFz === 'bar' : odView === 'fv' ? fvZ === 'bar' : false; }
   /** Which tab is the current one. */
@@ -10643,8 +10623,9 @@
     for (var k = 0; k < cards.length; k++) if (cards[k].classList.contains('sel')) at = k;
     for (var i = 0; i < cards.length; i++) {
       // the card you have just left (kept off the left edge) is hidden at once: sliding off as a poster showed beside the new wide card
-      cards[i].classList.toggle('odgone', at > 0 && i < at);
-      var el = cards[i], on = inRows && el.classList.contains('sel') && el.hasAttribute('data-bk');
+      var lead = at >= 0 ? at : cont._lead || 0;      // the card at the row's left edge: the highlighted one, else where the row was left
+      cards[i].classList.toggle('odgone', lead > 0 && i < lead);
+      var el = cards[i], on = i === lead && el.hasAttribute('data-bk');      // every row leads with a landscape card
       if (on === el.classList.contains('wide')) continue;
       el.classList.toggle('wide', on);      // no fade: fading the landscape in let the poster underneath show for a moment
       if (on) for (var j = i - 1; j <= i + 2; j++) odBkWarm(cards[j]);
@@ -10701,7 +10682,7 @@
     for (var i = 0; i < rows.length; i++) { odWideSet(rows[i], inRows); for (var j = 0; j < 4; j++) odBkWarm(rows[i].children[j]); }      // the rows above and below too: moving up or down lands on one of their first cards
   }
   /** The card kept before the highlight sits just off the left edge (the row is trimmed there). */
-  function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont.style.transform = off ? 'translateX(' + (-off * 16) + 'vw)' : ''; }      // a poster and its gap
+  function odStripOff(cont, x) { var off = x.c.id === '_on' ? 0 : x.pos - x.start; cont._lead = off; cont.style.transform = off ? 'translateX(' + (-off * 16) + 'vw)' : ''; }      // a poster and its gap
   /** Fade a piece of text in when it changes to another show. */
   function odFade(el) { if (el.animate) try { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (e) { /* no animation */ } }
   var odDom = [];       // what the home rows on screen were built from: a key press that stays inside them only moves the highlight
@@ -10712,12 +10693,15 @@
     if (odGuideEl.parentNode === ch) $('odtools').insertBefore(odGuideEl, $('odopts'));       // back in its place before the tabs are drawn again
     ch.textContent = '';
     var bo = odBarOn(), cur = odBarCur(), ph = !!window.PHONE;
-    OD_CHIPS.forEach(function (t, i) {
-      if (!(i === 4 && odNoClassicStops())) ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t));
-      if (i === 4 && !ph) ch.appendChild(odEl('div', 'odchip' + (cur === FV_CHIP ? ' on' : '') + (bo && odCi === FV_CHIP ? ' sel' : ''), 'Freeview'));
-    });
-    if (!ph) ch.appendChild(odEl('div', 'odchip' + (cur === BTF_CHIP ? ' on' : '') + (bo && odCi === BTF_CHIP ? ' sel' : ''), startBtf ? 'Back to the Future' : 'On Demand'));      // the stop to the other Home, named for where it goes
-    if (!ph) ch.insertBefore(odGuideEl, ch.children[1] || null);                             // on the TV Guide sits next to Home
+    function chip(i, t) { ch.appendChild(odEl('div', 'odchip' + (i === cur ? ' on' : '') + (bo && odCi === i ? ' sel' : '') + (ph && i > 3 ? ' odx' : ''), t)); }
+    [0, 1, 2, 3].forEach(function (i) { chip(i, OD_CHIPS[i]); });
+    if (!ph) chip(FV_CHIP, 'Freeview');
+    chip(5, OD_CHIPS[5]);
+    if (!ph) {
+      chip(BTF_CHIP, startBtf ? 'Back to the Future' : 'On Demand');      // the stop to the other Home, named for where it goes
+      ch.appendChild(odGuideEl);                                          // Back to the Future's Guide and Channels follow it, once it has been opened
+      if (!odNoClassicStops()) chip(4, OD_CHIPS[4]);
+    } else if (!odNoClassicStops()) chip(4, OD_CHIPS[4]);
     odGuideEl.style.display = odNoClassicStops() ? 'none' : '';
     [$('odsrch'), odGuideEl, $('odopts')].forEach(function (el, j) { el.className = 'odchip' + (bo && odCi === 6 + j ? ' sel' : '') + (ph && j ? ' odx' : ''); });
     var sd = $('odside'); sd.textContent = '';
@@ -10953,8 +10937,8 @@
   }
   function odWatchLive(c) {
     if (!c) return;
-    odMark();
     odClose(false);
+    playFrom = 'guide';      // after odClose, which marks it On Demand: a live channel's Back works as for one picked in the guide (picture, guide, back to the picture), never pausing live TV
     if (cur && cur.ch === c) showBanner(); else tune(c, true);
   }
   /** Episode title for the list: the library's own, else the scraper's guide, else just the number. */
@@ -11448,7 +11432,10 @@
   }
   function odSetChip(i) {
     if (i === BTF_CHIP) odClassic = true; else if (i === 0) odClassic = false;      // into Back to the Future: its tabs, Guide and Channels; Home: On Demand's again
-    if (!(startBtf && i <= 3)) guideNeeded('opened ' + (i === BTF_CHIP ? 'Home' : 'a tab'));      // On Demand's own tabs need no guide
+    if (!(startBtf && i <= 3)) {      // On Demand's own tabs need no guide
+      var why = 'opened ' + (i === BTF_CHIP ? 'Home' : 'a tab');
+      if (btfWarpOn) btfWarpAfter = function () { guideNeeded(why); }; else guideNeeded(why);      // building the guide during the jump through time dropped it to 8 frames a second
+    }
     if (i !== odChip) { odHero = []; odHeroI = 0; }      // each tab has its own hero
     odChip = i; odCi = i; odRowsMemo = null; odRi = 0; odRc = null;
     odHeroPick();
@@ -11470,8 +11457,13 @@
       else { odZn = odHero.length ? 'hero' : 'rows'; if (odZn === 'rows') odEnter(); }
     } else if (ok) {
       var i = odCi;
-      if (i === BTF_CHIP && !(odView === 'home' && odChip === BTF_CHIP)) btfWarp();      // going into Back to the Future (from anywhere else): a short jump through time
-      if (i < 4 || i === BTF_CHIP) { if (odView !== 'home') { odSetView('home'); odGz = 'list'; odFz = 'cards'; odHeroI = 0; } odZn = 'chips'; odSetChip(i); return true; }
+      var warp = i === BTF_CHIP && !(odView === 'home' && odChip === BTF_CHIP) && !btfWarpOn;
+      if (warp) btfWarp();      // going into Back to the Future (from anywhere else): a short jump through time
+      if (i < 4 || i === BTF_CHIP) {
+        var go = function () { if (odView !== 'home') { odSetView('home'); odGz = 'list'; odFz = 'cards'; odHeroI = 0; } odZn = 'chips'; odSetChip(i); };
+        if (warp && btfWarpOn) btfWarpMid = go; else go();      // the page is built under the white flash: built at the start, it froze the car for over a second
+        return true;
+      }
       if (i === 4) { if (odView === 'grid') { odGz = 'list'; odRender(); return true; } odZn = 'rows'; odFz = 'cards'; odGridOpen(); odGz = 'bar'; odRender(); return true; }
       if (i === 5) { if (odView === 'fav') { odFz = 'cards'; odRender(); return true; } odZn = 'rows'; odFavOpen(); odFz = 'bar'; odRender(); return true; }
       if (i === FV_CHIP) { if (odView === 'fv') fvZ = 'list'; else fvOpen(); odRender(); return true; }

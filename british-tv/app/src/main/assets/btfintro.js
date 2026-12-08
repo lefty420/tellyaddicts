@@ -103,7 +103,7 @@
     var fog = []; for (var i2 = 0; i2 < 14; i2++) fog.push([rnd() * W, 175 + rnd() * 30, 40 + rnd() * 60, rnd()]);
 
     var S1 = full ? 3200 : 0, S2MIN = full ? 2600 : 0, S2MAX = 7500, S3 = 2400, FL = 160, FADE = 650, CUT = 110;
-    var t0 = performance.now(), s2at = -1, s3at = -1, flashAt = -1, built = false, loaded = false, endAt = -1, skipped = false;
+    var picsIn = false, tReal = performance.now(), builtAt = 0, smooth = 0, lastT = 0, t0 = performance.now(), s2at = -1, s3at = -1, flashAt = -1, built = false, loaded = false, endAt = -1, skipped = false;
     var destYear = 1955 + Math.floor(Math.random() * 45), nowYear = new Date().getFullYear(), trail = null, embers = [];
     var CAPTION = 'Buckle up, Dan — next stop: Back to the Future!';
 
@@ -193,19 +193,20 @@
     // ---- scene 2: inside, the dashboard
     // rain on the windscreen: fixed drops, each with a highlight
     var drops = []; for (var di = 0; di < 70; di++) drops.push([30 + rnd() * 420, 26 + rnd() * 120, 1 + Math.floor(rnd() * 2)]);
-    function seg7(n, x0, y0, sz, on, off) {      // a seven-segment digit: the unlit segments show faintly behind, as on a real display
+    function seg7(n, x0, y0, sz, on, off, halo) {      // a seven-segment digit: the unlit segments show faintly behind, as on a real display
       var S = ['1110111', '0010010', '1011101', '1011011', '0111010', '1101011', '1101111', '1010010', '1111111', '1111011'][n] || '0000000';
       var w = sz, h = sz * 2, th = Math.max(1, Math.round(sz / 5));
       var R = [[th, 0, w - 2 * th, th], [0, th, th, h / 2 - th], [w - th, th, th, h / 2 - th], [th, h / 2 - th / 2, w - 2 * th, th], [0, h / 2 + th / 2, th, h / 2 - th], [w - th, h / 2 + th / 2, th, h / 2 - th], [th, h - th, w - 2 * th, th]];
-      for (var k = 0; k < 7; k++) px(S[k] === '1' ? on : off, x0 + R[k][0], y0 + R[k][1], R[k][2], R[k][3]);
+      for (var k = 0; k < 7; k++) {
+        if (S[k] === '1') { px(halo, x0 + R[k][0] - 1, y0 + R[k][1] - 1, R[k][2] + 2, R[k][3] + 2); px(on, x0 + R[k][0], y0 + R[k][1], R[k][2], R[k][3]); }      // a soft edge for the glow: much cheaper on a TV than a blurred shadow
+        else px(off, x0 + R[k][0], y0 + R[k][1], R[k][2], R[k][3]);
+      }
     }
     function readout(label, val, x0, y0, on, off, glowCol) {
       x.font = 'bold 7px monospace'; x.fillStyle = '#7f8aa0'; x.fillText(label, x0, y0 - 3);
       px('#020304', x0 - 3, y0, 4 * 15 + 6, 26); px('#1d222b', x0 - 3, y0, 4 * 15 + 6, 1);
       var str = String(val);
-      x.shadowColor = glowCol; x.shadowBlur = 6;
-      for (var k = 0; k < 4; k++) seg7(+str[k], x0 + k * 15, y0 + 3, 10, on, off);
-      x.shadowBlur = 0;
+      for (var k = 0; k < 4; k++) seg7(+str[k], x0 + k * 15, y0 + 3, 10, on, off, glowCol);
     }
     function gauge(gx, gy, r, val, max, red, label, num) {      // a chrome-ringed dial
       var bz = x.createLinearGradient(gx - r, gy - r, gx + r, gy + r); bz.addColorStop(0, '#e9edf2'); bz.addColorStop(0.5, '#6b737d'); bz.addColorStop(1, '#c9ced6');
@@ -266,8 +267,8 @@
       x.fillStyle = bez; x.fillRect(lx - 4, ly - 4, uw + 8, uh + 8); px('#07080b', lx, ly, uw, uh);
       [[lx - 2, ly - 2], [lx + uw + 0, ly - 2], [lx - 2, ly + uh], [lx + uw, ly + uh]].forEach(function (sc2) { px('#8a929d', sc2[0], sc2[1], 2, 2); });
       var roll = t < 1600 ? 1900 + Math.floor(Math.random() * 100) : destYear;
-      readout('DESTINATION', roll, lx + 10, ly + 11, '#ffbe3a', 'rgba(255,190,58,.08)', '#ff9a1e');
-      readout('NOW', nowYear, lx + 10, ly + 48, '#5dff8e', 'rgba(93,255,142,.07)', '#2dff6a');
+      readout('DESTINATION', roll, lx + 10, ly + 11, '#ffbe3a', 'rgba(255,190,58,.08)', 'rgba(255,154,30,.35)');
+      readout('NOW', nowYear, lx + 10, ly + 48, '#5dff8e', 'rgba(93,255,142,.07)', 'rgba(45,255,106,.3)');
       for (var dl = 0; dl < 3; dl++) { var on = Math.floor(t / 250 + dl) % 3 === 0; px('#1a0705', lx + 120, ly + 14 + dl * 12, 10, 7); px(on ? '#ff5a3c' : '#4a160e', lx + 121, ly + 15 + dl * 12, 8, 5); if (on) glow(lx + 125, ly + 17 + dl * 12, 8, 'rgba(255,90,60,A)', 0.55); }
       // the power meter: ten lit cells and a scale, filling as On now loads
       var bx = 436, by = 168;
@@ -346,8 +347,11 @@
     var api = { skip: function () { skipped = true; } };
     function finish() { if (box.parentNode) box.parentNode.removeChild(box); if (hooks.done) hooks.done(); }
     function cut(tc) { if (tc < CUT) { var k = 1 - tc / CUT; px('rgba(0,0,0,' + k + ')', 0, 0, W, H); px('rgba(255,255,255,' + 0.5 * k + ')', 0, H / 2 - 2 - 60 * (1 - k), W, 4); } }      // a quick CRT-style cut between scenes
+    var log = root.BTF_INTRO_LOG = [];      // frame times by scene, for checking it runs smoothly
     (function frame() {
       var t = performance.now() - t0;
+      if (lastT && t - lastT > 100 && flashAt < 0) { t0 += t - lastT - 17; t = lastT + 17; }      // a long stall (the TV busy elsewhere) holds the picture, rather than skipping ahead
+      log.push([Math.round(performance.now() - tReal), flashAt >= 0 ? 4 : s3at >= 0 ? 3 : s2at >= 0 ? 2 : 1]);
       if (skipped && flashAt < 0) { if (!loaded) { loaded = true; if (hooks.load) hooks.load(); } if (s3at < 0) s3at = t; flashAt = t; }
       if (s2at < 0 && t >= S1) { s2at = t; if (!loaded) { loaded = true; if (hooks.load) hooks.load(); } }
       if (s2at >= 0 && s3at < 0) { var t2 = t - s2at; if (!full || (t2 >= S2MIN && (!hooks.ready || hooks.ready() || t2 >= S2MAX))) s3at = t; }      // the short version never waits on the dashboard
@@ -373,14 +377,15 @@
       if (flashAt >= 0) {
         var tf = t - flashAt;
         if (tf < FL) fl.style.opacity = tf / FL;
-        else if (!built) { fl.style.opacity = 1; built = true; if (hooks.build) hooks.build(); endAt = performance.now() - t0 + 140; }      // all white: the page is built now (a frame or two may hold, unseen)
-        else if (t >= endAt) {
-          var fo = Math.min(1, (t - endAt) / FADE);
-          box.style.opacity = 1 - fo; if (fo > 0) { cv.style.visibility = 'hidden'; mph.style.opacity = 0; fx.style.opacity = 0; }
-          if (fo >= 1) { finish(); return; }
+        else if (!built) { fl.style.opacity = 1; built = true; if (hooks.build) hooks.build(); endAt = -1; builtAt = performance.now() - t0; smooth = 0; picsIn = !hooks.wait; if (hooks.wait) hooks.wait().then(function () { picsIn = true; }, function () { picsIn = true; }); }      // all white: the page is built now (a frame or two may hold, unseen)
+        else if (endAt < 0) { smooth = t - lastT < 24 ? smooth + 1 : 0; if ((smooth >= 4 && picsIn) || t - builtAt > 1800) endAt = t; }      // stay white until the page under it has settled
+        else {      // the fade into the page: a CSS transition, which the TV runs on its own while the page underneath is still drawing
+          cv.style.visibility = 'hidden'; mph.style.opacity = 0; fx.style.opacity = 0;
+          box.style.transition = 'opacity ' + FADE + 'ms ease-out'; box.style.opacity = 0;
+          setTimeout(finish, FADE + 60); return;
         }
       }
-      requestAnimationFrame(frame);
+      lastT = t; requestAnimationFrame(frame);
     })();
     return api;
   };

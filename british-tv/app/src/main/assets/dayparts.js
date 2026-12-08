@@ -8,7 +8,7 @@
  * A block with nothing to put in it is dropped, and a channel whose blocks all come up empty falls back to the
  * ordinary shuffled loop, so a thin library never leaves a channel dead.
  */
-(function (root) {
+var DAYPARTS_SRC = function (root) {      // kept as a named function so the page can hand its code to a worker (guide building off the drawing core)
   'use strict';
 
   function norm(s) { return ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
@@ -411,4 +411,5 @@
 
   var Dayparts = { has: function (id, real) { return !!DAYPARTS[id] || (!!real && id !== 'adbreak'); }, schedule: schedule, isNews: NEWS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Dayparts; else root.DAYPARTS = Dayparts;
-})(typeof window !== 'undefined' ? window : this);
+};
+DAYPARTS_SRC(typeof window !== 'undefined' ? window : this);

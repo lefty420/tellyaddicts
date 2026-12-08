@@ -127,6 +127,7 @@
   body.odpip #od { background: transparent; }
   body.odpip #od::before { content: ""; position: absolute; left: 0; right: 0; top: var(--pipb, 66vh); bottom: 0; background: #0b0d12; }
   body.odpip #odbg { background-image: none !important; background-color: transparent !important; }
+  body.odpip #odbg .odbgold { display: none; }      /* nor the copy the cross-fade uses: it flashed the last picture over the video
   body.odpip:not(.np) #v { inset: auto; z-index: 54; opacity: 1; }
   body.odpip #banner, body.odpip #spinner { display: none; }
 
@@ -1020,7 +1021,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .odc b, #odpost b { position: absolute; left: calc(.9 * var(--u)); right: calc(.9 * var(--u)); bottom: calc(.9 * var(--u)); font-size: calc(2 * var(--u)); line-height: 1.1; z-index: 1; }
   .odc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0) 55%); }
-  .odc { outline: calc(.45 * var(--u)) solid transparent; transition: transform .14s ease-out, outline-color .14s ease-out; }
+  .odc { outline: calc(.45 * var(--u)) solid transparent; transition: transform .08s ease-out, outline-color .08s ease-out; }
   /* a poster left highlighted for 5 seconds grows by 30% (app.js adds .odzoom; the row stops clipping so it can overlap its neighbours) */
   .odc.sel.odzoom { transform: scale(1.3); z-index: 3; box-shadow: 0 calc(1.2 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.7); }
   .odc.odon.sel.odzoom { transform: scale(1.15); }
@@ -1109,7 +1110,7 @@
   #advw { margin-top: calc(0.3 * var(--u)); font-size: calc(2.6 * var(--u)); font-weight: 600; }
   #advw:empty { display: none; }
   /* Back to the Future: a short time jump as the tab opens (btfWarp): the car reaching 88 mph */
-  #btfwarp { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #05070e; }
+  #btfwarp { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #05070e; will-change: opacity; }
   body.btfwarp #od > :not(#btfwarp) { visibility: hidden; }
   #btfwarp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   #btfwarp .bwy { position: absolute; right: calc(6 * var(--uw)); top: calc(8 * var(--u)); text-align: right; font-size: calc(9 * var(--u)); font-weight: 800;
@@ -1372,9 +1373,11 @@
   html:not(.phone) #odside { display: none; }
   html:not(.phone) #odbar { top: calc(3.6 * var(--u)); justify-content: space-between; }
   html:not(.phone) #od.odnl #odbar { left: calc(2.5 * var(--uw)); right: calc(2 * var(--uw)); }
+  html:not(.phone) #od #odbar::before { content: ""; position: absolute; left: calc(-3 * var(--uw)); right: calc(-3 * var(--uw)); top: calc(-3.6 * var(--u)); height: calc(15 * var(--u)); z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8,10,16,.82) 0%, rgba(8,10,16,.55) 45%, rgba(8,10,16,0) 100%); }      /* a dark band behind the menu: it reads over any picture, even a bright yellow one */
+  html:not(.phone) #od #odbar .odchip:not(.on):not(.sel) { text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 calc(1.2 * var(--u)) rgba(0,0,0,.6); }
   html:not(.phone) #od.odnl #odhero { left: calc(2.5 * var(--uw)); }
   html:not(.phone) #od:not(.odtop) #odhero { top: calc(11 * var(--u)); }
-  html:not(.phone) #od.odtop #odhero { top: auto; bottom: calc(50 * var(--u)); }       /* the big hero grows upward from just above the first row, so a long title can never run into it */
+  html:not(.phone) #od.odtop #odhero { top: auto; bottom: calc(var(--r1h, 39 * var(--u)) + 11 * var(--u)); }       /* the big hero grows upward from just above the first row, so a long title can never run into it */
   html:not(.phone) #od:not(.odtop) #odbg { height: calc(56 * var(--u)); }
   html:not(.phone) #od:not(.odtop) #odrows { top: calc(33 * var(--u)); }
   html:not(.phone) #od:not(.odtop) #odh1 { font-size: calc(6.5 * var(--u)); -webkit-line-clamp: 1; }
@@ -1492,12 +1495,13 @@
   html:not(.phone) #od.odtop #odp { order: 3; -webkit-line-clamp: 2; }
   html:not(.phone) #od.odtop #odhc { order: 4; }
   html:not(.phone) #od.odtop #odhb { order: 5; }
-  html:not(.phone) #od.odtop #oddots { order: 6; }
+  html:not(.phone) #od.odtop #oddots { order: 6; margin-top: calc(3.2 * var(--u)); }      /* clear of the Watch live / More info button above
   /* the last row on screen fades out above the snow and the vehicle at the bottom */
   /* (Home's rows share the fade below) */
   html:not(.phone) #od.odnl.odtop #odrows { top: calc(50 * var(--u)); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 7 * var(--u)), transparent); }      /* the first row ends above the snow and the car at the bottom */      /* the whole first row on screen under the hero */
   html:not(.phone) #od.odnl.odtop #odrows { top: calc(46 * var(--u)); bottom: calc(2.5 * var(--u)); -webkit-mask-image: none; mask-image: none; }      /* the first screen: the first row in full, down to just above the snow (the fade is for the rows further down) */
-  html:not(.phone) #od.odnl.odtop #odrows > .odrow ~ .odrow { visibility: hidden; }      /* the first screen shows the first row only: the next one's heading peeked out under it */
+  html:not(.phone) #od.odnl.odtop #odrows { display: flex; flex-direction: column; justify-content: flex-end; }      /* the first screen shows the first row only, down by the snow lane: no empty band under it */
+  html:not(.phone) #od.odnl.odtop #odrows > .odrow ~ .odrow { display: none; }
   #od.odnl #odbg { height: 100% !important; }      /* the backdrop fills the screen behind the rows too, dimmed, as on a title's page */
   html #od.odnl:not(.odtop) #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.88) 0%, rgba(11,13,18,.62) 45%, rgba(11,13,18,.45) 100%), linear-gradient(0deg, rgba(11,13,18,.7) 0%, rgba(11,13,18,.25) 60%, rgba(11,13,18,.55) 100%) !important; }
   html #od.odnl.odtop #odbg::after { background: linear-gradient(90deg, rgba(11,13,18,.92) 0%, rgba(11,13,18,.5) 34%, rgba(11,13,18,0) 68%), linear-gradient(0deg, rgba(11,13,18,.9) 2%, rgba(11,13,18,.35) 30%, rgba(11,13,18,0) 55%) !important; }

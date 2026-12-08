@@ -20,10 +20,10 @@ import java.util.Map;
  * Posters, backdrops and logos kept on the TV. The page asks for hundreds of pictures from servers whose caching rules make the
  * WebView fetch or re-check them on every start (the AIOMetadata poster cache, wsrv.nl), so a backdrop lagged each time a card
  * widened. Every https request the page makes for an image comes through here: served from disk when it is kept, else fetched,
- * kept and served. Up to 1.5 GB (less if the TV would have under 2 GB free), the oldest used going first. Anything that is not a plain image answer is left to the WebView.
+ * kept and served. Up to 3 GB (less if the TV would have under 2 GB free), the oldest used going first. Anything that is not a plain image answer is left to the WebView.
  */
 final class ImageCache {
-    private static final long MAX_BYTES = 1536L * 1024 * 1024;
+    private static final long MAX_BYTES = 3072L * 1024 * 1024;
     private static final long KEEP_FREE = 2048L * 1024 * 1024;      // always left free on the TV for apps and system updates
     private final File dir;
     private int added = 0;
@@ -160,7 +160,7 @@ final class ImageCache {
         for (File x : l) {
             total += x.length();
         }
-        long max = Math.max(100L * 1024 * 1024, Math.min(MAX_BYTES, total + dir.getUsableSpace() - KEEP_FREE));      // 1.5 GB, or less to keep 2 GB free
+        long max = Math.max(100L * 1024 * 1024, Math.min(MAX_BYTES, total + dir.getUsableSpace() - KEEP_FREE));      // 3 GB, or less to keep 2 GB free
         if (total <= max) {
             return;
         }

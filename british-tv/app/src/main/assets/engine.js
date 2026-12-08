@@ -1,5 +1,5 @@
 /* Pure scheduling / parsing logic. No DOM access, so it can be tested under Node. */
-(function (root) {
+var ENGINE_SRC = function (root) {      // kept as a named function so the page can hand its code to a worker (guide building off the drawing core)
   'use strict';
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -756,4 +756,5 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
-})(typeof window !== 'undefined' ? window : this);
+};
+ENGINE_SRC(typeof window !== 'undefined' ? window : this);

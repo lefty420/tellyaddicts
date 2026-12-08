@@ -336,6 +336,12 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+        if (key.startsWith("Arrow")) {
+            // The arrows go to the page as the TV's own key events, the fast path: forwarding them as a script to run (a fresh one to
+            // compile for every press) added a delay to each move that made the remote feel heavy. They need nothing the script added.
+            if (!web.hasFocus()) web.requestFocus();
+            return super.dispatchKeyEvent(event);
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             sendKey(key, event.getRepeatCount() > 0);
         }

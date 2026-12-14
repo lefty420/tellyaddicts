@@ -17,7 +17,8 @@
   var NAME = 'Telly Addicts addon';
   var MANIFEST = { id: 'uk.tellyaddicts.builtin', version: '1.0.0', name: NAME, description: 'Episodes found on archive.org and YouTube with the Telly Addict Scraper’s rules.',
     resources: ['stream'], types: ['series'], idPrefixes: ['tt'], catalogs: [] };
-  var TTL = 7 * 86400000, MAX_ITEMS = 40, FIRST_WAIT = 13000;
+  // What is found is kept for KEEP and answered from at once; after FRESH the show is searched again behind the scenes.
+  var KEEP = 90 * 86400000, FRESH = 7 * 86400000, DAY = 86400000, MAX_ITEMS = 40, FIRST_WAIT = 13000;
 
   var R = null, X = {}, RSIG = '';       // the rules, their patterns compiled, and a fingerprint of them
   function rx(src, flags) { try { return new RegExp(src, flags || ''); } catch (e) { return null; } }
@@ -278,7 +279,7 @@
     if (shows[imdb]) return shows[imdb];
     var s = null;
     try { s = io.get('taddon:' + imdb); } catch (e) { s = null; }
-    if (s && s.done && s.rs === RSIG && Date.now() - s.at < TTL) shows[imdb] = s;
+    if (s && s.done && s.rs === RSIG && Date.now() - s.at < KEEP) shows[imdb] = s;
     return shows[imdb] || null;
   }
   function add(rec, key, stream) {
@@ -309,9 +310,11 @@
     for (var w = 0; w < Math.min(n, items.length); w++) workers.push(next());
     return Promise.all(workers);
   }
-  function search(imdb) {
-    var t0 = Date.now(), rec = { at: Date.now(), done: false, rs: RSIG, name: '', eps: {}, guide: {} }, byTitle = {};
-    shows[imdb] = rec;
+  function save(imdb, rec) { try { io.set('taddon:' + imdb, rec); } catch (e) { /* kept for this run only */ } }
+  /** [quiet]: a recheck of a show already known, which keeps its old answers unless the whole search gets through. */
+  function search(imdb, quiet) {
+    var t0 = Date.now(), rec = { at: Date.now(), used: Date.now(), done: false, rs: RSIG, name: '', eps: {}, guide: {} }, byTitle = {};
+    if (!quiet) shows[imdb] = rec;
     return io.http('https://api.tvmaze.com/lookup/shows?imdb=' + encodeURIComponent(imdb)).then(JSON.parse).then(function (show) {
       rec.name = show.name;
       return io.http('https://api.tvmaze.com/shows/' + show.id + '/episodes?specials=1').then(JSON.parse, function () { return []; });
@@ -349,9 +352,9 @@
             });
           });
         });
-      }, function (e) { log(name + ': archive.org search failed ' + (e && e.message)); });
+      }, function (e) { rec.partial = true; log(name + ': archive.org search failed ' + (e && e.message)); });
       var youtube = !io.yt ? Promise.resolve() : Promise.all([name + ' full episode', name].map(function (q) {
-        return io.yt(q).then(JSON.parse).then(function (r) { return r.items || []; }, function () { return []; });
+        return io.yt(q).then(JSON.parse).then(function (r) { return r.items || []; }, function () { rec.partial = true; return []; });
       })).then(function (lists) {
         var seen = {}, want = KEY(name), n = 0;
         [].concat.apply([], lists).forEach(function (v) {
@@ -367,11 +370,16 @@
     }).then(function () {
       rec.done = true; rec.at = Date.now();
       log((rec.name || imdb) + ': ' + Object.keys(rec.eps).length + ' episodes found in ' + Math.round((Date.now() - t0) / 1000) + ' s');
-      try { io.set('taddon:' + imdb, rec); } catch (e) { /* kept for this run only */ }
+      var old = quiet && shows[imdb];
+      if (old && rec.partial) { old.at = Date.now() - FRESH + DAY; save(imdb, old); return old; }     // part of it failed: ask again tomorrow
+      if (rec.partial) rec.at = Date.now() - FRESH;              // part of it failed: ask again next time
+      if (old) rec.used = old.used;
+      shows[imdb] = rec;
+      save(imdb, rec);
       return rec;
     }, function (e) {
       log(imdb + ': lookup failed ' + (e && e.message));
-      delete shows[imdb];                                       // try again next time
+      if (!quiet) delete shows[imdb];                           // try again next time
       throw e;
     });
   }
@@ -380,12 +388,23 @@
     if (day) out = out.concat(rec.eps['D:' + day] || []);
     return out.sort(function (a, b) { return (a.ytId ? 1 : 0) - (b.ytId ? 1 : 0); });     // archive.org before YouTube
   }
-  /** Streams for one episode: at once when the show is known; otherwise as soon as a copy of this episode turns up,
+  function start(imdb, quiet) {
+    return running[imdb] || (running[imdb] = search(imdb, quiet).then(function (r) { delete running[imdb]; return r; }, function () { delete running[imdb]; return null; }));
+  }
+  /** Streams for one episode: at once when it has been found before; otherwise as soon as a copy of it turns up,
    *  when the search ends, or after FIRST_WAIT, whichever is first (the search carries on and is remembered). */
   function streams(imdb, s, e) {
     var rec = loadShow(imdb);
-    if (rec && rec.done) return Promise.resolve(pick(rec, s, e));
-    var job = running[imdb] || (running[imdb] = search(imdb).then(function (r) { delete running[imdb]; return r; }, function () { delete running[imdb]; return null; }));
+    if (rec && rec.done) {
+      var found = pick(rec, s, e), age = Date.now() - rec.at;
+      rec.used = Date.now(); save(imdb, rec);
+      if (found.length || age < 3600000) {                      // (looked within the hour: it is not there)
+        if (age > FRESH) start(imdb, true);
+        return Promise.resolve(found);
+      }
+      if (!running[imdb]) delete shows[imdb];                   // this one was missing: look again now
+    }
+    var job = start(imdb, false);
     return new Promise(function (res) {
       var over = false, end = function () { if (!over) { over = true; clearInterval(t); res(shows[imdb] ? pick(shows[imdb], s, e) : []); } };
       var t = setInterval(function () { if (shows[imdb] && pick(shows[imdb], s, e).some(function (x) { return x.url; })) setTimeout(end, 800); }, 500);
